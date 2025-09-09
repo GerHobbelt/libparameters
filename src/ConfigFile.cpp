@@ -114,17 +114,17 @@ namespace parameters {
 
 
 	StringConfigReader::StringConfigReader(const char *data, size_t size) {
-		LIBASSERT_ASSERT(data != nullptr);
+		LIBASSERT_DEBUG_ASSERT(data != nullptr);
 		_buffer.assign(data, size);
 	}
 
 	StringConfigReader::StringConfigReader(const uint8_t *data, size_t size) {
-		LIBASSERT_ASSERT(data != nullptr);
+		LIBASSERT_DEBUG_ASSERT(data != nullptr);
 		_buffer.assign(data, size);
 	}
 
 	StringConfigReader::StringConfigReader(const char *data_string) {
-		LIBASSERT_ASSERT(data_string != nullptr);
+		LIBASSERT_DEBUG_ASSERT(data_string != nullptr);
 		_buffer.assign(data_string);
 	}
 

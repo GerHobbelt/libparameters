@@ -251,7 +251,7 @@ namespace parameters {
 				size_t offset = count;
 				if (offset >= sl) {
 					_str_start_offset += sl;
-					LIBASSERT_ASSERT(_buffer[_str_start_offset] == 0);
+					LIBASSERT_DEBUG_ASSERT(_buffer[_str_start_offset] == 0);
 				} else {
 					_str_start_offset += offset;
 				}
