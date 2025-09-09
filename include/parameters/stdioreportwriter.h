@@ -36,6 +36,9 @@ namespace parameters {
 		StdioReportWriter(const char *path, reformatLine_f *custom_postprocessor, ReportType target = PARAMREPORT_CUSTOM_OUTPUT);
 		StdioReportWriter(const std::string &path, reformatLine_f *custom_postprocessor, ReportType target = PARAMREPORT_CUSTOM_OUTPUT);
 
+		StdioReportWriter(FILE *fp, const char *path = nullptr, ReportType target = PARAMREPORT_AS_MARKDOWN_REPORT);
+		StdioReportWriter(FILE *fp, const char *path, reformatLine_f *custom_postprocessor, ReportType target = PARAMREPORT_CUSTOM_OUTPUT);
+
 		virtual ~StdioReportWriter();
 
 		FILE * operator()() const;
@@ -54,6 +57,7 @@ namespace parameters {
 		FILE *_f;
 		std::string _canonical_filepath;
 		bool _errored;
+		bool _must_close_file;
 
 		// We assume we won't be processing very many file paths through here, so a linear scan through
 		// the set-processed-to-date is considered good enough/best re performance, hence std::vector 

@@ -268,39 +268,62 @@ namespace parameters {
 		: StdioReportWriter(path.c_str(), custom_postprocessor, target)
 	{}
 	StdioReportWriter::StdioReportWriter(const char *path, reformatLine_f *custom_postprocessor, ReportType target)
+		: StdioReportWriter(static_cast<FILE *>(nullptr), path, custom_postprocessor, target)
+	{}
+
+	StdioReportWriter::StdioReportWriter(FILE *fp, const char *path, ReportType target)
+		: StdioReportWriter(fp, path, nullptr, target)
+	{}
+	StdioReportWriter::StdioReportWriter(FILE *fp, const char *path, reformatLine_f *custom_postprocessor, ReportType target)
 		: ReportWriter(custom_postprocessor, target)
-		, _f(nullptr)
+		, _f(fp)
 		, _errored(false)
+		, _must_close_file(fp != nullptr)
 	{
 		if (!path || !*path) {
-			_f = nullptr;
-			return;
-		}
-
-		if (strieq(path, "/dev/stdout") || strieq(path, "stdout") || strieq(path, "-") || strieq(path, "1")) {
-			_f = stdout;
-			_canonical_filepath = "/dev/stdout";
-		} else if (strieq(path, "/dev/stderr") || strieq(path, "stderr") || strieq(path, "+") || strieq(path, "2")) {
-			_f = stderr;
-			_canonical_filepath = "/dev/stderr";
-		} else {
-			bool first = true;
-			fs::path p = fs::weakly_canonical(path);
-			std::u8string p8 = p.u8string();
-			_canonical_filepath = reinterpret_cast<const char *>(p8.c_str());
-			for (std::string &i : _processed_file_paths) {
-				if (strieq(i.c_str(), _canonical_filepath.c_str())) {
-					first = false;
-					break;
+			if (fp != nullptr) {
+				if (fp == stdout) {
+					_canonical_filepath = "/dev/stdout";
+				}
+				else if (fp == stderr) {
+					_canonical_filepath = "/dev/stderr";
+				}
+				else {
+					_canonical_filepath = "???";
 				}
 			}
-			const char *mode = (first ? "w" : "a");
-			_f = fopen(_canonical_filepath.c_str(), mode);
-			if (!_f) {
-				PARAM_ERROR("Cannot produce report/output file: {}\n", _canonical_filepath);
+			else {
+				// nothing to set up: ERROR: empty path specified!
+				PARAM_ERROR("No valid (empty!) path specified for the report/output file\n");
 				_errored = true;
-			} else if (first) {
-				_processed_file_paths.push_back(_canonical_filepath.c_str());
+			}
+		}
+		else {
+			if (strieq(path, "/dev/stdout") || strieq(path, "stdout") || strieq(path, "-") || strieq(path, "1")) {
+				_f = stdout;
+				_canonical_filepath = "/dev/stdout";
+			} else if (strieq(path, "/dev/stderr") || strieq(path, "stderr") || strieq(path, "+") || strieq(path, "2")) {
+				_f = stderr;
+				_canonical_filepath = "/dev/stderr";
+			} else {
+				bool first = true;
+				fs::path p = fs::weakly_canonical(path);
+				std::u8string p8 = p.u8string();
+				_canonical_filepath = reinterpret_cast<const char *>(p8.c_str());
+				for (std::string &i : _processed_file_paths) {
+					if (strieq(i.c_str(), _canonical_filepath.c_str())) {
+						first = false;
+						break;
+					}
+				}
+				const char *mode = (first ? "w" : "a");
+				_f = fopen(_canonical_filepath.c_str(), mode);
+				if (!_f) {
+					PARAM_ERROR("Cannot produce report/output file: {}\n", _canonical_filepath);
+					_errored = true;
+				} else if (first) {
+					_processed_file_paths.push_back(_canonical_filepath.c_str());
+				}
 			}
 		}
 	}
@@ -339,7 +362,7 @@ namespace parameters {
 
 		if (_f) {
 			clearerr(_f);
-			if (_f != stdout && _f != stderr) {
+			if (_f != stdout && _f != stderr && _must_close_file) {
 				fclose(_f);
 			} else {
 				fflush(_f);
