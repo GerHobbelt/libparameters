@@ -8,6 +8,7 @@
 
 #include <parameters/parameter_class_base.h>
 
+#include <parameters/parameter_class_small_value_typed.h>
 #include <parameters/parameter_class_value_typed.h>
 #include <parameters/parameter_class_string.h>
 #include <parameters/parameter_class_ref_typed.h>

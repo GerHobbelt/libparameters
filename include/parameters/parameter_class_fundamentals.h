@@ -22,7 +22,7 @@ namespace parameters {
 
 	// The value types supported by the Param class hierarchy. These identifiers can be bitwise-OR-ed
 	// to form a primitive selection/filter mask, as used in the `find()` functions and elsewhere.
-	enum ParamType {
+	enum ParamType : uint16_t {
 		UNKNOWN_PARAM = 0,
 
 		INT_PARAM =         0x0001,            // 32-bit signed integer
@@ -49,7 +49,7 @@ namespace parameters {
 
 	// Identifiers used to indicate the *origin* of the current parameter value. Used for reporting/diagnostic purposes. Do not treat these
 	// as gospel; these are often assigned under limited/reduced information conditions, so they merely serve as report *hints*.
-	enum ParamSetBySourceType : unsigned {
+	enum ParamSetBySourceType : uint8_t {
 		PARAM_VALUE_IS_DEFAULT = 0,
 
 		PARAM_VALUE_IS_RESET,
@@ -68,7 +68,7 @@ namespace parameters {
 		return fmt::underlying(t);
 	}
 
-	enum ValueFetchPurpose : int {
+	enum ValueFetchPurpose : uint8_t {
 		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when checking 
 		// parameters' values before deciding to modify them via a CLI, UI interface or config file (re)load.

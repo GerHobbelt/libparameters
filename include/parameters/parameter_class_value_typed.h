@@ -40,6 +40,7 @@ namespace parameters {
 	public:
 		using Param::Param;
 		using Param::operator=;
+		using Param::value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const T old_value, T &new_value, const T default_value, ParamSetBySourceType source_type, ParamPtr optional_setter);
@@ -56,25 +57,37 @@ namespace parameters {
 		// Return the formatted string value, depending on the formatting purpose. The format handler is not supposed to modify any read/write/modify access accounting data.
 		// This formatting action is supposed to always succeed or fail fatally (e.g. out of heap memory) by throwing an exception.
 		// The formatter implementation is not supposed to signal any errors via the fault() API method.
-		typedef std::string ParamOnFormatCFunction(RTP &source, const T value, const T default_value, ValueFetchPurpose purpose);
+		typedef std::string ParamOnFormatCFunction(const RTP &source, const T value, const T default_value, ValueFetchPurpose purpose);
 
+#if 0
 		using ParamOnModifyFunction = std::function<ParamOnModifyCFunction>;
 		using ParamOnValidateFunction = std::function<ParamOnValidateCFunction>;
 		using ParamOnParseFunction = std::function<ParamOnParseCFunction>;
 		using ParamOnFormatFunction = std::function<ParamOnFormatCFunction>;
+#else
+		using ParamOnModifyFunction = ParamOnModifyCFunction;
+		using ParamOnValidateFunction = ParamOnValidateCFunction;
+		using ParamOnParseFunction = ParamOnParseCFunction;
+		using ParamOnFormatFunction = ParamOnFormatCFunction;
+#endif
 
 		struct TheEventHandlers {
-			ParamOnModifyFunction on_modify_f{0};
-			ParamOnValidateFunction on_validate_f{0};
-			ParamOnParseFunction on_parse_f{0};
-			ParamOnFormatFunction on_format_f{0};
+			ParamOnModifyFunction* on_modify_f{nullptr};
+			ParamOnValidateFunction* on_validate_f{nullptr};
+			ParamOnParseFunction* on_parse_f{nullptr};
+			ParamOnFormatFunction* on_format_f{nullptr};
+		};
+
+		struct HistoryRecord {
+			access_counts_t access_statistics;
+			T value;
 		};
 
 	public:
 		MK_CONSTRUCTORS(ValueTypedParam, const char *value);
 		MK_CONSTRUCTORS(ValueTypedParam, const T value);
 		MK_EXPLICIT_CONSTRUCTORS(ValueTypedParam, const T *value);
-		virtual ~ValueTypedParam() = default;
+		~ValueTypedParam();
 
 		operator T() const noexcept;
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
@@ -105,15 +118,15 @@ namespace parameters {
 		// Produce a reference to the parameter-internal assistant instance.
 		// 
 		// Used, for example, by the parse handler, to obtain info about delimiters, etc., necessary to successfully parse a string value into a T object.
-		Assistant &get_assistant();
-		const Assistant &get_assistant() const;
+		static Assistant &get_assistant();
+		static const Assistant &cget_assistant();
 
 		operator const std::string &();
 		const char* c_str() const;
 
 		bool empty() const noexcept;
 
-		virtual void set_value(const char *v, SOURCE_REF) override;
+		void set_value(const char *v, SOURCE_REF);
 		void set_value(const T v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
@@ -146,10 +159,10 @@ namespace parameters {
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
 		using Param::ResetToDefault;
 
-		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		std::string value_str(ValueFetchPurpose purpose) const;
 
 		ValueTypedParam(const RTP &o) = delete;
 		ValueTypedParam(RTP &&o) = delete;
@@ -159,13 +172,13 @@ namespace parameters {
 		RTP &operator=(RTP &&other) = delete;
 		RTP &operator=(const RTP &&other) = delete;
 
-		ParamOnModifyFunction set_on_modify_handler(ParamOnModifyFunction on_modify_f);
+		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f);
 		void clear_on_modify_handler();
-		ParamOnValidateFunction set_on_validate_handler(ParamOnValidateFunction on_validate_f);
+		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f);
 		void clear_on_validate_handler();
-		ParamOnParseFunction set_on_parse_handler(ParamOnParseFunction on_parse_f);
+		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f);
 		void clear_on_parse_handler();
-		ParamOnFormatFunction set_on_format_handler(ParamOnFormatFunction on_format_f);
+		ParamOnFormatFunction* set_on_format_handler(ParamOnFormatFunction* on_format_f);
 		void clear_on_format_handler();
 
 	protected:
@@ -177,7 +190,13 @@ namespace parameters {
 	protected:
 		T value_;
 		T default_;
-		Assistant assistant_;
+
+#if 0
+		std::vector<HistoryRecord> history_;
+#else
+		std::vector<HistoryRecord> history_;
+#endif
+		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};
 
 	// --------------------------------------------------------------------------------------------------

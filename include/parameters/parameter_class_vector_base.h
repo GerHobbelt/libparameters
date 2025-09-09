@@ -15,7 +15,6 @@
 #include <vector>
 #include <functional>
 
-
 namespace parameters {
 
 #include <parameters/sourceref_defstart.h>
@@ -41,6 +40,7 @@ namespace parameters {
 	public:
 		using Param::Param;
 		using Param::operator=;
+		using Param::value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter);
@@ -75,7 +75,9 @@ namespace parameters {
 		MK_CONSTRUCTORS(BasicVectorTypedParam, const char *value);
 		MK_CONSTRUCTORS(BasicVectorTypedParam, const VecT &value);
 		MK_EXPLICIT_CONSTRUCTORS(BasicVectorTypedParam, const VecT *value);
-		virtual ~BasicVectorTypedParam() = default;
+		MK_EXPLICIT_CONSTRUCTORS(BasicVectorTypedParam, const std::initializer_list<ElemT> value);
+		
+		~BasicVectorTypedParam();
 
 		// operator T() const;
 		operator const VecT &() const noexcept;
@@ -86,18 +88,35 @@ namespace parameters {
 
 		const VecT& operator () (void) const noexcept;
 
+#if defined(CLI11_VERSION)
+		CLI::callback_t as_CLI11_lambda() noexcept {
+			return [this](CLI::results_t res) {
+				if (res.size() != 1)
+					return false;
+				VecT v;
+				bool worked = CLI::detail::lexical_cast(res[0], v);
+				if (worked) {
+					this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+				}
+				return worked;
+			};
+		}
+
+		//[](std::vector<std::string> val) -> bool
+#endif
+
 		// Produce a reference to the parameter-internal assistant instance.
-		//
+		// 
 		// Used, for example, by the parse handler, to obtain info about delimiters, etc., necessary to successfully parse a string value into a T object.
 		Assistant &get_assistant();
 		const Assistant &get_assistant() const;
 
 		operator const std::string &();
-		const char *c_str() const;
+		const char* c_str() const;
 
 		bool empty() const noexcept;
 
-		virtual void set_value(const char *v, SOURCE_REF) override;
+		void set_value(const char *v, SOURCE_REF);
 		void set_value(const VecT& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
@@ -130,10 +149,10 @@ namespace parameters {
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
 		using Param::ResetToDefault;
 
-		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		std::string value_str(ValueFetchPurpose purpose) const;
 
 		BasicVectorTypedParam(const RTP &o) = delete;
 		BasicVectorTypedParam(RTP &&o) = delete;

@@ -40,6 +40,7 @@ namespace parameters {
 	public:
 		using Param::Param;
 		using Param::operator=;
+		using Param::value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const T &old_value, T &new_value, const T &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter);
@@ -51,7 +52,7 @@ namespace parameters {
 		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content.
 		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
 		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnParseCFunction(RTP &target, T &new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type);
+		typedef void ParamOnParseCFunction(RTP& target, T& new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type);
 
 		// Return the formatted string value, depending on the formatting purpose. The format handler is not supposed to modify any read/write/modify access accounting data.
 		// This formatting action is supposed to always succeed or fail fatally (e.g. out of heap memory) by throwing an exception.
@@ -74,16 +75,33 @@ namespace parameters {
 		MK_CONSTRUCTORS(RefTypedParam, const char *value);
 		MK_CONSTRUCTORS(RefTypedParam, T &value);
 		MK_EXPLICIT_CONSTRUCTORS(RefTypedParam, T *value);
-		virtual ~RefTypedParam() = default;
+		~RefTypedParam();
 
-		//operator T() const;
-		operator const T&() const noexcept;
+		// operator T() const;
+		operator const T &() const noexcept;
 		operator const T *() const noexcept;
-		//void operator=(T value);
+		// void operator=(T value);
 		void operator=(const T &value);
 		void operator=(const T *value);
 
 		const T& operator () (void) const noexcept;
+
+#if defined(CLI11_VERSION)
+		CLI::callback_t as_CLI11_lambda() noexcept {
+			return [this](CLI::results_t res) {
+				if (res.size() != 1)
+					return false;
+				T v;
+				bool worked = CLI::detail::lexical_cast(res[0], v);
+				if (worked) {
+					this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+				}
+				return worked;
+			};
+		}
+
+		//[](std::vector<std::string> val) -> bool
+#endif
 
 		// Produce a reference to the parameter-internal assistant instance.
 		// 
@@ -96,8 +114,8 @@ namespace parameters {
 
 		bool empty() const noexcept;
 
-		virtual void set_value(const char *v, SOURCE_REF) override;
-		void set_value(const T &v, SOURCE_REF);
+		void set_value(const char *v, SOURCE_REF);
+		void set_value(const T& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:
@@ -129,10 +147,10 @@ namespace parameters {
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
 		using Param::ResetToDefault;
 
-		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		std::string value_str(ValueFetchPurpose purpose) const;
 
 		RefTypedParam(const RTP &o) = delete;
 		RefTypedParam(RTP &&o) = delete;

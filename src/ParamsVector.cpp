@@ -65,6 +65,9 @@ namespace parameters {
 	}
 
 	void ParamsVector::mark_as_all_params_owner() {
+		// See notes: this method may only be invoked BEFOPRE any Param instances are added to the list:
+		LIBASSERT_DEBUG_ASSERT(params_.size() == 0);
+
 		is_params_owner_ = true;
 	}
 

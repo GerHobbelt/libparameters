@@ -6,6 +6,8 @@
 
 #include <type_traits>
 
+#include <libassert/assert.h>
+
 namespace parameters {
 
 	// -- local helper functions --

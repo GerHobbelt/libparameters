@@ -8,8 +8,6 @@
 #endif
 
 
-
-
 #include <parameters/parameters.h>
 
 #include "monolithic_examples.h"

@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <climits>
 
 
 namespace parameters {
@@ -22,12 +23,24 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// Definition of various parameter types.
+
+	// This is the base class, i.e. the common interface for all parameter types.
+	// 
+	// It defines the least common denominator of the API:
+	// - parameter name
+	// - how to get and set the parameter value using string values (used, f.e., when sourcing from JSON input)
+	// - keeping track and reporting on the usage statistics of this particular parameter, i.e. when was it used and has its value been tweaked along the way?
+	//
+	// NOTE:
+	// the new implementation does away with virtual functions, reducing the parameter class instance footprint,
+	// by employing the CRTP technique (https://www.foonathan.net/2021/10/crtp-interface/ & https://en.wikipedia.org/wiki/Curiously_recurring_template_pattern).
+	//
 	class Param {
 	protected:
 		Param(const char *name, const char *comment, ParamsVector &owner, bool init = false);
 
 	public:
-		virtual ~Param();
+		~Param();
 
 		const char *name_str() const noexcept;
 		const char *info_str() const noexcept;
@@ -63,6 +76,10 @@ namespace parameters {
 
 		ParamsVector &owner() const noexcept;
 
+		// Unregister this Param from the owner's list.
+		// This breaks the reference cycle and is part of the Param cleanup phase when end-of-life has been reached.
+		void release_from_owner();
+
 		// We track Param/Variable setup/changes/usage through this administrative struct.
 		// It helps us to diagnose and report which tesseract Params (Variables) are actually
 		// USED in which program section and in the program as a whole, while we can also 
@@ -78,15 +95,72 @@ namespace parameters {
 
 		const access_counts_t &access_counts() const noexcept;
 
+		// History
+		//
+		// Param value history is a stack of recorded Param values, (obviously) starting with the *default value*
+		// and ending with the *current value*.
+		//
+		// You can *push* and *pop* historic events, where push records the current value and pop restores the
+		// latest historic value back into the current value.
+		//
+		// Incidentally, statistics are tracked per historic period, i.e. *push* will record a copy of the current
+		// access statistics, while *pop* will discard the latest, current access statistics by restoring the
+		// statistics as they were recorded for the popped historic value.
+		//
+		// Example Use:
+		// 
+		// This facilitates "experimental use" of Params which is not counted in the grand theme of things by
+		// first setting up the Params as you'ld want for regular operations. Then, when you start an
+		// "experimental episode", e.g. trying a few Param values and benchmarking them (using MCMC or other
+		// mechanisms), you *push* a historic event: the Param value and statistics are copied (pushed)
+		// onto the history stack and you are free to do with and *to* the Param value whatever you like during
+		// the experiment.
+		// Then, once the experiment has completed, you may with to KEEP or DISCARD the current Param value
+		// (which possibly represents the "best" Param value coming out of this experiment!) by keeping the
+		// historic record as-is or by *popping* the history stack, restoring the Param value from before
+		// the start of the statistics.
+		//
+		// To further facilitate experiments and other usage, we support nested historic episodes, i.e.
+		// you can *pop* a single historic event or *rewind* to a known older historic state (which is equivalent
+		// to popping one or more historic events recorded in the history stack).
+		// This is why the *push* operation returns an integer index into the history stack: this may be
+		// recorded by the caller and used later on for rewinding to the Param state as it was just before the
+		// *push* action.
+		//
+
+		// Return the index to the previous state, as it was before the *push*.
+		unsigned int push_historic_event();
+
+		// Pop one historic event. When the history stack is empty, the operation is a no-op.
+		void pop_historic_event();
+
+		void rewind_history_to(unsigned int event);
+
+		unsigned int get_current_historic_event() const noexcept;
+
+		// Produce the individual statistics of the history states in the given range.
+		// 
+		// This is a useful utility when you wish to know/report the usage statistics of the historic events
+		// you're about to pop:
+		//
+		//     auto records = get_historic_statistics(index);
+		//     rewind_history_to(index);
+		//     report_on_experiment_XYZ(records, ...);
+		//
+		// The `end_index` historic event is excluded for the reported range: this is congruent with
+		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
+		//
+		// Out of range historic event indexes are clipped to the available range.
+		std::vector<access_counts_t> get_historic_statistics(unsigned int start_index = 0, unsigned int end_index = UINT_MAX);
+
 		// Reset the access count statistics in preparation for the next run.
-		// As a side effect the current run's access count statistics will be added to the history
-		// set, available via the `prev_sum_*` access_counts_t members.
+		// The current run's access count statistics will be lost, unless you have pushed a historic event before.
 		void reset_access_counts() noexcept;
 
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
-		virtual std::string value_str(ValueFetchPurpose purpose) const = 0;
+		std::string value_str(ValueFetchPurpose purpose) const;
 
 		// Fetches the (formatted for print/display) value of the param as a string and does not add 
 		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
@@ -142,7 +216,7 @@ namespace parameters {
 		// the other functions: set_value() and assignment operators.
 		std::string raw_value_type_str() const;
 
-		virtual void set_value(const char *v, SOURCE_REF) = 0;
+		void set_value(const char *v, SOURCE_REF);
 
 		// generic:
 		void set_value(const std::string &v, SOURCE_REF);
@@ -155,7 +229,7 @@ namespace parameters {
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) = 0;
+		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
 		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE);
 
 		Param(const Param &o) = delete;
@@ -176,14 +250,20 @@ namespace parameters {
 		ParamsVector &owner_;
 
 #if 0
-		ParamValueContainer value_;
-		ParamValueContainer default_;
+		ConcreteParamType::ParamValueContainer value_;
+		ConcreteParamType::ParamValueContainer default_;
+
+		std::vector<ConcreteParamType::ParamValueContainer> history_;
 #endif
+
 		mutable access_counts_t access_counts_;
 
-		ParamType type_ : 13;
+		// Note: after inspecting the Param class layout using MSVC struct layout view, it turns out there's no benefit at all
+		// to using bitfields for most of these, so we do without...
 
-		ParamSetBySourceType set_mode_ : 4;
+		ParamType type_;
+
+		ParamSetBySourceType set_mode_;
 
 		bool init_ : 1; // needs to be set before first use, i.e. can be set 'during application init phase only'
 		bool debug_ : 1;
@@ -191,9 +271,30 @@ namespace parameters {
 		bool set_to_non_default_value_ : 1;
 		bool locked_ : 1;
 		bool error_ : 1;
+
+		// Extra trick for memory-compressed BoolParam: we include those specific values in here, so they get *packed*
+		// into the base class layout, which reduces the footprint for BoolParam type variables.
+		//
+		// This is a very cheap trick (in both senses ;-) ) and would not work for the other PAram types as their
+		// raw values take up more than a single byte each.
+		uint16_t b_value_;
+		uint16_t b_default_;
 	};
 
 	// --------------------------------------------------------------------------------------------------
+
+	template <typename ConcreteParamType, class Assistant>
+	class ConcreteParamCore: public Param {
+	public:
+		using Param::Param;
+		using Param::operator=;
+
+	protected:
+		ConcreteParamType::ParamValueContainer value_;
+		ConcreteParamType::ParamValueContainer default_;
+	};
+
+
 
 	// remove the macros to help set up the member prototypes
 
