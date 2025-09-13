@@ -5,6 +5,7 @@
 #include "logchannel_helpers.hpp"
 #include "os_platform_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -16,7 +17,7 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void BoolParam_ParamOnModifyFunction(BoolParam &target, const bool old_value, bool &new_value, const bool default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void BoolParam_ParamOnModifyFunction(BoolParam &target, const bool old_value, bool &new_value, const bool default_value, ParamSetBySourceType source_type) {
 		// nothing to do
 		return;
 	}
@@ -175,13 +176,13 @@ namespace parameters {
 			return "boolean";
 
 		default:
-			DEBUG_ASSERT(0);
+			assert(0);
 			return {};
 		}
 	}
 
 	template<>
-	BoolParam::ValueTypedParam(const bool value, THE_4_HANDLERS_PROTO_4_IMPL)
+	BoolParam::BoolParam(const bool value, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : BoolParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : BoolParam_ParamOnValidateFunction),

@@ -33,12 +33,10 @@ namespace parameters {
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	ParamsVector::~ParamsVector() {
-		if (is_params_owner_) {
-			// we are the owner of all these Param instances, so we should destroy them here!
-			for (auto i : params_) {
-				ParamPtr p = i.second;
-				delete p;
-			}
+		// we are the owner of all these Param instances, so we should destroy them here!
+		for (auto i : params_) {
+			ParamPtr p = i.second;
+			delete p;
 		}
 		params_.clear();
 	}
@@ -62,13 +60,6 @@ namespace parameters {
 		for (ParamPtr i : vecs) {
 			add(i);
 		}
-	}
-
-	void ParamsVector::mark_as_all_params_owner() {
-		// See notes: this method may only be invoked BEFOPRE any Param instances are added to the list:
-		LIBASSERT_DEBUG_ASSERT(params_.size() == 0);
-
-		is_params_owner_ = true;
 	}
 
 	void ParamsVector::add(ParamPtr param_ref) {

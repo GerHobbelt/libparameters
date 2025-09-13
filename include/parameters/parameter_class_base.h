@@ -14,6 +14,7 @@
 #include <vector>
 #include <functional>
 #include <climits>
+#include <any>
 
 
 namespace parameters {
@@ -37,20 +38,19 @@ namespace parameters {
 	//
 	class Param {
 	protected:
-		Param(const char *name, const char *comment, ParamsVector &owner, bool init = false);
+		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {});
 
 	public:
-		~Param();
+		virtual ~Param();
 
 		const char *name_str() const noexcept;
 		const char *info_str() const noexcept;
-		bool is_init() const noexcept;
-		bool is_debug() const noexcept;
+
 		bool is_set() const noexcept;
 		bool is_set_to_non_default_value() const noexcept;
-		bool is_locked() const noexcept;
 		bool has_faulted() const noexcept;
 
+		bool is_locked() const noexcept;
 		void lock(bool locking = true);
 
 		bool can_update(ParamSetBySourceType source_type) const noexcept;
@@ -59,6 +59,7 @@ namespace parameters {
 		// f.e., a string value doesn't parse or fails to pass a parameter's validation checks.
 		//
 		// This signal remains signaled until the next call to reset_fault().
+		// 
 		// DO NOTE that any subsequent parameter value *write* operations for this parameter will internally *reset* the fault state,
 		// thus using a clean slate against which the next parse+write (validation+modify checks) will be checked for (new) faults.
 		//
@@ -72,7 +73,6 @@ namespace parameters {
 		void reset_fault() noexcept;
 
 		ParamSetBySourceType set_mode() const noexcept;
-		Param *is_set_by() const noexcept;
 
 		ParamsVector &owner() const noexcept;
 
@@ -94,6 +94,22 @@ namespace parameters {
 		} access_counts_t;
 
 		const access_counts_t &access_counts() const noexcept;
+
+		// Reset the access count statistics in preparation for the next run.
+		// The current run's access count statistics will be lost, unless you have pushed a historic event before.
+		void reset_access_counts() noexcept;
+
+		Param(const Param &o) = delete;
+		Param(Param &&o) = delete;
+		Param(const Param &&o) = delete;
+
+		Param &operator=(const Param &other) = delete;
+		Param &operator=(Param &&other) = delete;
+		Param &operator=(const Param &&other) = delete;
+
+		ParamType type() const noexcept;
+
+		// -----------------------------------------------------------------------------------------
 
 		// History
 		//
@@ -128,15 +144,23 @@ namespace parameters {
 		// *push* action.
 		//
 
+		struct HistoryRecordBase {
+			access_counts_t access_counts;
+
+			std::any user_data;
+		};
+
 		// Return the index to the previous state, as it was before the *push*.
-		unsigned int push_historic_event();
+		virtual int push_historic_event() = 0;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
-		void pop_historic_event();
+		virtual void pop_historic_event() = 0;
 
-		void rewind_history_to(unsigned int event);
+		virtual void rewind_history_to(int event) = 0;
 
-		unsigned int get_current_historic_event() const noexcept;
+		virtual int get_current_historic_event_index() const noexcept = 0;
+
+		HistoryRecordBase & get_current_basic_historic_event(unsigned int event);
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -151,16 +175,14 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
-		std::vector<access_counts_t> get_historic_statistics(unsigned int start_index = 0, unsigned int end_index = UINT_MAX);
+		std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX);
 
-		// Reset the access count statistics in preparation for the next run.
-		// The current run's access count statistics will be lost, unless you have pushed a historic event before.
-		void reset_access_counts() noexcept;
+		// -----------------------------------------------------------------------------------------
 
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
-		std::string value_str(ValueFetchPurpose purpose) const;
+		virtual std::string value_str(ValueFetchPurpose purpose) const = 0;
 
 		// Fetches the (formatted for print/display) value of the param as a string and does not add 
 		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
@@ -170,7 +192,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string formatted_value_str() const;
+		virtual std::string formatted_value_str() const = 0;
 
 		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add 
 		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
@@ -180,7 +202,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string raw_value_str() const;
+		virtual std::string raw_value_str() const = 0;
 
 		// Fetches the (formatted for print/display) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -190,7 +212,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string formatted_default_value_str() const;
+		virtual std::string formatted_default_value_str() const = 0;
 
 		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -200,7 +222,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string raw_default_value_str() const;
+		virtual std::string raw_default_value_str() const = 0;
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
@@ -216,37 +238,101 @@ namespace parameters {
 		// the other functions: set_value() and assignment operators.
 		std::string raw_value_type_str() const;
 
-		void set_value(const char *v, SOURCE_REF);
+		virtual void set_value(const char *v, SOURCE_REF) = 0;
 
 		// generic:
-		void set_value(const std::string &v, SOURCE_REF);
+		virtual void set_value(const std::string &v, SOURCE_REF) = 0;
+		// void set_value(const T& v, SOURCE_REF);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-		void operator=(const char *value);
-		void operator=(const std::string &value);
+		virtual void operator=(const char *value) = 0;
+		virtual void operator=(const std::string &value) = 0;
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
-		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE);
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) = 0;
+		virtual void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE) = 0;
 
-		Param(const Param &o) = delete;
-		Param(Param &&o) = delete;
-		Param(const Param &&o) = delete;
+	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
+		
+	public:
+		// operator T() const noexcept;
+		// operator const T &() const noexcept;
+		// operator const T *() const noexcept;
+		 
+		// void operator=(T value);
+		// void operator=(const T &value);
+		// void operator=(const T *value);
 
-		Param &operator=(const Param &other) = delete;
-		Param &operator=(Param &&other) = delete;
-		Param &operator=(const Param &&other) = delete;
+		//const TypedParamClass::ValueType& operator () (void) const noexcept;
 
-		ParamType type() const noexcept;
+#if defined(CLI11_VERSION)
+		virtual CLI::callback_t as_CLI11_lambda() noexcept = 0;
+#endif
+
+		virtual operator const std::string &() = 0;
+		virtual const char* c_str() const = 0;
+
+		virtual bool empty() const noexcept = 0;
+
+		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
+		// due to this nasty little blurb:
+		//
+		// > Member lookup rules are defined in Section 10.2/2
+		// >
+		// > The following steps define the result of name lookup in a class scope, C.
+		// > First, every declaration for the name in the class and in each of its base class sub-objects is considered. A member name f
+		// > in one sub-object B hides a member name f in a sub-object A if A is a base class sub-object of B. Any declarations that are
+		// > so hidden are eliminated from consideration.          <-- !!!
+		// > Each of these declarations that was introduced by a using-declaration is considered to be from each sub-object of C that is
+		// > of the type containing the declara-tion designated by the using-declaration. If the resulting set of declarations are not
+		// > all from sub-objects of the same type, or the set has a nonstatic member and includes members from distinct sub-objects,
+		// > there is an ambiguity and the program is ill-formed. Otherwise that set is the result of the lookup.
+		//
+		// Found here: https://stackoverflow.com/questions/5368862/why-do-multiple-inherited-functions-with-same-name-but-different-signatures-not
+		// which seems to be off-topic due to the mutiple-inheritance issues discussed there, but the phrasing of that little C++ standards blurb
+		// is such that it applies to our situation as well, where we only replace/override a *subset* of the available set_value() methods from
+		// the Params class. Half a year later and I stumble across that little paragraph; would never have thought to apply a `using` statement
+		// here, but it works! !@#$%^&* C++!
+		//
+		// Incidentally, the fruity thing about it all is that it only errors out for StringParam in params.cpp, while a sane individual would've
+		// reckoned it'd bother all four of them: IntParam, FloatParam, etc.
+
+		//const TypedParamClass::ValueType &cvalue() const noexcept;
+		//const TypedParamClass::ValueType &value() const noexcept;
+
+#if 0
+		TypedParamClass::ParamOnModifyFunction* set_on_modify_handler(TypedParamClass::ParamOnModifyFunction* on_modify_f);
+		void clear_on_modify_handler();
+		TypedParamClass::ParamOnValidateFunction* set_on_validate_handler(TypedParamClass::ParamOnValidateFunction* on_validate_f);
+		void clear_on_validate_handler();
+		TypedParamClass::ParamOnParseFunction* set_on_parse_handler(TypedParamClass::ParamOnParseFunction* on_parse_f);
+		void clear_on_parse_handler();
+		TypedParamClass::ParamOnFormatFunction* set_on_format_handler(TypedParamClass::ParamOnFormatFunction* on_format_f);
+		void clear_on_format_handler();
+#endif
+
+#if 0
+		template<std::output_iterator<char> It>
+		It format_to(It out) const {
+#if 0
+			const char *delim = "Param({";
+			for (const auto& name : names_) {
+				out = std::format_to(std::move(out), "{}\"{}\"", std::exchange(delim, ", "), name);
+			}
+			return std::format_to(std::move(out), "}})");
+#else
+			return std::format_to(std::move(out), "{}: {}", name_, value());
+#endif
+		}
+#endif
 
 	protected:
 		const char *name_; // name of this parameter
 		const char *info_; // for menus
 
-		Param *setter_;
 		ParamsVector &owner_;
 
 #if 0
@@ -263,14 +349,7 @@ namespace parameters {
 
 		ParamType type_;
 
-		ParamSetBySourceType set_mode_;
-
-		bool init_ : 1; // needs to be set before first use, i.e. can be set 'during application init phase only'
-		bool debug_ : 1;
-		bool set_ : 1;
-		bool set_to_non_default_value_ : 1;
-		bool locked_ : 1;
-		bool error_ : 1;
+		ParamState state_;
 
 		// Extra trick for memory-compressed BoolParam: we include those specific values in here, so they get *packed*
 		// into the base class layout, which reduces the footprint for BoolParam type variables.

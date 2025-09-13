@@ -5,6 +5,7 @@
 #include "logchannel_helpers.hpp"
 #include "os_platform_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -16,7 +17,7 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void IntSetParam_ParamOnModifyFunction(IntSetParam &target, const std::vector<int32_t> &old_value, std::vector<int32_t> &new_value, const std::vector<int32_t> &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void IntSetParam_ParamOnModifyFunction(IntSetParam &target, const std::vector<int32_t> &old_value, std::vector<int32_t> &new_value, const std::vector<int32_t> &default_value, ParamSetBySourceType source_type) {
 		// nothing to do
 		return;
 	}
@@ -47,7 +48,7 @@ namespace parameters {
 		// This helps simplify and speed up the suffix checks below.
 		*vs++ = 0;
 		strcpy(vs, svs);
-		DEBUG_ASSERT(vs[slen] == 0);
+		assert(vs[slen] == 0);
 
 		// start parsing: `vs` points 1 NUL sentinel past the start of the allocated buffer space.
 
@@ -100,7 +101,7 @@ namespace parameters {
 		}
 
 		// now `s` points at the first value in the input string and `e` points at the end sentinel, just beyond the last value in the input string.
-		DEBUG_ASSERT(s == e ? *s == 0 : *s != 0);
+		assert(s == e ? *s == 0 : *s != 0);
 		new_value.clear();
 		const char *delimiters = assistant.parse_separators.c_str();
 		while (s < e) {
@@ -236,13 +237,13 @@ namespace parameters {
 			return "set of integers";
 
 		default:
-			DEBUG_ASSERT(0);
+			assert(0);
 			return {};
 		}
 	}
 
 	template<>
-	IntSetParam::BasicVectorTypedParam(const std::vector<int32_t> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL)
+	IntSetParam::IntSetParam(const std::vector<int32_t> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : IntSetParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : IntSetParam_ParamOnValidateFunction),
@@ -255,8 +256,8 @@ namespace parameters {
 	}
 
 	template<>
-	IntSetParam::BasicVectorTypedParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL)
-		: BasicVectorTypedParam(std::vector<int32_t>(), assistant, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f) {
+	IntSetParam::IntSetParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
+		: Param(std::vector<int32_t>(), assistant, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f) {
 		unsigned int pos = 0;
 		std::string vs(value == nullptr ? "" : value);
 		std::vector<int32_t> vv;

@@ -5,6 +5,7 @@
 #include "logchannel_helpers.hpp"
 #include "os_platform_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -176,7 +177,7 @@ namespace parameters {
 					if (param != nullptr) {
 						switch (param->type()) {
 						case INT_PARAM:
-							DEBUG_ASSERT(0);
+							assert(0);
 							break;
 
 						case BOOL_PARAM: {
@@ -256,7 +257,7 @@ namespace parameters {
 			if (param != nullptr) {
 				switch (param->type()) {
 				case BOOL_PARAM:
-					DEBUG_ASSERT(0);
+					assert(0);
 					break;
 
 				case INT_PARAM: {
@@ -336,7 +337,7 @@ namespace parameters {
 			if (param != nullptr) {
 				switch (param->type()) {
 				case DOUBLE_PARAM:
-					DEBUG_ASSERT(0);
+					assert(0);
 					break;
 
 				case BOOL_PARAM: {

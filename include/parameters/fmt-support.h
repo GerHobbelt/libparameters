@@ -8,6 +8,8 @@
 #include <fmt/base.h>
 #include <fmt/format.h>
 
+#include <format>
+
 
 #define DECL_FMT_FORMAT_PARAMENUMTYPE(Type)                                                  \
                                                                                              \

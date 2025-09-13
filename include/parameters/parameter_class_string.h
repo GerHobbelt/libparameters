@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <any>
 
 
 namespace parameters {
@@ -34,16 +35,22 @@ namespace parameters {
 
 	// Use this one for std::String parameters: those are kinda special...
 	template <class T, class Assistant>
-	class StringTypedParam: public Param {
+	class StringTypedParam: public TypedParamBase<T, Assistant, StringTypedParam<T, Assistant>> {
 		using RTP = StringTypedParam<T, Assistant>;
+		using ParentClassType = TypedParamBase<T, Assistant, StringTypedParam<T, Assistant>>;
 
 	public:
-		using Param::Param;
-		using Param::operator=;
-		using Param::value_str;
+		virtual ~StringTypedParam();
+
+		using ValueType = T;
+
+		//using ParentClassType::Param;
+		using ParentClassType::operator=;
+		using ParentClassType::value_str;
+		using ParentClassType::set_value;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnModifyCFunction(RTP &target, const T &old_value, T &new_value, const T &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter);
+		typedef void ParamOnModifyCFunction(RTP &target, const T &old_value, T &new_value, const T &default_value, ParamSetBySourceType source_type);
 
 		// Return when validation action passed and modify/write may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this validation handler. The validation handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnValidateCFunction(RTP &target, const T &old_value, T &new_value, const T &default_value, ParamSetBySourceType source_type);
@@ -59,23 +66,24 @@ namespace parameters {
 		// The formatter implementation is not supposed to signal any errors via the fault() API method.
 		typedef std::string ParamOnFormatCFunction(const RTP &source, const T &value, const T& default_value, ValueFetchPurpose purpose);
 
-		using ParamOnModifyFunction = std::function<ParamOnModifyCFunction>;
-		using ParamOnValidateFunction = std::function<ParamOnValidateCFunction>;
-		using ParamOnParseFunction = std::function<ParamOnParseCFunction>;
-		using ParamOnFormatFunction = std::function<ParamOnFormatCFunction>;
+		using ParamOnModifyFunction = ParamOnModifyCFunction;
+		using ParamOnValidateFunction = ParamOnValidateCFunction;
+		using ParamOnParseFunction = ParamOnParseCFunction;
+		using ParamOnFormatFunction = ParamOnFormatCFunction;
 
 		struct TheEventHandlers {
-			ParamOnModifyFunction on_modify_f{0};
-			ParamOnValidateFunction on_validate_f{0};
-			ParamOnParseFunction on_parse_f{0};
-			ParamOnFormatFunction on_format_f{0};
+			ParamOnModifyFunction* on_modify_f{nullptr};
+			ParamOnValidateFunction* on_validate_f{nullptr};
+			ParamOnParseFunction* on_parse_f{nullptr};
+			ParamOnFormatFunction* on_format_f{nullptr};
 		};
+
+	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
 		MK_CONSTRUCTORS(StringTypedParam, const char *value);
-		MK_CONSTRUCTORS(StringTypedParam, const T &value);
-		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
-		~StringTypedParam();
+		MK_CONSTRUCTORS(StringTypedParam, T &value);
+		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, T *value);
 
 		// operator T() const;
 		operator const T &() const noexcept;
@@ -87,7 +95,7 @@ namespace parameters {
 		const T& operator () (void) const noexcept;
 
 #if defined(CLI11_VERSION)
-		CLI::callback_t as_CLI11_lambda() noexcept {
+		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
 			return [this](CLI::results_t res) {
 				if (res.size() != 1)
 					return false;
@@ -99,26 +107,17 @@ namespace parameters {
 				return worked;
 			};
 		}
-
-		//[](std::vector<std::string> val) -> bool
 #endif
 
-		// Produce a reference to the parameter-internal assistant instance.
-		// 
-		// Used, for example, by the parse handler, to obtain info about delimiters, etc., necessary to successfully parse a string value into a T object.
-		Assistant &get_assistant();
-		const Assistant &get_assistant() const;
+		virtual operator const std::string &() override;
+		virtual const char* c_str() const override;
 
-		operator const std::string &();
-		const char* c_str() const;
-
-		bool empty() const noexcept;
+		virtual bool empty() const noexcept override;
 
 		bool contains(const std::string &sv) const noexcept;
 		bool contains(char ch) const noexcept;
 		bool contains(const char *s) const noexcept;
 
-		void set_value(const char *v, SOURCE_REF);
 		void set_value(const T& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
@@ -143,18 +142,8 @@ namespace parameters {
 		//
 		// Incidentally, the fruity thing about it all is that it only errors out for StringParam in params.cpp, while a sane individual would've
 		// reckoned it'd bother all four of them: IntParam, FloatParam, etc.
-		using Param::set_value;
 
 		const T &value() const noexcept;
-
-		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
-		// When no source vector is specified, or when the source vector does not specify this
-		// particular parameter, then its value is reset to the default value which was
-		// specified earlier in its constructor.
-		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE);
-		using Param::ResetToDefault;
-
-		std::string value_str(ValueFetchPurpose purpose) const;
 
 		StringTypedParam(const RTP &o) = delete;
 		StringTypedParam(RTP &&o) = delete;
@@ -164,25 +153,38 @@ namespace parameters {
 		RTP &operator=(RTP &&other) = delete;
 		RTP &operator=(const RTP &&other) = delete;
 
-		ParamOnModifyFunction set_on_modify_handler(ParamOnModifyFunction on_modify_f);
+		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f);
 		void clear_on_modify_handler();
-		ParamOnValidateFunction set_on_validate_handler(ParamOnValidateFunction on_validate_f);
+		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f);
 		void clear_on_validate_handler();
-		ParamOnParseFunction set_on_parse_handler(ParamOnParseFunction on_parse_f);
+		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f);
 		void clear_on_parse_handler();
-		ParamOnFormatFunction set_on_format_handler(ParamOnFormatFunction on_format_f);
+		ParamOnFormatFunction* set_on_format_handler(ParamOnFormatFunction* on_format_f);
 		void clear_on_format_handler();
 
+		template<std::output_iterator<char> It>
+		It format_to(It out) const {
+#if 0
+			const char *delim = "Param({";
+			for (const auto& name : names_) {
+				out = std::format_to(std::move(out), "{}\"{}\"", std::exchange(delim, ", "), name);
+			}
+			return std::format_to(std::move(out), "}})");
+#else
+			return std::format_to(std::move(out), "{}: {}", this->name_, value());
+#endif
+		}
+
 	protected:
-		ParamOnModifyFunction on_modify_f_;
-		ParamOnValidateFunction on_validate_f_;
-		ParamOnParseFunction on_parse_f_;
-		ParamOnFormatFunction on_format_f_;
+		TheEventHandlers event_;
 
 	protected:
 		T value_;
 		T default_;
-		Assistant assistant_;
+
+		//std::vector<HistoryRecord> *history_;
+
+		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};
 
 	// --------------------------------------------------------------------------------------------------

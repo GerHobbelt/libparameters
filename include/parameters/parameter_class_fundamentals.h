@@ -43,9 +43,7 @@ namespace parameters {
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
 
-	static inline auto format_as(ParamType t) {
-		return fmt::underlying(t);
-	}
+	std::string format_as(ParamType t);
 
 	// Identifiers used to indicate the *origin* of the current parameter value. Used for reporting/diagnostic purposes. Do not treat these
 	// as gospel; these are often assigned under limited/reduced information conditions, so they merely serve as report *hints*.
@@ -64,9 +62,7 @@ namespace parameters {
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamSetBySourceType);
 
-	static inline auto format_as(ParamSetBySourceType t) {
-		return fmt::underlying(t);
-	}
+	std::string format_as(ParamSetBySourceType t);
 
 	enum ValueFetchPurpose : uint8_t {
 		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add
@@ -133,9 +129,40 @@ namespace parameters {
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ValueFetchPurpose);
 
-	static inline auto format_as(ValueFetchPurpose t) {
-		return fmt::underlying(t);
-	}
+	std::string format_as(ValueFetchPurpose t);
+
+	// --------------------------------------------------------------------------------------------------
+
+#ifdef _MSC_VER
+#define PACK( __Declaration__ )		\
+	__pragma( pack(push, 1) )		\
+	__Declaration__					\
+	__pragma( pack(pop))
+#else // __GNUC__, clang
+#define PACK( __Declaration__ )		\
+	__Declaration__					\
+	__attribute__((__packed__))
+#endif
+
+	typedef PACK( struct ParamState {
+		ParamSetBySourceType set_mode : 4      {PARAM_VALUE_IS_DEFAULT};
+
+		static constexpr const unsigned int PARAM_REPORT_SECTION_INIT_PHASE   = 0;      // reserved for those Params which are only to be set & used in the initialization / setup phase of the module using them.
+		static constexpr const unsigned int PARAM_REPORT_SECTION_REGULAR      = 1;
+		static constexpr const unsigned int PARAM_REPORT_SECTION_EXPERIMENTAL = 2;
+		static constexpr const unsigned int PARAM_REPORT_SECTION_OTHER        = 3;
+
+		uint8_t report_section : 2             {PARAM_REPORT_SECTION_REGULAR};
+		//uint8_t report_subsection : (16 - 5 - 4 - 2)  {0}; --> moved to the end of the struct to help compilers pack this whole ordeal in 2 bytes.
+
+		bool debug : 1                         {false};
+		bool set : 1                           {false};
+		bool set_to_non_default_value : 1      {false};
+		bool locked : 1                        {false};
+		bool error : 1                         {false};	// signals a parse error occurred when the Param value was set (usually by way of a string value)
+
+		uint8_t report_subsection : (16 - 5 - 4 - 2)  {0}; // we don't expect a lot of report sections iff you want a legible PAram usage report, but, heck, someone can, if they like (or have *lots* of Params...
+	}) ParamState;
 
 	// --------------------------------------------------------------------------------------------------
 

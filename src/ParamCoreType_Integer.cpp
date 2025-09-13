@@ -16,7 +16,7 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void IntParam_ParamOnModifyFunction(IntParam &target, const int32_t old_value, int32_t &new_value, const int32_t default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void IntParam_ParamOnModifyFunction(IntParam &target, const int32_t old_value, int32_t &new_value, const int32_t default_value, ParamSetBySourceType source_type) {
 		// nothing to do
 		return;
 	}
@@ -125,7 +125,7 @@ namespace parameters {
 	}
 
 	template<>
-	IntParam::ValueTypedParam(const int32_t value, THE_4_HANDLERS_PROTO_4_IMPL)
+	IntParam::IntParam(const int32_t value, THE_4_HANDLERS_PROTO_4_IMPL(IntParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : IntParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : IntParam_ParamOnValidateFunction),

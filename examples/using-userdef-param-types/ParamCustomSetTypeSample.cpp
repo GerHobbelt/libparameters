@@ -53,7 +53,7 @@ namespace {
 	// DEFINE the essential callback functions (on_modify, on_validate, on_parse, on_format handlers)
 	//
 
-	void SampleObj_ParamOnModifyCFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void SampleObj_ParamOnModifyCFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value, ParamSetBySourceType source_type) {
 		// dummy
 	}
 
@@ -65,7 +65,7 @@ namespace {
 		// dummy
 	}
 
-	std::string SampleObj_ParamOnFormatCFunction(const SampleObjSetParam &source, const SampleObjVecType &value, const SampleObjVecType& default_value, SampleObjSetParam::ValueFetchPurpose purpose) {
+	std::string SampleObj_ParamOnFormatCFunction(const SampleObjSetParam &source, const SampleObjVecType &value, const SampleObjVecType& default_value, ValueFetchPurpose purpose) {
 		return "dummy";
 	}
 

@@ -3,6 +3,7 @@
 
 #include "internal_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -26,7 +27,7 @@ namespace parameters {
 	}
 	// calculate hash:
 	std::size_t ParamHash::operator()(const char * s) const noexcept {
-		DEBUG_ASSERT(s != nullptr);
+		assert(s != nullptr);
 		uint32_t h = 1;
 		for (const char *p = s; *p; p++) {
 			uint32_t c = std::toupper(static_cast<unsigned char>(*p));
@@ -40,14 +41,14 @@ namespace parameters {
 
 	// equal_to:
 	bool ParamHash::operator()(const Param& lhs, const Param& rhs) const noexcept {
-		DEBUG_ASSERT(lhs.name_str() != nullptr);
-		DEBUG_ASSERT(rhs.name_str() != nullptr);
+		assert(lhs.name_str() != nullptr);
+		assert(rhs.name_str() != nullptr);
 		return ParamHash()(lhs.name_str(), rhs.name_str());
 	}
 	// equal_to:
 	bool ParamHash::operator()(const char * lhs, const char * rhs) const noexcept {
-		DEBUG_ASSERT(lhs != nullptr);
-		DEBUG_ASSERT(rhs != nullptr);
+		assert(lhs != nullptr);
+		assert(rhs != nullptr);
 		for (; *lhs; lhs++, rhs++) {
 			uint32_t c = std::toupper(static_cast<unsigned char>(*lhs));
 			if (c == '-')
@@ -58,7 +59,7 @@ namespace parameters {
 			if (c != d)
 				return false;
 		}
-		DEBUG_ASSERT(*lhs == 0);
+		assert(*lhs == 0);
 		return *rhs == 0;
 	}
 
@@ -74,8 +75,8 @@ namespace parameters {
 	}
 	// compare as a-less-b? for purposes of std::sort et al:
 	bool ParamComparer::operator()(const char * lhs, const char * rhs) const {
-		DEBUG_ASSERT(lhs != nullptr);
-		DEBUG_ASSERT(rhs != nullptr);
+		assert(lhs != nullptr);
+		assert(rhs != nullptr);
 		for (; *lhs; lhs++, rhs++) {
 			uint32_t c = std::toupper(static_cast<unsigned char>(*lhs));
 			if (c == '-')
@@ -87,7 +88,7 @@ namespace parameters {
 			if (c != d)
 				return d == 0 ? true : (c < d);
 		}
-		DEBUG_ASSERT(*lhs == 0);
+		assert(*lhs == 0);
 		return *rhs == 0;
 	}
 

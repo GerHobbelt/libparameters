@@ -12,7 +12,7 @@ namespace {
 	//
 	// STAGE #1
 	// 
-	// DECLARE the custom parameter type (and it dummy fundamental referenced object + assistant object)
+	// DECLARE the custom parameter type (and its dummy fundamental referenced object + assistant object)
 	//
 
 	struct SampleObjType {
@@ -50,7 +50,7 @@ namespace {
 	// DEFINE the essential callback functions (on_modify, on_validate, on_parse, on_format handlers)
 	//
 
-	void SampleObj_ParamOnModifyCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void SampleObj_ParamOnModifyCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value, ParamSetBySourceType source_type) {
 		// dummy
 	}
 
@@ -62,7 +62,7 @@ namespace {
 		// dummy
 	}
 
-	std::string SampleObj_ParamOnFormatCFunction(const SampleObjParam &source, const SampleObjType &value, const SampleObjType& default_value, SampleObjParam::ValueFetchPurpose purpose) {
+	std::string SampleObj_ParamOnFormatCFunction(const SampleObjParam &source, const SampleObjType &value, const SampleObjType& default_value, ValueFetchPurpose purpose) {
 		return "dummy";
 	}
 
@@ -92,7 +92,7 @@ namespace parameters {
 	//
 
 	template<>
-	SampleObjParam::RefTypedParam(const char *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
+	SampleObjParam::SampleObjParam(const char *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
 		: Param(name, comment, owner, init)
 		, on_modify_f_(on_modify_f)
 		, on_validate_f_(on_validate_f)
@@ -114,7 +114,7 @@ namespace parameters {
 	}
 
 	template<>
-	SampleObjParam::RefTypedParam(const SampleObjType &value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
+	SampleObjParam::SampleObjParam(const SampleObjType &value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
 		: Param(name, comment, owner, init)
 		, on_modify_f_(on_modify_f)
 		, on_validate_f_(on_validate_f)
@@ -126,7 +126,7 @@ namespace parameters {
 	{}
 
 	template<>
-	SampleObjParam::RefTypedParam(const SampleObjType *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
+	SampleObjParam::SampleObjParam(const SampleObjType *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
 		: Param(name, comment, owner, init)
 		, on_modify_f_(on_modify_f)
 		, on_validate_f_(on_validate_f)
@@ -139,7 +139,7 @@ namespace parameters {
 
 
 	template<>
-	SampleObjParam::~RefTypedParam() = default;
+	SampleObjParam::~SampleObjParam() = default;
 
 	//operator T() const;
 	template<>

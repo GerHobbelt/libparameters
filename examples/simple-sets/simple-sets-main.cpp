@@ -26,9 +26,19 @@ int main(void) {
 	IntSetParam flag2({999, 666, 42, -555, 0, 7, 11, INT_MIN, INT_MAX, 3333}, "f2", "bla bla bla bla", ParamsManager());
 	StringSetParam flag3({"bugger", "rats", "bar", "foo", "", "millenium shrimp!"}, "f3", "bla bla bla bla", ParamsManager());
 
-	flag1 = decltype(flag1.value()){true, true, true, false, false, false};
 	flag2.set_value("1234, 7, -55, 0, +123456789");
+
+	flag1 = decltype(flag1.value()){true, true, true, false, false, false};
+	flag2 = decltype(flag2.value()){1234, 7, -55, 0, +123456789};
 	flag3 = decltype(flag3.value()){"default", "bagger", "woo", "fut"};
+
+	flag1.set_value({true, true, true, false, false, false});
+	flag2.set_value({1234, 7, -55, 0, +123456789});
+	flag3.set_value({"default", "bagger", "woo", "fut"});
+
+	flag1 = BoolSetParam::initializer_list{true, true, true, false, false, false};
+	flag2 = IntSetParam::initializer_list{1234, 7, -55, 0, +123456789};
+	flag3 = StringSetParam::initializer_list{"default", "bagger", "woo", "fut"};
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n\n", flag1.value(), flag2.value(), flag3.value());
 	return 0;

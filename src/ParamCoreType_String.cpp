@@ -16,7 +16,7 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void StringParam_ParamOnModifyFunction(StringParam &target, const std::string &old_value, std::string &new_value, const std::string &default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void StringParam_ParamOnModifyFunction(StringParam &target, const std::string &old_value, std::string &new_value, const std::string &default_value, ParamSetBySourceType source_type) {
 		// nothing to do
 		return;
 	}
@@ -63,7 +63,7 @@ namespace parameters {
 	}
 
 	template<>
-	StringParam::StringTypedParam(const std::string &value, THE_4_HANDLERS_PROTO_4_IMPL)
+	StringParam::StringTypedParam(const std::string &value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : StringParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : StringParam_ParamOnValidateFunction),
@@ -75,12 +75,12 @@ namespace parameters {
 	}
 
 	template<>
-	StringParam::StringTypedParam(const std::string *value, THE_4_HANDLERS_PROTO_4_IMPL)
+	StringParam::StringTypedParam(const std::string *value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
 		: StringTypedParam(value == nullptr ? "" : *value, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
 	{}
 
 	template<>
-	StringParam::StringTypedParam(const char *value, THE_4_HANDLERS_PROTO_4_IMPL)
+	StringParam::StringTypedParam(const char *value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
 		: StringTypedParam(std::string(value == nullptr ? "" : value), name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
 	{}
 

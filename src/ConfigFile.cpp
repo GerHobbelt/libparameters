@@ -29,8 +29,8 @@ namespace parameters {
 		else {
 			fs::path p = fs::weakly_canonical(path);
 			std::u8string p8 = p.u8string();
-			std::string ps = reinterpret_cast<const char *>(p8.c_str());
-			_f = fopen(ps.c_str(), "r");
+			const auto ps = reinterpret_cast<const char *>(p8.c_str());
+			_f = fopen(ps, "r");
 			if (!_f) {
 				PARAM_ERROR("Cannot open file for reading its content: {}\n", ps);
 			}

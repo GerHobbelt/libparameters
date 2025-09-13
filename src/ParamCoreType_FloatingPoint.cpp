@@ -5,6 +5,7 @@
 #include "logchannel_helpers.hpp"
 #include "os_platform_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -16,7 +17,7 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void DoubleParam_ParamOnModifyFunction(DoubleParam &target, const double old_value, double &new_value, const double default_value, ParamSetBySourceType source_type, ParamPtr optional_setter) {
+	void DoubleParam_ParamOnModifyFunction(DoubleParam &target, const double old_value, double &new_value, const double default_value, ParamSetBySourceType source_type) {
 		// nothing to do
 		return;
 	}
@@ -143,13 +144,13 @@ namespace parameters {
 			return "floating point";
 
 		default:
-			DEBUG_ASSERT(0);
+			assert(0);
 			return {};
 		}
 	}
 
 	template<>
-	DoubleParam::ValueTypedParam(const double value, THE_4_HANDLERS_PROTO_4_IMPL)
+	DoubleParam::DoubleParam(const double value, THE_4_HANDLERS_PROTO_4_IMPL(DoubleParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : DoubleParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : DoubleParam_ParamOnValidateFunction),
@@ -239,6 +240,7 @@ namespace parameters {
 	std::string DoubleParam::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
+		assert(on_format_f_ != nullptr);
 		return on_format_f_(*this, value_, default_, purpose);
 	}
 

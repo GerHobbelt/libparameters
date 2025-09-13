@@ -8,11 +8,6 @@
 
 namespace parameters {
 
-
-
-
-
-
 	IntParam *FindParam(const char *name, ParamsVectorSet *globals, ParamsVectorSet *locals, const IntParam *DUMMY, ParamType accepted_types_mask) {
 		if (!globals)
 			globals = GlobalParams();

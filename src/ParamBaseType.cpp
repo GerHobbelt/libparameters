@@ -22,23 +22,17 @@ namespace parameters {
 		return rv;
 	}
 
-	Param::Param(const char *name, const char *comment, ParamsVector &owner, bool init)
+	Param::Param(const char *name, const char *comment, ParamsVector &owner, ParamState state)
 		: owner_(owner),
 		name_(nullptr),
 		info_(nullptr),
-		init_(init),
-		// debug_(false),
-		set_(false),
-		set_to_non_default_value_(false),
-		locked_(false),
-		error_(false),
-
+		state_(state),
 		type_(UNKNOWN_PARAM),
-		set_mode_(PARAM_VALUE_IS_DEFAULT),
-		setter_(nullptr),
 		access_counts_({0, 0, 0, 0})
 	{
-		debug_ = (strstr(name, "debug") != nullptr) || (strstr(name, "display") != nullptr);
+		if (!state_.debug) {
+			state_.debug = (strstr(name, "debug") != nullptr) || (strstr(name, "display") != nullptr);
+		}
 
 		owner.add(this);
 
@@ -59,42 +53,34 @@ namespace parameters {
 	const char *Param::info_str() const noexcept {
 		return info_;
 	}
-	bool Param::is_init() const noexcept {
-		return init_;
-	}
-	bool Param::is_debug() const noexcept {
-		return debug_;
-	}
+
 	bool Param::is_set() const noexcept {
-		return set_;
+		return state_.set;
 	}
 	bool Param::is_set_to_non_default_value() const noexcept {
-		return set_to_non_default_value_;
+		return state_.set_to_non_default_value;
 	}
 	bool Param::is_locked() const noexcept {
-		return locked_;
+		return state_.locked;
 	}
 	bool Param::has_faulted() const noexcept {
-		return error_;
+		return state_.error;
 	}
 
 	void Param::lock(bool locking) {
-		locked_ = locking;
+		state_.locked = locking;
 	}
 	void Param::fault() noexcept {
 		safe_inc(access_counts_.faulting);
-		error_ = true;
+		state_.error = true;
 	}
 
 	void Param::reset_fault() noexcept {
-		error_ = false;
+		state_.error = false;
 	}
 
 	ParamSetBySourceType Param::set_mode() const noexcept {
-		return set_mode_;
-	}
-	Param *Param::is_set_by() const noexcept {
-		return setter_;
+		return state_.set_mode;
 	}
 
 	ParamsVector &Param::owner() const noexcept {
@@ -178,7 +164,7 @@ namespace parameters {
 		case PARAM_VALUE_IS_SET_BY_APPLICATION:
 		case PARAM_VALUE_IS_SET_BY_CORE_RUN:
 			// apply always
-			return true;;
+			return true;
 
 		default:
 			if (set_mode() < source_type)
