@@ -36,17 +36,24 @@ namespace parameters {
  */
 
 	// Use this one for std::String parameters: those are kinda special...
-	template <class T, class Assistant>
-	class StringTypedParam: public TypedParamBase<T, Assistant, StringTypedParam<T, Assistant>> {
-		using RTP = StringTypedParam<T, Assistant>;
-		using ParentClassType = TypedParamBase<T, Assistant, StringTypedParam<T, Assistant>>;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	class StringTypedParam: public Param {
+		using RTP = StringTypedParam<T, Assistant, ClassTypeId>;
+		using ParentClassType = Param;
+
+	public:
+		// forward declaration for use by the protected constructor, et al.
+		struct TheEventHandlers;
+
+	protected:
+		StringTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO, ParamType type = ClassTypeId);
 
 	public:
 		virtual ~StringTypedParam();
 
 		using ValueType = T;
 
-		//using ParentClassType::Param;
+		using ParentClassType::Param;
 		using ParentClassType::string_buffer_view;
 		using ParentClassType::formatted_value_str;
 		using ParentClassType::raw_value_str;
@@ -94,30 +101,110 @@ namespace parameters {
 
 		// -----------------------------------------------------------------------------------------
 
-		using ParentClassType::value_str;
+		// History
+		//
+		// Param value history is a stack of recorded Param values, (obviously) starting with the *default value*
+		// and ending with the *current value*.
+		//
+		// You can *push* and *pop* historic events, where push records the current value and pop restores the
+		// latest historic value back into the current value.
+		//
+		// Incidentally, statistics are tracked per historic period, i.e. *push* will record a copy of the current
+		// access statistics, while *pop* will discard the latest, current access statistics by restoring the
+		// statistics as they were recorded for the popped historic value.
+		//
+		// Example Use:
+		// 
+		// This facilitates "experimental use" of Params which is not counted in the grand theme of things by
+		// first setting up the Params as you'ld want for regular operations. Then, when you start an
+		// "experimental episode", e.g. trying a few Param values and benchmarking them (using MCMC or other
+		// mechanisms), you *push* a historic event: the Param value and statistics are copied (pushed)
+		// onto the history stack and you are free to do with and *to* the Param value whatever you like during
+		// the experiment.
+		// Then, once the experiment has completed, you may with to KEEP or DISCARD the current Param value
+		// (which possibly represents the "best" Param value coming out of this experiment!) by keeping the
+		// historic record as-is or by *popping* the history stack, restoring the Param value from before
+		// the start of the statistics.
+		//
+		// To further facilitate experiments and other usage, we support nested historic episodes, i.e.
+		// you can *pop* a single historic event or *rewind* to a known older historic state (which is equivalent
+		// to popping one or more historic events recorded in the history stack).
+		// This is why the *push* operation returns an integer index into the history stack: this may be
+		// recorded by the caller and used later on for rewinding to the Param state as it was just before the
+		// *push* action.
+		//
+
+		struct HistoryRecord : public HistoryRecordBase {
+			ValueType value;
+		};
+
+		// Return the index to the previous state, as it was before the *push*.
+		virtual int push_historic_event() override;
+
+		// Pop one historic event. When the history stack is empty, the operation is a no-op.
+		virtual void pop_historic_event() override;
+
+		virtual void rewind_history_to(int event) override;
+
+		virtual int get_current_historic_event_index() const noexcept override;
+
+		const HistoryRecord & get_current_historic_event(unsigned int event);
+
+		// Produce the individual statistics of the history states in the given range.
+		// 
+		// This is a useful utility when you wish to know/report the usage statistics of the historic events
+		// you're about to pop:
+		//
+		//     auto records = get_historic_statistics(index);
+		//     rewind_history_to(index);
+		//     report_on_experiment_XYZ(records, ...);
+		//
+		// The `end_index` historic event is excluded for the reported range: this is congruent with
+		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
+		//
+		// Out of range historic event indexes are clipped to the available range.
+		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
+
+		// -----------------------------------------------------------------------------------------
+
+		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
+		// enum documentation for detailed info which purposes are counted in the access statistics
+		// and which aren't.
+		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
+		virtual bool set_value(const char *v, SOURCE_REF) override;
+		virtual bool set_value(string_buffer_view v, SOURCE_REF) override;
+		virtual bool set_value(std::string_view v, SOURCE_REF) override;
 		using ParentClassType::set_value;
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
 		using ParentClassType::operator=;
 
+		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
+		// When no source vector is specified, or when the source vector does not specify this
+		// particular parameter, then its value is reset to the default value which was
+		// specified earlier in its constructor.
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		using ParentClassType::ResetToDefault;
+
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
 		MK_CONSTRUCTORS(StringTypedParam, const char *value);
-		MK_CONSTRUCTORS(StringTypedParam, T &value);
-		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, T *value);
+		MK_CONSTRUCTORS(StringTypedParam, const T &value);
+		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
 
 		// operator T() const;
 		operator const T &() const noexcept;
 		operator const T *() const noexcept;
 		// void operator=(T value);
 		void operator=(const T &value) {
-			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
 		}
 		void operator=(const T *value) {
-			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
 		}
 
 		const T& operator () (void) const noexcept;
@@ -141,6 +228,12 @@ namespace parameters {
 		}
 #endif
 
+		// Produce a reference to the parameter-internal assistant instance.
+		// 
+		// Used, for example, by the parse handler, to obtain info about delimiters, etc., necessary to successfully parse a string value into a T object.
+		static Assistant &get_assistant();
+		static const Assistant &cget_assistant();
+
 		using ParentClassType::operator const std::string &;
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override;
@@ -151,8 +244,7 @@ namespace parameters {
 		bool contains(char ch) const noexcept;
 		bool contains(const char *s) const noexcept;
 
-		template <typename U, typename = std::enable_if_t<!std::is_same_v<T, std::string>, U>>
-		bool set_value(const T& v, SOURCE_REF);
+		bool set_raw_value(const T& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:
@@ -193,7 +285,7 @@ namespace parameters {
 			return std::format_to(std::move(out), "{}: {}", this->name_str(), value());
 		}
 
-		static TheEventHandlers getTheDefaultEventHandlers();
+		static const TheEventHandlers getTheDefaultEventHandlers();
 
 	protected:
 		TheEventHandlers event_;
@@ -202,7 +294,7 @@ namespace parameters {
 		T value_;
 		T default_;
 
-		//std::vector<HistoryRecord> *history_;
+		std::vector<HistoryRecord> *history_;
 
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};

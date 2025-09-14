@@ -57,33 +57,64 @@ namespace parameters {
 			return "string";
 
 		default:
-			DEBUG_ASSERT(0);
+			assert(0);
 			return {};
 		}
 	}
 
 	template<>
-	StringParam::StringTypedParam(const std::string &value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
-		: Param(name, comment, owner, init),
-		on_modify_f_(on_modify_f ? on_modify_f : StringParam_ParamOnModifyFunction),
-		on_validate_f_(on_validate_f ? on_validate_f : StringParam_ParamOnValidateFunction),
-		on_parse_f_(on_parse_f ? on_parse_f : StringParam_ParamOnParseFunction),
-		on_format_f_(on_format_f ? on_format_f : StringParam_ParamOnFormatFunction),
-		value_(value),
-		default_(value) {
-		type_ = STRING_PARAM;
+	const StringParam::TheEventHandlers StringParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = StringParam_ParamOnModifyFunction,
+				.on_validate_f = StringParam_ParamOnValidateFunction,
+				.on_parse_f = StringParam_ParamOnParseFunction,
+				.on_format_f = StringParam_ParamOnFormatFunction
+		};
+	}
+
+	template<class TheEventHandlers>
+	static inline TheEventHandlers remixTheEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
+		return {
+				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
+				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
+				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
+				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
+		};
 	}
 
 	template<>
-	StringParam::StringTypedParam(const std::string *value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
-		: StringTypedParam(value == nullptr ? "" : *value, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
+	StringParam::StringTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam), ParamType type):
+		Param(name, comment, owner, state, type),
+		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
 	template<>
-	StringParam::StringTypedParam(const char *value, THE_4_HANDLERS_PROTO_4_IMPL(StringParam))
-		: StringTypedParam(std::string(value == nullptr ? "" : value), name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
-	{}
+	StringParam::StringTypedParam(const std::string &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
+		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		value_ = value;
+		default_ = value;
+	}
 
+	template<>
+	StringParam::StringTypedParam(const std::string *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
+		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		std::string v = (value == nullptr ? "" : *value);
+		value_ = v;
+		default_ = std::move(v);
+	}
+
+	template<>
+	StringParam::StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
+		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		std::string v(value == nullptr ? "" : value);
+		value_ = v;
+		default_ = std::move(v);
+	}
+
+#if 0
 	template<>
 	StringParam::operator const std::string &() const {
 		return value();
@@ -93,10 +124,11 @@ namespace parameters {
 	StringParam::operator const std::string *() const {
 		return &value();
 	}
+#endif
 
 	template<>
-	const char* StringParam::c_str() const {
-		return value().c_str();
+	std::string StringParam::str() const {
+		return value();
 	}
 
 	template<>
@@ -166,47 +198,61 @@ namespace parameters {
 	}
 
 	template<>
-	void StringParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool StringParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
 		std::string vv;
 		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
+		return has_faulted();
 	}
 
 	template <>
-	void StringParam::set_value(const std::string &val, ParamSetBySourceType source_type, ParamPtr source) {
+	bool StringParam::set_raw_value(const std::string &val, ParamSetBySourceType source_type, ParamPtr source) {
+		reset_fault();
+
+		if (!can_update(source_type)) {
+			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			return false;
+		}
+
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
 		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
 		std::string value(val);
-		reset_fault();
+
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, value_, value, default_, source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-
-			set_ = (source_type > PARAM_VALUE_IS_RESET);
-			set_to_non_default_value_ = (value != default_);
-
 			if (value != value_) {
-				on_modify_f_(*this, value_, value, default_, source_type, source);
-				if (!has_faulted() && value != value_) {
-					safe_inc(access_counts_.changing);
-					value_ = value;
+				event_.on_modify_f(*this, value_, value, default_, source_type);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
+
+						state_.set_to_non_default_value = (value != default_);
+					}
+
+					state_.set_mode = source_type;
+					//setter_ = source;
+					state_.set = (source_type > PARAM_VALUE_IS_RESET);
 				}
 			}
 		}
 		// any signaled fault will be visible outside...
+		return has_faulted();
 	}
 
 	template <>
@@ -224,67 +270,67 @@ namespace parameters {
 		if (source_vec != nullptr) {
 			StringParam *source = source_vec->find<StringParam>(name_str());
 			if (source != nullptr) {
-				set_value(source->value(), PARAM_VALUE_IS_RESET, source);
+				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		set_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
 	}
 
 	template<>
 	std::string StringParam::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		return on_format_f_(*this, value_, default_, purpose);
+		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
 	template<>
-	StringParam::ParamOnModifyFunction StringParam::set_on_modify_handler(StringParam::ParamOnModifyFunction on_modify_f) {
-		StringParam::ParamOnModifyFunction rv = on_modify_f_;
+	StringParam::ParamOnModifyFunction* StringParam::set_on_modify_handler(StringParam::ParamOnModifyFunction* on_modify_f) {
+		StringParam::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
 			on_modify_f = StringParam_ParamOnModifyFunction;
-		on_modify_f_ = on_modify_f;
+		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
 	template<>
 	void StringParam::clear_on_modify_handler() {
-		on_modify_f_ = StringParam_ParamOnModifyFunction;
+		event_.on_modify_f = StringParam_ParamOnModifyFunction;
 	}
 	template<>
-	StringParam::ParamOnValidateFunction StringParam::set_on_validate_handler(StringParam::ParamOnValidateFunction on_validate_f) {
-		StringParam::ParamOnValidateFunction rv = on_validate_f_;
+	StringParam::ParamOnValidateFunction* StringParam::set_on_validate_handler(StringParam::ParamOnValidateFunction* on_validate_f) {
+		StringParam::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
 			on_validate_f = StringParam_ParamOnValidateFunction;
-		on_validate_f_ = on_validate_f;
+		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
 	template<>
 	void StringParam::clear_on_validate_handler() {
-		on_validate_f_ = StringParam_ParamOnValidateFunction;
+		event_.on_validate_f = StringParam_ParamOnValidateFunction;
 	}
 	template<>
-	StringParam::ParamOnParseFunction StringParam::set_on_parse_handler(StringParam::ParamOnParseFunction on_parse_f) {
-		StringParam::ParamOnParseFunction rv = on_parse_f_;
+	StringParam::ParamOnParseFunction* StringParam::set_on_parse_handler(StringParam::ParamOnParseFunction* on_parse_f) {
+		StringParam::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
 			on_parse_f = StringParam_ParamOnParseFunction;
-		on_parse_f_ = on_parse_f;
+		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
 	template<>
 	void StringParam::clear_on_parse_handler() {
-		on_parse_f_ = StringParam_ParamOnParseFunction;
+		event_.on_parse_f = StringParam_ParamOnParseFunction;
 	}
 	template<>
-	StringParam::ParamOnFormatFunction StringParam::set_on_format_handler(StringParam::ParamOnFormatFunction on_format_f) {
-		StringParam::ParamOnFormatFunction rv = on_format_f_;
+	StringParam::ParamOnFormatFunction* StringParam::set_on_format_handler(StringParam::ParamOnFormatFunction* on_format_f) {
+		StringParam::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
 			on_format_f = StringParam_ParamOnFormatFunction;
-		on_format_f_ = on_format_f;
+		event_.on_format_f = on_format_f;
 		return rv;
 	}
 	template<>
 	void StringParam::clear_on_format_handler() {
-		on_format_f_ = StringParam_ParamOnFormatFunction;
+		event_.on_format_f = StringParam_ParamOnFormatFunction;
 	}
 
 #include <parameters/sourceref_defend.h>

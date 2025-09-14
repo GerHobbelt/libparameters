@@ -9,6 +9,7 @@
 
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
+#include <parameters/parameter_globals.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -34,7 +35,7 @@ namespace parameters {
  * instead.
  */
 
-	// Using CRTP (https://en.wikipedia.org/wiki/Curiously_recurring_template_pattern) to provide a common
+	// NOT using CRTP (https://en.wikipedia.org/wiki/Curiously_recurring_template_pattern) to provide a common
 	// implementation for several functionalities, while using type-specific/type-safe *implementation*.
 	//
 	// The lesson learned there (about CRTP) is that it apparently CANNOT be used for "static polymorphism" of the
@@ -132,11 +133,11 @@ namespace parameters {
 		virtual int push_historic_event() override;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
-		void pop_historic_event() override;
+		virtual void pop_historic_event() override;
 
-		void rewind_history_to(int event) override;
+		virtual void rewind_history_to(int event) override;
 
-		int get_current_historic_event_index() const noexcept override;
+		virtual int get_current_historic_event_index() const noexcept override;
 
 		const HistoryRecord & get_current_historic_event(unsigned int event);
 
@@ -180,7 +181,7 @@ namespace parameters {
 		using ParentClassType::ResetToDefault;
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
-		
+
 	public:
 		// operator T() const noexcept;
 		// operator const T &() const noexcept;

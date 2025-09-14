@@ -268,9 +268,7 @@ namespace parameters {
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) = 0;
-		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE) {
-			ResetToDefault(&source_vec, source_type);
-		}
+		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE);
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 		

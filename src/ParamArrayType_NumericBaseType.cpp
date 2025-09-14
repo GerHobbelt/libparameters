@@ -243,7 +243,7 @@ namespace parameters {
 	}
 
 	template<>
-	IntSetParam::IntSetParam(const std::vector<int32_t> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
+	IntSetParam::VectorTypedParam(const std::vector<int32_t> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : IntSetParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : IntSetParam_ParamOnValidateFunction),
@@ -256,7 +256,7 @@ namespace parameters {
 	}
 
 	template<>
-	IntSetParam::IntSetParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
+	IntSetParam::VectorTypedParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(IntSetParam))
 		: Param(std::vector<int32_t>(), assistant, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f) {
 		unsigned int pos = 0;
 		std::string vs(value == nullptr ? "" : value);

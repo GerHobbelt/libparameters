@@ -64,6 +64,7 @@ namespace parameters {
 			if (!endptr)
 				endptr = (char *)vs;
 		}
+
 		if (!good) {
 			target.fault();
 			if (ec != E_OK) {
@@ -150,68 +151,103 @@ namespace parameters {
 	}
 
 	template<>
-	DoubleParam::DoubleParam(const double value, THE_4_HANDLERS_PROTO_4_IMPL(DoubleParam))
-		: Param(name, comment, owner, init),
-		on_modify_f_(on_modify_f ? on_modify_f : DoubleParam_ParamOnModifyFunction),
-		on_validate_f_(on_validate_f ? on_validate_f : DoubleParam_ParamOnValidateFunction),
-		on_parse_f_(on_parse_f ? on_parse_f : DoubleParam_ParamOnParseFunction),
-		on_format_f_(on_format_f ? on_format_f : DoubleParam_ParamOnFormatFunction),
-		value_(value),
-		default_(value) {
-		type_ = DOUBLE_PARAM;
+	const DoubleParam::TheEventHandlers DoubleParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = DoubleParam_ParamOnModifyFunction,
+				.on_validate_f = DoubleParam_ParamOnValidateFunction,
+				.on_parse_f = DoubleParam_ParamOnParseFunction,
+				.on_format_f = DoubleParam_ParamOnFormatFunction
+		};
+	}
+
+	template<class TheEventHandlers>
+	static inline TheEventHandlers remixTheEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
+		return {
+				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
+				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
+				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
+				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
+		};
 	}
 
 	template<>
-	DoubleParam::operator double() const {
+	DoubleParam::ValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(DoubleParam), ParamType type):
+		Param(name, comment, owner, state, type),
+		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{}
+
+	template<>
+	DoubleParam::ValueTypedParam(const double value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(DoubleParam)) :
+		DoubleParam::ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		value_ = value;
+		default_ = value;
+	}
+
+	template<>
+	DoubleParam::operator double() const noexcept {
 		return value();
 	}
 
 	template<>
 	void DoubleParam::operator=(const double value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_raw_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	template<>
-	void DoubleParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool DoubleParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v);
 		double vv;
 		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
+		return has_faulted();
 	}
 
 	template <>
-	void DoubleParam::set_value(double value, ParamSetBySourceType source_type, ParamPtr source) {
+	bool DoubleParam::set_raw_value(double value, ParamSetBySourceType source_type, ParamPtr source) {
+		reset_fault();
+
+		if (!can_update(source_type)) {
+			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			return false;
+		}
+
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
 		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
-		reset_fault();
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, value_, value, default_, source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-
-			set_ = (source_type > PARAM_VALUE_IS_RESET);
-			set_to_non_default_value_ = (value != default_);
-
 			if (value != value_) {
-				on_modify_f_(*this, value_, value, default_, source_type, source);
-				if (!has_faulted() && value != value_) {
-					safe_inc(access_counts_.changing);
-					value_ = value;
+				event_.on_modify_f(*this, value_, value, default_, source_type);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
+
+						state_.set_to_non_default_value = (value != default_);
+					}
+
+					state_.set_mode = source_type;
+					//setter_ = source;
+					state_.set = (source_type > PARAM_VALUE_IS_RESET);
 				}
 			}
 		}
 		// any signaled fault will be visible outside...
+		return has_faulted();
 	}
 
 	template <>
@@ -229,68 +265,67 @@ namespace parameters {
 		if (source_vec != nullptr) {
 			DoubleParam *source = source_vec->find<DoubleParam>(name_str());
 			if (source != nullptr) {
-				set_value(source->value(), PARAM_VALUE_IS_RESET, source);
+				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		set_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
 	}
 
 	template<>
 	std::string DoubleParam::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		assert(on_format_f_ != nullptr);
-		return on_format_f_(*this, value_, default_, purpose);
+		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
 	template<>
-	DoubleParam::ParamOnModifyFunction DoubleParam::set_on_modify_handler(DoubleParam::ParamOnModifyFunction on_modify_f) {
-		DoubleParam::ParamOnModifyFunction rv = on_modify_f_;
+	DoubleParam::ParamOnModifyFunction* DoubleParam::set_on_modify_handler(DoubleParam::ParamOnModifyFunction* on_modify_f) {
+		DoubleParam::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
 			on_modify_f = DoubleParam_ParamOnModifyFunction;
-		on_modify_f_ = on_modify_f;
+		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
 	template<>
 	void DoubleParam::clear_on_modify_handler() {
-		on_modify_f_ = DoubleParam_ParamOnModifyFunction;
+		event_.on_modify_f = DoubleParam_ParamOnModifyFunction;
 	}
 	template<>
-	DoubleParam::ParamOnValidateFunction DoubleParam::set_on_validate_handler(DoubleParam::ParamOnValidateFunction on_validate_f) {
-		DoubleParam::ParamOnValidateFunction rv = on_validate_f_;
+	DoubleParam::ParamOnValidateFunction* DoubleParam::set_on_validate_handler(DoubleParam::ParamOnValidateFunction* on_validate_f) {
+		DoubleParam::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
 			on_validate_f = DoubleParam_ParamOnValidateFunction;
-		on_validate_f_ = on_validate_f;
+		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
 	template<>
 	void DoubleParam::clear_on_validate_handler() {
-		on_validate_f_ = DoubleParam_ParamOnValidateFunction;
+		event_.on_validate_f = DoubleParam_ParamOnValidateFunction;
 	}
 	template<>
-	DoubleParam::ParamOnParseFunction DoubleParam::set_on_parse_handler(DoubleParam::ParamOnParseFunction on_parse_f) {
-		DoubleParam::ParamOnParseFunction rv = on_parse_f_;
+	DoubleParam::ParamOnParseFunction* DoubleParam::set_on_parse_handler(DoubleParam::ParamOnParseFunction* on_parse_f) {
+		DoubleParam::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
 			on_parse_f = DoubleParam_ParamOnParseFunction;
-		on_parse_f_ = on_parse_f;
+		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
 	template<>
 	void DoubleParam::clear_on_parse_handler() {
-		on_parse_f_ = DoubleParam_ParamOnParseFunction;
+		event_.on_parse_f = DoubleParam_ParamOnParseFunction;
 	}
 	template<>
-	DoubleParam::ParamOnFormatFunction DoubleParam::set_on_format_handler(DoubleParam::ParamOnFormatFunction on_format_f) {
-		DoubleParam::ParamOnFormatFunction rv = on_format_f_;
+	DoubleParam::ParamOnFormatFunction* DoubleParam::set_on_format_handler(DoubleParam::ParamOnFormatFunction* on_format_f) {
+		DoubleParam::ParamOnFormatFunction* rv = on_format_f;
 		if (!on_format_f)
 			on_format_f = DoubleParam_ParamOnFormatFunction;
-		on_format_f_ = on_format_f;
+		event_.on_format_f = on_format_f;
 		return rv;
 	}
 	template<>
 	void DoubleParam::clear_on_format_handler() {
-		on_format_f_ = DoubleParam_ParamOnFormatFunction;
+		event_.on_format_f = DoubleParam_ParamOnFormatFunction;
 	}
 
 

@@ -5,6 +5,7 @@
 #include "logchannel_helpers.hpp"
 #include "os_platform_helpers.hpp"
 
+#include <cassert>
 
 namespace parameters {
 
@@ -53,6 +54,7 @@ namespace parameters {
 			if (!endptr)
 				endptr = (char *)vs;
 		}
+
 		if (!good) {
 			target.fault();
 			if (ec != E_OK) {
@@ -81,7 +83,7 @@ namespace parameters {
 			// Here, today, however, we want the parse error to be non-silent and follow the behaviour as stated in the error message above: by signaling the fault state
 			// before we leave, the remainder of this parameter write attempt will be aborted/skipped, as stated above.
 			target.fault();
-			//target.reset_fault();    -- commented out; here only as part of the CODING TIP above.
+			// target.reset_fault();    -- commented out; here only as part of the CODING TIP above.
 
 			// Finally, we should set the "parsed value" (`new_value`) to a sane value, despite our failure to parse the incoming number.
 			// Hence we produce the previously value as that is the best sane value we currently know; the default value being the other option for this choice.
@@ -119,55 +121,77 @@ namespace parameters {
 			return "integer";
 
 		default:
-			DEBUG_ASSERT(0);
+			assert(0);
 			return {};
 		}
 	}
 
 	template<>
-	IntParam::IntParam(const int32_t value, THE_4_HANDLERS_PROTO_4_IMPL(IntParam))
-		: Param(name, comment, owner, init),
-		on_modify_f_(on_modify_f ? on_modify_f : IntParam_ParamOnModifyFunction),
-		on_validate_f_(on_validate_f ? on_validate_f : IntParam_ParamOnValidateFunction),
-		on_parse_f_(on_parse_f ? on_parse_f : IntParam_ParamOnParseFunction),
-		on_format_f_(on_format_f ? on_format_f : IntParam_ParamOnFormatFunction),
-		value_(value),
-		default_(value)
-	{
-		type_ = INT_PARAM;
+	const IntParam::TheEventHandlers IntParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction,
+				.on_validate_f = IntParam_ParamOnValidateFunction,
+				.on_parse_f = IntParam_ParamOnParseFunction,
+				.on_format_f = IntParam_ParamOnFormatFunction
+		};
+	}
+
+	template<class TheEventHandlers>
+	static inline TheEventHandlers remixTheEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
+		return {
+				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
+				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
+				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
+				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
+		};
 	}
 
 	template<>
-	IntParam::operator int32_t() const {
+	IntParam::ValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(IntParam), ParamType type):
+		Param(name, comment, owner, state, type),
+		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{}
+
+	template<>
+	IntParam::ValueTypedParam(const int32_t value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(IntParam)) :
+		IntParam::ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		value_ = value;
+		default_ = value;
+	}
+
+	template<>
+	IntParam::operator int32_t() const noexcept {
 		return value();
 	}
 
 	template<>
 	void IntParam::operator=(const int32_t value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_raw_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	template<>
-	void IntParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool IntParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v);
 		int32_t vv;
 		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
+		return has_faulted();
 	}
 
-	template<>
-	void IntParam::set_value(int32_t value, ParamSetBySourceType source_type, ParamPtr source) {
+	template <>
+	bool IntParam::set_raw_value(int32_t value, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
 			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
 				name_str(), set_mode(), source_type, formatted_value_str(), value);
-			return;
+			return false;
 		}
 
 		safe_inc(access_counts_.writing);
@@ -178,27 +202,28 @@ namespace parameters {
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, value_, value, default_, source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
 			if (value != value_) {
-				on_modify_f_(*this, value_, value, default_, source_type, source);
+				event_.on_modify_f(*this, value_, value, default_, source_type);
 				if (!has_faulted()) {
 					if (value != value_) {
 						safe_inc(access_counts_.changing);
 						value_ = value;
 
-						set_to_non_default_value_ = (value != default_);
+						state_.set_to_non_default_value = (value != default_);
 					}
 
-					set_mode_ = source_type;
-					setter_ = source;
-					set_ = (source_type > PARAM_VALUE_IS_RESET);
+					state_.set_mode = source_type;
+					//setter_ = source;
+					state_.set = (source_type > PARAM_VALUE_IS_RESET);
 				}
 			}
 		}
 		// any signaled fault will be visible outside...
+		return has_faulted();
 	}
 
 	template <>
@@ -216,67 +241,67 @@ namespace parameters {
 		if (source_vec != nullptr) {
 			IntParam *source = source_vec->find<IntParam>(name_str());
 			if (source != nullptr) {
-				set_value(source->value(), PARAM_VALUE_IS_RESET, source);
+				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		set_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
 	}
 
 	template<>
 	std::string IntParam::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		return on_format_f_(*this, value_, default_, purpose);
+		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
 	template<>
-	IntParam::ParamOnModifyFunction IntParam::set_on_modify_handler(IntParam::ParamOnModifyFunction on_modify_f) {
-		IntParam::ParamOnModifyFunction rv = on_modify_f_;
+	IntParam::ParamOnModifyFunction* IntParam::set_on_modify_handler(IntParam::ParamOnModifyFunction* on_modify_f) {
+		IntParam::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
 			on_modify_f = IntParam_ParamOnModifyFunction;
-		on_modify_f_ = on_modify_f;
+		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
 	template<>
 	void IntParam::clear_on_modify_handler() {
-		on_modify_f_ = IntParam_ParamOnModifyFunction;
+		event_.on_modify_f = IntParam_ParamOnModifyFunction;
 	}
 	template<>
-	IntParam::ParamOnValidateFunction IntParam::set_on_validate_handler(IntParam::ParamOnValidateFunction on_validate_f) {
-		IntParam::ParamOnValidateFunction rv = on_validate_f_;
+	IntParam::ParamOnValidateFunction* IntParam::set_on_validate_handler(IntParam::ParamOnValidateFunction* on_validate_f) {
+		IntParam::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
 			on_validate_f = IntParam_ParamOnValidateFunction;
-		on_validate_f_ = on_validate_f;
+		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
 	template<>
 	void IntParam::clear_on_validate_handler() {
-		on_validate_f_ = IntParam_ParamOnValidateFunction;
+		event_.on_validate_f = IntParam_ParamOnValidateFunction;
 	}
 	template<>
-	IntParam::ParamOnParseFunction IntParam::set_on_parse_handler(IntParam::ParamOnParseFunction on_parse_f) {
-		IntParam::ParamOnParseFunction rv = on_parse_f_;
+	IntParam::ParamOnParseFunction* IntParam::set_on_parse_handler(IntParam::ParamOnParseFunction* on_parse_f) {
+		IntParam::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
 			on_parse_f = IntParam_ParamOnParseFunction;
-		on_parse_f_ = on_parse_f;
+		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
 	template<>
 	void IntParam::clear_on_parse_handler() {
-		on_parse_f_ = IntParam_ParamOnParseFunction;
+		event_.on_parse_f = IntParam_ParamOnParseFunction;
 	}
 	template<>
-	IntParam::ParamOnFormatFunction IntParam::set_on_format_handler(IntParam::ParamOnFormatFunction on_format_f) {
-		IntParam::ParamOnFormatFunction rv = on_format_f_;
+	IntParam::ParamOnFormatFunction* IntParam::set_on_format_handler(IntParam::ParamOnFormatFunction* on_format_f) {
+		IntParam::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
 			on_format_f = IntParam_ParamOnFormatFunction;
-		on_format_f_ = on_format_f;
+		event_.on_format_f = on_format_f;
 		return rv;
 	}
 	template<>
 	void IntParam::clear_on_format_handler() {
-		on_format_f_ = IntParam_ParamOnFormatFunction;
+		event_.on_format_f = IntParam_ParamOnFormatFunction;
 	}
 
 #if 0

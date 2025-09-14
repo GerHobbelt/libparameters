@@ -184,7 +184,7 @@ namespace parameters {
 
 
 	template<>
-	StringSetParam::BasicVectorTypedParam(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
+	StringSetParam::VectorTypedParam(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
 		: Param(name, comment, owner, init),
 		on_modify_f_(on_modify_f ? on_modify_f : StringSetParam_ParamOnModifyFunction),
 		on_validate_f_(on_validate_f ? on_validate_f : StringSetParam_ParamOnValidateFunction),
@@ -197,7 +197,7 @@ namespace parameters {
 	}
 
 	template<>
-	StringSetParam::BasicVectorTypedParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
+	StringSetParam::VectorTypedParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
 		: BasicVectorTypedParam(std::vector<std::string>(), assistant, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
 	{
 		unsigned int pos = 0;

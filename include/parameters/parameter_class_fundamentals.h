@@ -25,21 +25,31 @@ namespace parameters {
 	enum ParamType : uint16_t {
 		UNKNOWN_PARAM = 0,
 
-		INT_PARAM =         0x0001,            // 32-bit signed integer
-		BOOL_PARAM =        0x0002,
-		DOUBLE_PARAM =      0x0004,
-		STRING_PARAM =      0x0008,
-		CUSTOM_PARAM =      0x0010, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+		BOOL_PARAM =        0x0001,
+		INT_PARAM =         0x0002,            // generic signed integer
+		INT8_PARAM =        0x0003,
+		UINT8_PARAM =       0x0004,
+		INT16_PARAM =       0x0005,
+		UINT16_PARAM =      0x0006,
+		INT32_PARAM =       0x0007,
+		UINT32_PARAM =      0x0008,
+		INT64_PARAM =       0x0009,
+		UINT64_PARAM =      0x000A,
+		FLOAT_PARAM =       0x000B,
+		DOUBLE_PARAM =      0x000C,
+		STRING_PARAM =      0x000D,
+		CUSTOM_PARAM =      0x000E, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
 
-		VECTOR_PARAM =      0x0020, // any vector type.
+		VECTOR_PARAM =      0x1000, // any vector type.
 
 		INT_SET_PARAM =     INT_PARAM | VECTOR_PARAM,
 		BOOL_SET_PARAM =    BOOL_PARAM | VECTOR_PARAM,
 		DOUBLE_SET_PARAM =  DOUBLE_PARAM | VECTOR_PARAM,
+		FLOAT_SET_PARAM =   FLOAT_PARAM | VECTOR_PARAM,
 		STRING_SET_PARAM =  STRING_PARAM | VECTOR_PARAM,
 		CUSTOM_SET_PARAM =  CUSTOM_PARAM | VECTOR_PARAM, // a yet-unspecified vector type.
 
-		ANY_TYPE_PARAM =    0x03F, // catch-all identifier for the selection/filter functions: there this is used to match *any and all* parameter value types encountered.
+		ANY_TYPE_PARAM =    0xFFFF, // catch-all identifier for the selection/filter functions: there this is used to match *any and all* parameter value types encountered.
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
 

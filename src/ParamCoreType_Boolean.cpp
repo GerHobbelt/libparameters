@@ -145,6 +145,8 @@ namespace parameters {
 			// Finally, we should set the "parsed value" (`new_value`) to a sane value, despite our failure to parse the incoming number.
 			// Hence we produce the previously value as that is the best sane value we currently know; the default value being the other option for this choice.
 			new_value = target.value();
+		} else {
+			new_value = val;
 		}
 		pos = endptr - vs;
 	}
@@ -191,7 +193,8 @@ namespace parameters {
 		};
 	}
 
-	static BoolParam::TheEventHandlers remixTheEventHandlers(const BoolParam::TheEventHandlers &src, const BoolParam::TheEventHandlers &dflt) {
+	template<class TheEventHandlers>
+	static inline TheEventHandlers remixTheEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
 		return {
 				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
 				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
@@ -201,12 +204,18 @@ namespace parameters {
 	}
 
 	template<>
-	BoolParam::SmallValueTypedParam(bool value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(BoolParam))
-		: BoolParam::ParentClassType(name, comment, owner, state, BOOL_PARAM),
-		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers())),
-		value_(value),
-		default_(value)
+	BoolParam::SmallValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam), ParamType type):
+		Param(name, comment, owner, state, type),
+		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
+
+	template<>
+	BoolParam::SmallValueTypedParam(bool value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam)) :
+		BoolParam::SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		b_value_ = value;
+		b_default_ = value;
+	}
 
 	template<>
 	BoolParam::operator bool() const noexcept {
@@ -235,38 +244,50 @@ namespace parameters {
 
 	template <>
 	bool BoolParam::set_raw_value(bool value, ParamSetBySourceType source_type, ParamPtr source) {
+		reset_fault();
+
+		if (!can_update(source_type)) {
+			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			return;
+		}
+
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
 		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
-		reset_fault();
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		event_.on_validate_f(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, bool(b_value_), value, bool(b_default_), source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
+			if (value != bool(b_value_)) {
+				event_.on_modify_f(*this, bool(b_value_), value, bool(b_default_), source_type);
+				if (!has_faulted() {
+					if (value != bool(b_value_)) {
+						safe_inc(access_counts_.changing);
+						b_value_ = value;
 
-			state_.set = (source_type > PARAM_VALUE_IS_RESET);
-			state_.set_to_non_default_value = (value != default_);
+						state_.set_to_non_default_value_ = (value != default_);
+					}
 
-			if (value != value_) {
-				event_.on_modify_f(*this, value_, value, default_, source_type);
-				if (!has_faulted() && value != value_) {
-					safe_inc(access_counts_.changing);
-					value_ = value;
+					state_.set_mode = source_type;
+					setter_ = source;
+					state_.set = (source_type > PARAM_VALUE_IS_RESET);
 				}
 			}
 		}
 		// any signaled fault will be visible outside...
+		return has_faulted();
 	}
 
 	template <>
 	bool BoolParam::value() const noexcept {
 		safe_inc(access_counts_.reading);
-		return value_;
+		return bool(b_value_);
 	}
 
 	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
@@ -278,74 +299,73 @@ namespace parameters {
 		if (source_vec != nullptr) {
 			BoolParam *source = source_vec->find<BoolParam>(name_str());
 			if (source != nullptr) {
-				typename BoolParam::ValueType v = source->value();
-				this->set_raw_value(v, PARAM_VALUE_IS_RESET, source);
+				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		this->set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(bool(b_default_), PARAM_VALUE_IS_RESET, nullptr);
 	}
 
 	template<>
 	std::string BoolParam::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		return on_format_f_(*this, value_, default_, purpose);
+		return event_.on_format_f(*this, bool(b_value_), bool(b_default_), purpose);
 	}
 
 	template<>
-	BoolParam::ParamOnModifyFunction BoolParam::set_on_modify_handler(BoolParam::ParamOnModifyFunction on_modify_f) {
-		BoolParam::ParamOnModifyFunction rv = on_modify_f_;
+	BoolParam::ParamOnModifyFunction* BoolParam::set_on_modify_handler(BoolParam::ParamOnModifyFunction* on_modify_f) {
+		BoolParam::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
 			on_modify_f = BoolParam_ParamOnModifyFunction;
-		on_modify_f_ = on_modify_f;
+		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
 	template<>
 	void BoolParam::clear_on_modify_handler() {
-		on_modify_f_ = BoolParam_ParamOnModifyFunction;
+		event_.on_modify_f = BoolParam_ParamOnModifyFunction;
 	}
 	template<>
-	BoolParam::ParamOnValidateFunction BoolParam::set_on_validate_handler(BoolParam::ParamOnValidateFunction on_validate_f) {
-		BoolParam::ParamOnValidateFunction rv = on_validate_f_;
+	BoolParam::ParamOnValidateFunction* BoolParam::set_on_validate_handler(BoolParam::ParamOnValidateFunction* on_validate_f) {
+		BoolParam::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
 			on_validate_f = BoolParam_ParamOnValidateFunction;
-		on_validate_f_ = on_validate_f;
+		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
 	template<>
 	void BoolParam::clear_on_validate_handler() {
-		on_validate_f_ = BoolParam_ParamOnValidateFunction;
+		event_.on_validate_f = BoolParam_ParamOnValidateFunction;
 	}
 	template<>
-	BoolParam::ParamOnParseFunction BoolParam::set_on_parse_handler(BoolParam::ParamOnParseFunction on_parse_f) {
-		BoolParam::ParamOnParseFunction rv = on_parse_f_;
+	BoolParam::ParamOnParseFunction* BoolParam::set_on_parse_handler(BoolParam::ParamOnParseFunction* on_parse_f) {
+		BoolParam::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
 			on_parse_f = BoolParam_ParamOnParseFunction;
-		on_parse_f_ = on_parse_f;
+		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
 	template<>
 	void BoolParam::clear_on_parse_handler() {
-		on_parse_f_ = BoolParam_ParamOnParseFunction;
+		event_.on_parse_f = BoolParam_ParamOnParseFunction;
 	}
 	template<>
-	BoolParam::ParamOnFormatFunction BoolParam::set_on_format_handler(BoolParam::ParamOnFormatFunction on_format_f) {
-		BoolParam::ParamOnFormatFunction rv = on_format_f_;
+	BoolParam::ParamOnFormatFunction* BoolParam::set_on_format_handler(BoolParam::ParamOnFormatFunction* on_format_f) {
+		BoolParam::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
 			on_format_f = BoolParam_ParamOnFormatFunction;
-		on_format_f_ = on_format_f;
+		event_.on_format_f = on_format_f;
 		return rv;
 	}
 	template<>
 	void BoolParam::clear_on_format_handler() {
-		on_format_f_ = BoolParam_ParamOnFormatFunction;
+		event_.on_format_f = BoolParam_ParamOnFormatFunction;
 	}
 
 #if 0
 	template<>
 	bool BoolParam::set_value(bool v, ParamSetBySourceType source_type, ParamPtr source) {
-		bool val = (v != 0);
+		bool val = (v != false);
 		return set_value(val, source_type, source);
 	}
 
