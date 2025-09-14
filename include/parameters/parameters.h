@@ -9,6 +9,7 @@
 
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_sets.h>
+#include <parameters/parameter_surplus_sets.h>
 #include <parameters/parameter_snapshots.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/parameter_class_assistant.h>

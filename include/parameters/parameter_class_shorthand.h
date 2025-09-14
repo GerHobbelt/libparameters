@@ -16,6 +16,7 @@
 #include <parameters/parameter_class_vector_value_typed.h>
 #include <parameters/parameter_class_vector_ref_typed.h>
 #include <parameters/parameter_class_assistant.h>
+#include <parameters/parameter_sets.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -142,6 +143,26 @@ namespace std {
 	MK_STD_HELPERS(BoolSetParam);
 	MK_STD_HELPERS(DoubleSetParam);
 
+	// --------------------------------------------------------------------------------------------------
+
+	// template instances:
+
+	// ready-made template instances:
+	template <>
+	IntParam *ParamsVectorSet::find<IntParam>(
+			const char *name) const;
+	template <>
+	BoolParam *ParamsVectorSet::find<BoolParam>(
+			const char *name) const;
+	template <>
+	DoubleParam *ParamsVectorSet::find<DoubleParam>(
+			const char *name) const;
+	template <>
+	StringParam *ParamsVectorSet::find<StringParam>(
+			const char *name) const;
+	template <>
+	Param *ParamsVectorSet::find<Param>(
+			const char *name) const;
 
 } // namespace 
 

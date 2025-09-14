@@ -15,6 +15,8 @@
 #include <unordered_map>
 
 
+#include <parameters/sourceref_defstart.h>
+
 namespace parameters {
 
 	class Snapshot;
@@ -46,8 +48,6 @@ namespace parameters {
 	};
 
 	// --------------------------------------------------------------------------------------------------
-
-#include <parameters/sourceref_defstart.h>
 
 	// Hash table used internally as a database table, collecting the compiled-in parameter instances.
 	// Used to speed up the various `find()` functions, among others.
@@ -106,40 +106,6 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
-	// A set (vector) of surplus parameters, i.e. parameters which are defined at run-time, rather than at compile-time.
-	// This SurplusParamsVector class is the owner of each of these (heap allocated) parameters, which are created on demand
-	// when calling the add() method.
-	class SurplusParamsVector: public ParamsVector {
-	public:
-		SurplusParamsVector() = delete;
-		SurplusParamsVector(const char* title);
-		//SurplusParamsVector(const char *title, std::initializer_list<ParamPtr> vecs);
-
-		~SurplusParamsVector();
-
-		void add(const int32_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam));
-		void add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam));
-		void add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam));
-		void add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
-		void add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
-
-		void add(const std::vector<int32_t> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
-		void add(const std::vector<bool> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
-		void add(const std::vector<double> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
-		void add(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
-		void add(const std::vector<const char *> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
-
-	protected:
-		void add(ParamPtr param_ref);
-		void add(std::initializer_list<ParamPtr> vecs);
-
-	public:
-		friend class ParamsVectorSet;
-		friend class Snapshot;
-	};
-
-	// --------------------------------------------------------------------------------------------------
-
 	// an (ad-hoc?) collection of ParamsVector instances.
 	class ParamsVectorSet final {
 	private:
@@ -181,27 +147,6 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
-	// template instances:
-
-	// ready-made template instances:
-	template <>
-	IntParam *ParamsVectorSet::find<IntParam>(
-			const char *name) const;
-	template <>
-	BoolParam *ParamsVectorSet::find<BoolParam>(
-			const char *name) const;
-	template <>
-	DoubleParam *ParamsVectorSet::find<DoubleParam>(
-			const char *name) const;
-	template <>
-	StringParam *ParamsVectorSet::find<StringParam>(
-			const char *name) const;
-	template <>
-	Param *ParamsVectorSet::find<Param>(
-			const char *name) const;
-
-	// --------------------------------------------------------------------------------------------------
-
 	// dynamic casts of generic ParamPtr to specific Param Type Class instance.
 	// MAY or MAY NOT perform type conversion, depending on the incoming Param type.
 	//
@@ -216,12 +161,12 @@ namespace parameters {
 	template <ParamDerivativeType T>
 	bool copy(T &&target, const ParamPtr param);
 
-	// --------------------------------------------------------------------------------------------------
+} // namespace 
 
-	// remove the macros to help set up the member prototypes
+// --------------------------------------------------------------------------------------------------
+
+// remove the macros to help set up the member prototypes
 
 #include <parameters/sourceref_defend.h>
-
-} // namespace 
 
 #endif

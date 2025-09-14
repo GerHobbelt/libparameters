@@ -9,7 +9,6 @@
 
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
-#include <parameters/parameter_class_base_template.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>

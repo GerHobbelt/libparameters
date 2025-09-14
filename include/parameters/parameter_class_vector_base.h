@@ -9,7 +9,6 @@
 
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
-#include <parameters/parameter_class_base_template.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
@@ -205,12 +204,8 @@ namespace parameters {
 		operator const VecT &() const noexcept;
 		operator const VecT *() const noexcept;
 		// void operator=(T value);
-		void operator=(const VecT &value) {
-			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
-		}
-		void operator=(const VecT *value) {
-			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
-		}
+		void operator=(const VecT &value);
+		void operator=(const VecT *value);
 
 		const VecT& operator () (void) const noexcept;
 

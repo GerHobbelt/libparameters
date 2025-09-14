@@ -1,5 +1,14 @@
 
-#include <parameters/parameters.h>
+#include <parameters/parameter_class_fundamentals.h>
+#include <parameters/parameter_class_base.h>
+#include <parameters/parameter_globals.h>
+#include <parameters/fmt-support.h>
+#include <cstdint>
+#include <string>
+#include <vector>
+#include <functional>
+#include <any>
+#include <span>
 
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
@@ -105,6 +114,7 @@ namespace parameters {
 		return T(b_value_);
 	}
 
+#if 0
 	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
@@ -121,6 +131,7 @@ namespace parameters {
 		}
 		set_raw_value(T(b_default_), PARAM_VALUE_IS_RESET, nullptr);
 	}
+#endif
 
 	template <class T, class Assistant, ParamType ClassTypeId>
 		requires (IsSmallInteger16<T>())
@@ -130,63 +141,13 @@ namespace parameters {
 		return event_.on_format_f(*this, T(b_value_), T(b_default_), purpose);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+#define TEMPLATE_PRELUDE											\
+	template <class T, class Assistant, ParamType ClassTypeId>		\
 		requires (IsSmallInteger16<T>())
-	TEMPLATE_CLASS::ParamOnModifyFunction* TEMPLATE_CLASS::set_on_modify_handler(TEMPLATE_CLASS::ParamOnModifyFunction* on_modify_f) {
-		TEMPLATE_CLASS::ParamOnModifyFunction* rv = event_.on_modify_f;
-		if (!on_modify_f)
-			on_modify_f = getTheDefaultEventHandlers().on_modify_f;
-		event_.on_modify_f = on_modify_f;
-		return rv;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	void TEMPLATE_CLASS::clear_on_modify_handler() {
-		event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	TEMPLATE_CLASS::ParamOnValidateFunction* TEMPLATE_CLASS::set_on_validate_handler(TEMPLATE_CLASS::ParamOnValidateFunction* on_validate_f) {
-		TEMPLATE_CLASS::ParamOnValidateFunction* rv = event_.on_validate_f;
-		if (!on_validate_f)
-			on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-		event_.on_validate_f = on_validate_f;
-		return rv;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	void TEMPLATE_CLASS::clear_on_validate_handler() {
-		event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	TEMPLATE_CLASS::ParamOnParseFunction* TEMPLATE_CLASS::set_on_parse_handler(TEMPLATE_CLASS::ParamOnParseFunction* on_parse_f) {
-		TEMPLATE_CLASS::ParamOnParseFunction* rv = event_.on_parse_f;
-		if (!on_parse_f)
-			on_parse_f = getTheDefaultEventHandlers().on_parse_f;
-		event_.on_parse_f = on_parse_f;
-		return rv;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	void TEMPLATE_CLASS::clear_on_parse_handler() {
-		event_.on_parse_f = getTheDefaultEventHandlers().on_parse_f;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	TEMPLATE_CLASS::ParamOnFormatFunction* TEMPLATE_CLASS::set_on_format_handler(TEMPLATE_CLASS::ParamOnFormatFunction* on_format_f) {
-		TEMPLATE_CLASS::ParamOnFormatFunction* rv = event_.on_format_f;
-		if (!on_format_f)
-			on_format_f = getTheDefaultEventHandlers().on_format_f;
-		event_.on_format_f = on_format_f;
-		return rv;
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
-	void TEMPLATE_CLASS::clear_on_format_handler() {
-		event_.on_format_f = getTheDefaultEventHandlers().on_format_f;
-	}
 
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
+
+#undef TEMPLATE_PRELUDE
 #undef TEMPLATE_CLASS     
 
 } // namespace tesseract
