@@ -227,7 +227,6 @@ namespace parameters {
 		set_raw_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 
-#if 0
 	template<>
 	bool BoolParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
@@ -239,8 +238,8 @@ namespace parameters {
 		if (!has_faulted()) {
 			return set_value(vv, source_type, source);
 		}
+		return has_faulted();
 	}
-#endif
 
 	template <>
 	bool BoolParam::set_raw_value(bool value, ParamSetBySourceType source_type, ParamPtr source) {
@@ -249,7 +248,7 @@ namespace parameters {
 		if (!can_update(source_type)) {
 			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
 				name_str(), set_mode(), source_type, formatted_value_str(), value);
-			return;
+			return false;
 		}
 
 		safe_inc(access_counts_.writing);
@@ -266,16 +265,16 @@ namespace parameters {
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
 			if (value != bool(b_value_)) {
 				event_.on_modify_f(*this, bool(b_value_), value, bool(b_default_), source_type);
-				if (!has_faulted() {
+				if (!has_faulted()) {
 					if (value != bool(b_value_)) {
 						safe_inc(access_counts_.changing);
 						b_value_ = value;
 
-						state_.set_to_non_default_value_ = (value != default_);
+						state_.set_to_non_default_value = (value != default_);
 					}
 
 					state_.set_mode = source_type;
-					setter_ = source;
+					//setter_ = source;
 					state_.set = (source_type > PARAM_VALUE_IS_RESET);
 				}
 			}
