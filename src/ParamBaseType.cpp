@@ -14,14 +14,6 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	static const char *safe_strdup(const char *str) {
-		const char *rv = strdup(str ? str : "");
-		if (!rv) {
-			throw std::bad_alloc();
-		}
-		return rv;
-	}
-
 	Param::Param(const char *name, const char *comment, ParamsVector &owner, ParamState state, ParamType type)
 		: owner_(owner),
 		name_(nullptr),
@@ -41,6 +33,8 @@ namespace parameters {
 	}
 
 	Param::~Param() {
+		clear_history();
+
 		if (info_)
 			free((void *)info_);
 		if (name_)
@@ -85,6 +79,14 @@ namespace parameters {
 
 	ParamsVector &Param::owner() const noexcept {
 		return owner_;
+	}
+
+	void Param::release_from_owner() {
+		// first signal that we are detached from our owner:
+		owner_ = nullptr;
+		// then remove the pending reference from the owner:
+		// as we already signaled we are detached, the owner will NOT destroy our instance when it is told to 'remove' us!
+		owner_.remove(this);
 	}
 
 	const Param::access_counts_t &Param::access_counts() const noexcept {
@@ -148,17 +150,17 @@ namespace parameters {
 	}
 
 	void Param::operator=(const char *value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 	void Param::operator=(const std::string &value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	void Param::operator=(string_buffer_view value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 	void Param::operator=(std::string_view value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	void Param::ResetToDefault(const ParamsVectorSet &source_vec, ParamSetBySourceType source_type) {

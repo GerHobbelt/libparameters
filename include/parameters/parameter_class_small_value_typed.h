@@ -21,9 +21,9 @@
 #include <span>
 
 
-namespace parameters {
-
 #include <parameters/sourceref_defstart.h>
+
+namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
@@ -308,12 +308,14 @@ namespace parameters {
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};
 
-	// --------------------------------------------------------------------------------------------------
+} // namespace 
 
-	// remove the macros to help set up the member prototypes
+// --------------------------------------------------------------------------------------------------
+
+// remove the macros to help set up the member prototypes
+
+#include <parameters/impl/parameter_class_small_value_typed_impl.h>
 
 #include <parameters/sourceref_defend.h>
-
-} // namespace 
 
 #endif

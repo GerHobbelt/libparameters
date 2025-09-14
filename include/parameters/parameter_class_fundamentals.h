@@ -182,6 +182,8 @@ namespace parameters {
 
 	typedef void *ParamVoidPtrDataType;
 
+	using statistics_uint_t = uint16_t;
+
 	struct ParamArbitraryOtherType {
 		void *data_ptr;
 		size_t data_size;

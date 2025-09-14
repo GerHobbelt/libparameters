@@ -20,9 +20,9 @@
 #include <span>
 
 
-namespace parameters {
-
 #include <parameters/sourceref_defstart.h>
+
+namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
@@ -201,9 +201,7 @@ namespace parameters {
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
 		//operator const T *() const;
 
-		void operator=(const T value) {
-			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
-		}
+		void operator=(const T value);
 		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
 		//void operator=(const T *value);
 
@@ -295,12 +293,14 @@ namespace parameters {
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};
 
-	// --------------------------------------------------------------------------------------------------
+} // namespace 
 
-	// remove the macros to help set up the member prototypes
+// --------------------------------------------------------------------------------------------------
+
+// remove the macros to help set up the member prototypes
+
+#include <parameters/impl/parameter_class_value_typed_impl.h>
 
 #include <parameters/sourceref_defend.h>
-
-} // namespace 
 
 #endif

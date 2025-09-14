@@ -19,17 +19,19 @@
 
 #if 0
 
-namespace parameters {
-
 #include <parameters/sourceref_defstart.h>
 
-	// --------------------------------------------------------------------------------------------------
-
-	// remove the macros to help set up the member prototypes
-
-#include <parameters/sourceref_defend.h>
+namespace parameters {
 
 } // namespace 
+
+// --------------------------------------------------------------------------------------------------
+
+// remove the macros to help set up the member prototypes
+
+#include <parameters/impl/parameter_class_vector_value_typed_impl.h>
+
+#include <parameters/sourceref_defend.h>
 
 #endif
 

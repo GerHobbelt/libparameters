@@ -8,10 +8,10 @@
 
 namespace parameters {
 
-	static std::string params_appname_4_reporting = ParamUtils::GetApplicationName();
+	static std::string params_appname_4_reporting = Utilities::GetApplicationName();
 
 	// Set the application name to be mentioned in libparameters' error messages.
-	void ParamUtils::SetApplicationName(const char* appname) {
+	void Utilities::SetApplicationName(const char* appname) {
 		if (!appname || !*appname) {
 			appname = "[?anonymous.app?]";
 
@@ -50,7 +50,12 @@ namespace parameters {
 		params_appname_4_reporting = appname;
 	}
 
-	const std::string& ParamUtils::GetApplicationName() {
+	const std::string& Utilities::GetApplicationName() {
+		static bool initial_setup_done = false;
+		if (!initial_setup_done) {
+			SetApplicationName(nullptr);
+			initial_setup_done = (params_appname_4_reporting != nullptr);
+		}
 		return params_appname_4_reporting;
 	}
 

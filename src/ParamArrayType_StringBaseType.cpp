@@ -234,7 +234,7 @@ namespace parameters {
 
 	template<>
 	void StringSetParam::operator=(const std::vector<std::string> &value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	template<>

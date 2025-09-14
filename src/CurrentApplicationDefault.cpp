@@ -18,14 +18,14 @@ namespace parameters {
 	 * The purpose here is to be able to provide improved diagnostics reports about *who* did *what* to
 	 * *which* parameters *when* exactly.
 	 */
-	void ParamUtils::set_current_application_default_param_source_type(ParamSetBySourceType source_type) {
+	void Utilities::set_current_application_default_param_source_type(ParamSetBySourceType source_type) {
 		default_source_type = source_type;
 	}
 
 	/**
 	 * Produces the current default application source type; intended to be used internally by our parameters support library code.
 	 */
-	ParamSetBySourceType ParamUtils::get_current_application_default_param_source_type() {
+	ParamSetBySourceType Utilities::get_current_application_default_param_source_type() {
 		return default_source_type;
 	}
 

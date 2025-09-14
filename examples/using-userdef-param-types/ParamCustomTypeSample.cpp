@@ -153,12 +153,12 @@ namespace parameters {
 	//void operator=(T value);
 	template<>
 	void SampleObjParam::operator=(const SampleObjType &value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type());
+		set_value(value, Utilities::get_current_application_default_param_source_type());
 	}
 	template<>
 	void SampleObjParam::operator=(const SampleObjType *value) {
 		const SampleObjType &v = (value != nullptr ? *value : nil);
-		set_value(v, ParamUtils::get_current_application_default_param_source_type());
+		set_value(v, Utilities::get_current_application_default_param_source_type());
 	}
 
 	// Produce a reference to the parameter-internal assistant instance.

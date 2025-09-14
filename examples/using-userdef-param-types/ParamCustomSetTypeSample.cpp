@@ -1,5 +1,6 @@
 
 #include <parameters/parameters.h>
+#include <parameters/helpers.h>
 
 #include "internal_helpers.hpp"
 
@@ -144,12 +145,12 @@ namespace parameters {
 	//void operator=(T value);
 	template<>
 	void SampleObjSetParam::operator=(const SampleObjVecType &value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type());
+		set_value(value, Utilities::get_current_application_default_param_source_type());
 	}
 	template<>
 	void SampleObjSetParam::operator=(const SampleObjVecType *value) {
 		const SampleObjVecType &v = (value != nullptr ? *value : nil);
-		set_value(v, ParamUtils::get_current_application_default_param_source_type());
+		set_value(v, Utilities::get_current_application_default_param_source_type());
 	}
 
 	// Produce a reference to the parameter-internal assistant instance.

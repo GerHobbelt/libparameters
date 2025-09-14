@@ -18,9 +18,9 @@
 #include <span>
 
 
-namespace parameters {
-
 #include <parameters/sourceref_defstart.h>
+
+namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
@@ -88,10 +88,10 @@ namespace parameters {
 		// some Params will have been modified due to others having been set, e.g. `debug_all`.
 		typedef struct access_counts {
 			// the current section's counts
-			uint16_t reading;
-			uint16_t writing;   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
-			uint16_t changing;  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
-			uint16_t faulting;  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
+			statistics_uint_t reading;
+			statistics_uint_t writing;   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
+			statistics_uint_t changing;  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
+			statistics_uint_t faulting;  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
 		} access_counts_t;
 
 		const access_counts_t &access_counts() const noexcept;
@@ -161,7 +161,7 @@ namespace parameters {
 
 		virtual int get_current_historic_event_index() const noexcept = 0;
 
-		const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX);
+		virtual const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX) = 0;
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -176,8 +176,12 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
-		std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX);
+		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) = 0;
 
+protected:
+		virtual void clear_history() = 0;
+
+public:
 		// -----------------------------------------------------------------------------------------
 
 		using string_buffer_view = std::span<char>;
@@ -333,17 +337,7 @@ namespace parameters {
 
 #if 0
 		template<std::output_iterator<char> It>
-		It format_to(It out) const {
-#if 0
-			const char *delim = "Param({";
-			for (const auto& name : names_) {
-				out = std::format_to(std::move(out), "{}\"{}\"", std::exchange(delim, ", "), name);
-			}
-			return std::format_to(std::move(out), "}})");
-#else
-			return std::format_to(std::move(out), "{}: {}", name_, value());
-#endif
-		}
+		It format_to(It out) const;
 #endif
 
 	protected:
@@ -390,12 +384,15 @@ namespace parameters {
 		ConcreteParamType::ParamValueContainer default_;
 	};
 
+} // namespace 
 
+// --------------------------------------------------------------------------------------------------
 
-	// remove the macros to help set up the member prototypes
+// remove the macros to help set up the member prototypes
+
+#include <parameters/impl/parameter_class_base_impl.h>
 
 #include <parameters/sourceref_defend.h>
 
-} // namespace 
-
 #endif
+

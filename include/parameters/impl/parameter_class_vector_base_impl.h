@@ -7,9 +7,9 @@
 
 #include <cassert>
 
-namespace parameters {
-
 #include <parameters/sourceref_defstart.h>
+
+namespace parameters {
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -292,7 +292,7 @@ namespace parameters {
 
 	template<>
 	void IntSetParam::operator=(const std::vector<int32_t> &value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	template<>
@@ -426,6 +426,6 @@ namespace parameters {
 	}
 #endif
 
-#include <parameters/sourceref_defend.h>
-
 } // namespace tesseract
+
+#include <parameters/sourceref_defend.h>
