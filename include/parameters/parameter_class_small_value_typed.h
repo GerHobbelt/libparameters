@@ -209,9 +209,7 @@ namespace parameters {
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
 		//operator const T *() const;
 
-		void operator=(const T value) {
-			set_raw_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
-		}
+		void operator=(const T value);
 		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
 		//void operator=(const T *value);
 

@@ -1,64 +1,66 @@
 
 #include <parameters/parameters.h>
 
+#include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
+#include <cassert>
 
 #include <parameters/sourceref_defstart.h>
 
 namespace parameters {
 
-	template<>
-	StringParam::StringTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam), ParamType type):
+#define TEMPLATE_CLASS     StringTypedParam<T, Assistant, ClassTypeId>
+
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::StringTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type):
 		Param(name, comment, owner, state, type),
 		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
-	template<>
-	StringParam::StringTypedParam(const std::string &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
-		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::StringTypedParam(const T &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
+		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		value_ = value;
 		default_ = value;
 	}
 
-	template<>
-	StringParam::StringTypedParam(const std::string *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
-		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::StringTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
+		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
-		std::string v = (value == nullptr ? "" : *value);
+		T v = (value == nullptr ? "" : *value);
 		value_ = v;
 		default_ = std::move(v);
 	}
 
-	template<>
-	StringParam::StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(StringParam)) :
-		StringParam::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
+		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
-		std::string v(value == nullptr ? "" : value);
+		T v(value == nullptr ? "" : value);
 		value_ = v;
 		default_ = std::move(v);
 	}
 
-#if 0
-	template<>
-	StringParam::operator const std::string &() const {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::operator const T &() const noexcept {
 		return value();
 	}
 
-	template<>
-	StringParam::operator const std::string *() const {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::operator const T *() const noexcept {
 		return &value();
 	}
-#endif
 
-	template<>
-	std::string StringParam::str() const {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	std::string TEMPLATE_CLASS::str() const {
 		return value();
 	}
 
-	template<>
-	bool StringParam::empty() const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::empty() const noexcept {
 		return value().empty();
 	}
 
@@ -73,39 +75,39 @@ namespace parameters {
 
 #if defined(__has_cpp_attribute) && defined(__cpp_lib_string_contains) && HAS_COMPILER_ATTRIBUTE(__cpp_lib_string_contains)  // C++23
 
-	template<>
-	bool StringParam::contains(char ch) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(char ch) const noexcept {
 		return value().contains(ch);
 	}
 
-	template<>
-	bool StringParam::contains(const char *s) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(const char *s) const noexcept {
 		return value().contains(s);
 	}
 
-	template<>
-	bool StringParam::contains(const std::string &s) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(const std::string &s) const noexcept {
 		return value().contains(s);
 	}
 
 #else
 
-	template<>
-	bool StringParam::contains(char ch) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(char ch) const noexcept {
 		auto v = value();
 		auto f = v.find(ch);
 		return f != std::string::npos;
 	}
 
-	template<>
-	bool StringParam::contains(const char *s) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(const char *s) const noexcept {
 		auto v = value();
 		auto f = v.find(s);
 		return f != std::string::npos;
 	}
 
-	template<>
-	bool StringParam::contains(const std::string &s) const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::contains(const std::string &s) const noexcept {
 		auto v = value();
 		auto f = v.find(s);
 		return f != std::string::npos;
@@ -113,21 +115,21 @@ namespace parameters {
 
 #endif
 
-	template<>
-	void StringParam::operator=(const std::string &value) {
-		set_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::operator=(const T &value) {
+		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template<>
-	void StringParam::operator=(const std::string *value) {
-		set_value((value == nullptr ? "" : *value), Utilities::get_current_application_default_param_source_type(), nullptr);
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::operator=(const T *value) {
+		set_raw_value((value == nullptr ? T("") : *value), Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template<>
-	bool StringParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
-		std::string vv;
+		T vv;
 		reset_fault();
 		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
@@ -137,8 +139,8 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <>
-	bool StringParam::set_raw_value(const std::string &val, ParamSetBySourceType source_type, ParamPtr source) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	bool TEMPLATE_CLASS::set_raw_value(const T &val, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
@@ -149,10 +151,10 @@ namespace parameters {
 
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
-		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
+		// Our 'writing' statistic counts write ATTEMPTS, in reality.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
-		std::string value(val);
+		T value(val);
 
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
@@ -181,8 +183,8 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <>
-	const std::string &StringParam::value() const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	const T &TEMPLATE_CLASS::value() const noexcept {
 		safe_inc(access_counts_.reading);
 		return value_;
 	}
@@ -191,10 +193,10 @@ namespace parameters {
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
-	template<>
-	void StringParam::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
-			StringParam *source = source_vec->find<StringParam>(name_str());
+			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
 			if (source != nullptr) {
 				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
@@ -203,61 +205,63 @@ namespace parameters {
 		set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
 	}
 
-	template<>
-	std::string StringParam::value_str(ValueFetchPurpose purpose) const {
+	template <class T, class Assistant, ParamType ClassTypeId>
+	std::string TEMPLATE_CLASS::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
 		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
-	template<>
-	StringParam::ParamOnModifyFunction* StringParam::set_on_modify_handler(StringParam::ParamOnModifyFunction* on_modify_f) {
-		StringParam::ParamOnModifyFunction* rv = event_.on_modify_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::ParamOnModifyFunction* TEMPLATE_CLASS::set_on_modify_handler(TEMPLATE_CLASS::ParamOnModifyFunction* on_modify_f) {
+		TEMPLATE_CLASS::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
-			on_modify_f = StringParam_ParamOnModifyFunction;
+			on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
-	template<>
-	void StringParam::clear_on_modify_handler() {
-		event_.on_modify_f = StringParam_ParamOnModifyFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::clear_on_modify_handler() {
+		event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 	}
-	template<>
-	StringParam::ParamOnValidateFunction* StringParam::set_on_validate_handler(StringParam::ParamOnValidateFunction* on_validate_f) {
-		StringParam::ParamOnValidateFunction* rv = event_.on_validate_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::ParamOnValidateFunction* TEMPLATE_CLASS::set_on_validate_handler(TEMPLATE_CLASS::ParamOnValidateFunction* on_validate_f) {
+		TEMPLATE_CLASS::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
-			on_validate_f = StringParam_ParamOnValidateFunction;
+			on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
-	template<>
-	void StringParam::clear_on_validate_handler() {
-		event_.on_validate_f = StringParam_ParamOnValidateFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::clear_on_validate_handler() {
+		event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 	}
-	template<>
-	StringParam::ParamOnParseFunction* StringParam::set_on_parse_handler(StringParam::ParamOnParseFunction* on_parse_f) {
-		StringParam::ParamOnParseFunction* rv = event_.on_parse_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::ParamOnParseFunction* TEMPLATE_CLASS::set_on_parse_handler(TEMPLATE_CLASS::ParamOnParseFunction* on_parse_f) {
+		TEMPLATE_CLASS::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
-			on_parse_f = StringParam_ParamOnParseFunction;
+			on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
-	template<>
-	void StringParam::clear_on_parse_handler() {
-		event_.on_parse_f = StringParam_ParamOnParseFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::clear_on_parse_handler() {
+		event_.on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 	}
-	template<>
-	StringParam::ParamOnFormatFunction* StringParam::set_on_format_handler(StringParam::ParamOnFormatFunction* on_format_f) {
-		StringParam::ParamOnFormatFunction* rv = event_.on_format_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_CLASS::ParamOnFormatFunction* TEMPLATE_CLASS::set_on_format_handler(TEMPLATE_CLASS::ParamOnFormatFunction* on_format_f) {
+		TEMPLATE_CLASS::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
-			on_format_f = StringParam_ParamOnFormatFunction;
+			on_format_f = getTheDefaultEventHandlers().on_format_f;
 		event_.on_format_f = on_format_f;
 		return rv;
 	}
-	template<>
-	void StringParam::clear_on_format_handler() {
-		event_.on_format_f = StringParam_ParamOnFormatFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+	void TEMPLATE_CLASS::clear_on_format_handler() {
+		event_.on_format_f = getTheDefaultEventHandlers().on_format_f;
 	}
+
+#undef TEMPLATE_CLASS     
 
 } // namespace tesseract
 

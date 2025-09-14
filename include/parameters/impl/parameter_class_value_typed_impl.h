@@ -62,7 +62,7 @@ namespace parameters {
 
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
-		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
+		// Our 'writing' statistic counts write ATTEMPTS, in reality.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
@@ -125,72 +125,50 @@ namespace parameters {
 	TEMPLATE_CLASS::ParamOnModifyFunction* TEMPLATE_CLASS::set_on_modify_handler(TEMPLATE_CLASS::ParamOnModifyFunction* on_modify_f) {
 		TEMPLATE_CLASS::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
-			on_modify_f = IntParam_ParamOnModifyFunction;
+			on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	void TEMPLATE_CLASS::clear_on_modify_handler() {
-		event_.on_modify_f = IntParam_ParamOnModifyFunction;
+		event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	TEMPLATE_CLASS::ParamOnValidateFunction* TEMPLATE_CLASS::set_on_validate_handler(TEMPLATE_CLASS::ParamOnValidateFunction* on_validate_f) {
 		TEMPLATE_CLASS::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
-			on_validate_f = IntParam_ParamOnValidateFunction;
+			on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	void TEMPLATE_CLASS::clear_on_validate_handler() {
-		event_.on_validate_f = IntParam_ParamOnValidateFunction;
+		event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	TEMPLATE_CLASS::ParamOnParseFunction* TEMPLATE_CLASS::set_on_parse_handler(TEMPLATE_CLASS::ParamOnParseFunction* on_parse_f) {
 		TEMPLATE_CLASS::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
-			on_parse_f = IntParam_ParamOnParseFunction;
+			on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	void TEMPLATE_CLASS::clear_on_parse_handler() {
-		event_.on_parse_f = IntParam_ParamOnParseFunction;
+		event_.on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	TEMPLATE_CLASS::ParamOnFormatFunction* TEMPLATE_CLASS::set_on_format_handler(TEMPLATE_CLASS::ParamOnFormatFunction* on_format_f) {
 		TEMPLATE_CLASS::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
-			on_format_f = IntParam_ParamOnFormatFunction;
+			on_format_f = getTheDefaultEventHandlers().on_format_f;
 		event_.on_format_f = on_format_f;
 		return rv;
 	}
 	template <class T, class Assistant, ParamType ClassTypeId>
 	void TEMPLATE_CLASS::clear_on_format_handler() {
-		event_.on_format_f = IntParam_ParamOnFormatFunction;
+		event_.on_format_f = getTheDefaultEventHandlers().on_format_f;
 	}
-
-#if 0
-	template <class T, class Assistant, ParamType ClassTypeId>
-	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
-		int32_t val = 0;
-		return SafeAtoi(v, &val) && set_value(val, source_type, source);
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-	bool TEMPLATE_CLASS::set_value(bool v, ParamSetBySourceType source_type, ParamPtr source) {
-		int32_t val = !!v;
-		return set_value(val, source_type, source);
-	}
-	template <class T, class Assistant, ParamType ClassTypeId>
-	bool TEMPLATE_CLASS::set_value(double v, ParamSetBySourceType source_type, ParamPtr source) {
-		v = roundf(v);
-		if (v < INT32_MIN || v > INT32_MAX)
-			return false;
-
-		int32_t val = v;
-		return set_value(val, source_type, source);
-	}
-#endif
 
 #undef TEMPLATE_CLASS     
 

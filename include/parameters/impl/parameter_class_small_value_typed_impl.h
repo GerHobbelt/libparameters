@@ -1,6 +1,7 @@
 
 #include <parameters/parameters.h>
 
+#include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
 #include <cassert>
@@ -9,46 +10,54 @@
 
 namespace parameters {
 
-	template<>
-	BoolParam::SmallValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam), ParamType type):
+#define TEMPLATE_CLASS     SmallValueTypedParam<T, Assistant, ClassTypeId>
+
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::SmallValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type):
 		Param(name, comment, owner, state, type),
 		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
-	template<>
-	BoolParam::SmallValueTypedParam(bool value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam)) :
-		BoolParam::SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::SmallValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
+		TEMPLATE_CLASS::SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		b_value_ = value;
 		b_default_ = value;
 	}
 
-	template<>
-	BoolParam::operator bool() const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::operator T() const noexcept {
 		return value();
 	}
 
-	template<>
-	void BoolParam::operator=(const bool value) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::operator=(const T value) {
 		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template<>
-	bool BoolParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v);
-		bool vv;
+		T vv;
 		reset_fault();
 		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			return set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
 		return has_faulted();
 	}
 
-	template <>
-	bool BoolParam::set_raw_value(bool value, ParamSetBySourceType source_type, ParamPtr source) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	bool TEMPLATE_CLASS::set_raw_value(T value, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
@@ -59,24 +68,24 @@ namespace parameters {
 
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
-		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
+		// Our 'writing' statistic counts write ATTEMPTS, in reality.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		event_.on_validate_f(*this, bool(b_value_), value, bool(b_default_), source_type);
+		event_.on_validate_f(*this, T(b_value_), value, T(b_default_), source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-			if (value != bool(b_value_)) {
-				event_.on_modify_f(*this, bool(b_value_), value, bool(b_default_), source_type);
+			if (value != T(b_value_)) {
+				event_.on_modify_f(*this, T(b_value_), value, T(b_default_), source_type);
 				if (!has_faulted()) {
-					if (value != bool(b_value_)) {
+					if (value != T(b_value_)) {
 						safe_inc(access_counts_.changing);
 						b_value_ = value;
 
-						state_.set_to_non_default_value = (value != default_);
+						state_.set_to_non_default_value = (value != T(b_default_));
 					}
 
 					state_.set_mode = source_type;
@@ -89,116 +98,96 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <>
-	bool BoolParam::value() const noexcept {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	T TEMPLATE_CLASS::value() const noexcept {
 		safe_inc(access_counts_.reading);
-		return bool(b_value_);
+		return T(b_value_);
 	}
 
 	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
-	template<>
-	void BoolParam::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
-			BoolParam *source = source_vec->find<BoolParam>(name_str());
+			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
 			if (source != nullptr) {
 				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		set_raw_value(bool(b_default_), PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(T(b_default_), PARAM_VALUE_IS_RESET, nullptr);
 	}
 
-	template<>
-	std::string BoolParam::value_str(ValueFetchPurpose purpose) const {
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	std::string TEMPLATE_CLASS::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		return event_.on_format_f(*this, bool(b_value_), bool(b_default_), purpose);
+		return event_.on_format_f(*this, T(b_value_), T(b_default_), purpose);
 	}
 
-	template<>
-	BoolParam::ParamOnModifyFunction* BoolParam::set_on_modify_handler(BoolParam::ParamOnModifyFunction* on_modify_f) {
-		BoolParam::ParamOnModifyFunction* rv = event_.on_modify_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::ParamOnModifyFunction* TEMPLATE_CLASS::set_on_modify_handler(TEMPLATE_CLASS::ParamOnModifyFunction* on_modify_f) {
+		TEMPLATE_CLASS::ParamOnModifyFunction* rv = event_.on_modify_f;
 		if (!on_modify_f)
-			on_modify_f = BoolParam_ParamOnModifyFunction;
+			on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 		event_.on_modify_f = on_modify_f;
 		return rv;
 	}
-	template<>
-	void BoolParam::clear_on_modify_handler() {
-		event_.on_modify_f = BoolParam_ParamOnModifyFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::clear_on_modify_handler() {
+		event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 	}
-	template<>
-	BoolParam::ParamOnValidateFunction* BoolParam::set_on_validate_handler(BoolParam::ParamOnValidateFunction* on_validate_f) {
-		BoolParam::ParamOnValidateFunction* rv = event_.on_validate_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::ParamOnValidateFunction* TEMPLATE_CLASS::set_on_validate_handler(TEMPLATE_CLASS::ParamOnValidateFunction* on_validate_f) {
+		TEMPLATE_CLASS::ParamOnValidateFunction* rv = event_.on_validate_f;
 		if (!on_validate_f)
-			on_validate_f = BoolParam_ParamOnValidateFunction;
+			on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 		event_.on_validate_f = on_validate_f;
 		return rv;
 	}
-	template<>
-	void BoolParam::clear_on_validate_handler() {
-		event_.on_validate_f = BoolParam_ParamOnValidateFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::clear_on_validate_handler() {
+		event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 	}
-	template<>
-	BoolParam::ParamOnParseFunction* BoolParam::set_on_parse_handler(BoolParam::ParamOnParseFunction* on_parse_f) {
-		BoolParam::ParamOnParseFunction* rv = event_.on_parse_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::ParamOnParseFunction* TEMPLATE_CLASS::set_on_parse_handler(TEMPLATE_CLASS::ParamOnParseFunction* on_parse_f) {
+		TEMPLATE_CLASS::ParamOnParseFunction* rv = event_.on_parse_f;
 		if (!on_parse_f)
-			on_parse_f = BoolParam_ParamOnParseFunction;
+			on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 		event_.on_parse_f = on_parse_f;
 		return rv;
 	}
-	template<>
-	void BoolParam::clear_on_parse_handler() {
-		event_.on_parse_f = BoolParam_ParamOnParseFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::clear_on_parse_handler() {
+		event_.on_parse_f = getTheDefaultEventHandlers().on_parse_f;
 	}
-	template<>
-	BoolParam::ParamOnFormatFunction* BoolParam::set_on_format_handler(BoolParam::ParamOnFormatFunction* on_format_f) {
-		BoolParam::ParamOnFormatFunction* rv = event_.on_format_f;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	TEMPLATE_CLASS::ParamOnFormatFunction* TEMPLATE_CLASS::set_on_format_handler(TEMPLATE_CLASS::ParamOnFormatFunction* on_format_f) {
+		TEMPLATE_CLASS::ParamOnFormatFunction* rv = event_.on_format_f;
 		if (!on_format_f)
-			on_format_f = BoolParam_ParamOnFormatFunction;
+			on_format_f = getTheDefaultEventHandlers().on_format_f;
 		event_.on_format_f = on_format_f;
 		return rv;
 	}
-	template<>
-	void BoolParam::clear_on_format_handler() {
-		event_.on_format_f = BoolParam_ParamOnFormatFunction;
+	template <class T, class Assistant, ParamType ClassTypeId>
+		requires (IsSmallInteger16<T>())
+	void TEMPLATE_CLASS::clear_on_format_handler() {
+		event_.on_format_f = getTheDefaultEventHandlers().on_format_f;
 	}
 
-#if 0
-	template<>
-	bool BoolParam::set_value(bool v, ParamSetBySourceType source_type, ParamPtr source) {
-		bool val = (v != false);
-		return set_value(val, source_type, source);
-	}
-
-	// based on https://stackoverflow.com/questions/13698927/compare-double-to-zero-using-epsilon
-#define inline_constexpr   inline
-	static inline_constexpr double epsilon_plus()
-	{
-		const double a = 0.0;
-		return std::nextafter(a, std::numeric_limits<double>::max());
-	}
-	static inline_constexpr double epsilon_minus()
-	{
-		const double a = 0.0;
-		return std::nextafter(a, std::numeric_limits<double>::lowest());
-	}
-	static bool is_zero(const double b)
-	{
-		return epsilon_minus() <= b
-			&& epsilon_plus() >= b;
-	}
-
-	template<>
-	bool BoolParam::set_value(double v, ParamSetBySourceType source_type, ParamPtr source) {
-		bool zero = is_zero(v);
-
-		return set_value(!zero, source_type, source);
-	}
-#endif
+#undef TEMPLATE_CLASS     
 
 } // namespace tesseract
 
