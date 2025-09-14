@@ -39,11 +39,12 @@ namespace {
 
 	// plus the paramter type template instantiation itself: very handy using `using`:
 
-	using SampleObjSetParam = ObjectVectorTypedParam<SampleObjType, SampleObjAssistantType>;
+	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType>;
 
 	// helper type
 
-	using SampleObjVecType = std::vector<SampleObjType>;
+	//using SampleObjVecType = std::vector<SampleObjType>;
+	using SampleObjVecType = SampleObjSetParam::ValueType;
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -95,7 +96,7 @@ namespace parameters {
 	//
 
 	template<>
-	SampleObjSetParam::ObjectVectorTypedParam(const char *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjSetParam::ParamOnModifyFunction on_modify_f, SampleObjSetParam::ParamOnValidateFunction on_validate_f, SampleObjSetParam::ParamOnParseFunction on_parse_f, SampleObjSetParam::ParamOnFormatFunction on_format_f)
+	SampleObjSetParam::SampleObjSetParam(const char *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjSetParam::ParamOnModifyFunction on_modify_f, SampleObjSetParam::ParamOnValidateFunction on_validate_f, SampleObjSetParam::ParamOnParseFunction on_parse_f, SampleObjSetParam::ParamOnFormatFunction on_format_f)
 		: Param(name, comment, owner, init)
 		, on_modify_f_(on_modify_f)
 		, on_validate_f_(on_validate_f)

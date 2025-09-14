@@ -65,6 +65,16 @@ namespace parameters {
 	std::string format_as(ParamSetBySourceType t);
 
 	enum ValueFetchPurpose : uint8_t {
+		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
+		// this access to the read counter tally. This is useful, f.e., when printing 'init'
+		// (only-settable-before-first-use) parameters to config file, independent
+		// from the actual work process.
+		//
+		// We DO count this read access as this method is for *semi-regular access* purposes and we DO
+		// wish to tally those together with the actual work code accessing this parameter through
+		// the other functions: set_value() and assignment operators.
+		VALSTR_PURPOSE_DATA_4_USE, // value_str(0)
+
 		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when checking 
 		// parameters' values before deciding to modify them via a CLI, UI interface or config file (re)load.
@@ -72,7 +82,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_RAW_DATA_4_INSPECT,
+		VALSTR_PURPOSE_RAW_DATA_4_INSPECT, // raw_value_str()
 
 		// Fetches the (formatted for print/display) value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -82,17 +92,7 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY,
-
-		// Fetches the (raw, parseble for re-use via set_value() for storing to serialized text data format files) value of the param as a string and DOES add
-		// this access to the read counter tally. This is useful, f.e., when printing 'init'
-		// (only-settable-before-first-use) parameters to config file, independent
-		// from the actual work process.
-		//
-		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
-		// wish to tally those together with the actual work code accessing this parameter through
-		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_DATA_4_USE,
+		VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY, // formatted_value_str()
 
 		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when checking
@@ -111,21 +111,21 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY,
+		VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY, // formatted_default_value_str()
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
 		// We do not count this read access as this method is for *print/write-to-file* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_TYPE_INFO_4_INSPECT,
+		VALSTR_PURPOSE_TYPE_INFO_4_INSPECT, // raw_value_type_str()
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY,
+		VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY, // value_type_str()
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ValueFetchPurpose);
 

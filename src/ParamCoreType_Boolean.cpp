@@ -182,42 +182,59 @@ namespace parameters {
 	}
 
 	template<>
-	BoolParam::BoolParam(const bool value, THE_4_HANDLERS_PROTO_4_IMPL(BoolParam))
-		: Param(name, comment, owner, init),
-		on_modify_f_(on_modify_f ? on_modify_f : BoolParam_ParamOnModifyFunction),
-		on_validate_f_(on_validate_f ? on_validate_f : BoolParam_ParamOnValidateFunction),
-		on_parse_f_(on_parse_f ? on_parse_f : BoolParam_ParamOnParseFunction),
-		on_format_f_(on_format_f ? on_format_f : BoolParam_ParamOnFormatFunction),
-		value_(value),
-		default_(value) {
-		type_ = BOOL_PARAM;
+	const BoolParam::TheEventHandlers BoolParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = BoolParam_ParamOnModifyFunction,
+				.on_validate_f = BoolParam_ParamOnValidateFunction,
+				.on_parse_f = BoolParam_ParamOnParseFunction,
+				.on_format_f = BoolParam_ParamOnFormatFunction
+		};
+	}
+
+	static BoolParam::TheEventHandlers remixTheEventHandlers(const BoolParam::TheEventHandlers &src, const BoolParam::TheEventHandlers &dflt) {
+		return {
+				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
+				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
+				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
+				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
+		};
 	}
 
 	template<>
-	BoolParam::operator bool() const {
+	BoolParam::SmallValueTypedParam(bool value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(BoolParam))
+		: BoolParam::ParentClassType(name, comment, owner, state, BOOL_PARAM),
+		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers())),
+		value_(value),
+		default_(value)
+	{}
+
+	template<>
+	BoolParam::operator bool() const noexcept {
 		return value();
 	}
 
 	template<>
 	void BoolParam::operator=(const bool value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_raw_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 
+#if 0
 	template<>
-	void BoolParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool BoolParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v);
 		bool vv;
 		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			set_value(vv, source_type, source);
+			return set_value(vv, source_type, source);
 		}
 	}
+#endif
 
 	template <>
-	void BoolParam::set_value(bool value, ParamSetBySourceType source_type, ParamPtr source) {
+	bool BoolParam::set_raw_value(bool value, ParamSetBySourceType source_type, ParamPtr source) {
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
 		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
@@ -227,16 +244,16 @@ namespace parameters {
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, value_, value, default_, source_type);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
 
-			set_ = (source_type > PARAM_VALUE_IS_RESET);
-			set_to_non_default_value_ = (value != default_);
+			state_.set = (source_type > PARAM_VALUE_IS_RESET);
+			state_.set_to_non_default_value = (value != default_);
 
 			if (value != value_) {
-				on_modify_f_(*this, value_, value, default_, source_type, source);
+				event_.on_modify_f(*this, value_, value, default_, source_type);
 				if (!has_faulted() && value != value_) {
 					safe_inc(access_counts_.changing);
 					value_ = value;
@@ -261,11 +278,12 @@ namespace parameters {
 		if (source_vec != nullptr) {
 			BoolParam *source = source_vec->find<BoolParam>(name_str());
 			if (source != nullptr) {
-				set_value(source->value(), PARAM_VALUE_IS_RESET, source);
+				typename BoolParam::ValueType v = source->value();
+				this->set_raw_value(v, PARAM_VALUE_IS_RESET, source);
 				return;
 			}
 		}
-		set_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		this->set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
 	}
 
 	template<>

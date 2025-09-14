@@ -22,12 +22,12 @@ namespace parameters {
 		return rv;
 	}
 
-	Param::Param(const char *name, const char *comment, ParamsVector &owner, ParamState state)
+	Param::Param(const char *name, const char *comment, ParamsVector &owner, ParamState state, ParamType type)
 		: owner_(owner),
 		name_(nullptr),
 		info_(nullptr),
 		state_(state),
-		type_(UNKNOWN_PARAM),
+		type_(type),
 		access_counts_({0, 0, 0, 0})
 	{
 		if (!state_.debug) {
@@ -118,19 +118,47 @@ namespace parameters {
 		return value_str(VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 	}
 
-	std::string Param::value_type_str() const {
-		return value_str(VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY);
+	Param::string_buffer_view Param::formatted_value_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
 	}
 
-	void Param::set_value(const std::string &v, ParamSetBySourceType source_type, ParamPtr source) {
-		set_value(v.c_str(), source_type, source);
+	Param::string_buffer_view Param::raw_value_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_RAW_DATA_4_INSPECT);
+	}
+
+	Param::string_buffer_view Param::formatted_default_value_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY);
+	}
+
+	Param::string_buffer_view Param::raw_default_value_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT);
+	}
+
+	Param::string_buffer_view Param::value_type_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY);
+	}
+
+	Param::string_buffer_view Param::raw_value_type_str(Param::string_buffer_view dst) const {
+		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
+	}
+
+	bool Param::set_value(const std::string &v, ParamSetBySourceType source_type, ParamPtr source) {
+		std::string_view view(v);
+		return set_value(view, source_type, source);
 	}
 
 	void Param::operator=(const char *value) {
-		set_value(value, ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 	void Param::operator=(const std::string &value) {
-		set_value(value.c_str(), ParamUtils::get_current_application_default_param_source_type(), nullptr);
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+	}
+
+	void Param::operator=(string_buffer_view value) {
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
+	}
+	void Param::operator=(std::string_view value) {
+		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ ParamUtils::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	void Param::ResetToDefault(const ParamsVectorSet &source_vec, ParamSetBySourceType source_type) {

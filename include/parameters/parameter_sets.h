@@ -121,13 +121,13 @@ namespace parameters {
 		void add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam));
 		void add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam));
 		void add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
+		void add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
 
 		void add(const std::vector<int32_t> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
 		void add(const std::vector<bool> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
 		void add(const std::vector<double> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
 		void add(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
-
-		void add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
+		void add(const std::vector<const char *> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
 
 	protected:
 		void add(ParamPtr param_ref);
@@ -199,6 +199,22 @@ namespace parameters {
 	template <>
 	Param *ParamsVectorSet::find<Param>(
 			const char *name) const;
+
+	// --------------------------------------------------------------------------------------------------
+
+	// dynamic casts of generic ParamPtr to specific Param Type Class instance.
+	// MAY or MAY NOT perform type conversion, depending on the incoming Param type.
+	//
+	// Return NULL when cast/conversion failed.
+
+	template <ParamDerivativeType T>
+	T *cast_as(ParamPtr param);
+
+	template <ParamDerivativeType T>
+	const T *cast_as(const ParamPtr param);
+
+	template <ParamDerivativeType T>
+	bool copy(T &&target, const ParamPtr param);
 
 	// --------------------------------------------------------------------------------------------------
 

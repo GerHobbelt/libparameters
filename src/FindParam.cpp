@@ -27,8 +27,7 @@ namespace parameters {
 	}
 
 
-	bool ParamUtils::SetParam(const char *name, const char *value,
-														ParamsVectorSet *member_params) {
+	bool ParamUtils::SetParam(const char *name, const char *value, ParamsVectorSet *member_params) {
 		// Look for the parameter among string parameters.
 		auto *sp = FindParam<StringParam>(name, GlobalParams(), member_params);
 		if (sp != nullptr) {

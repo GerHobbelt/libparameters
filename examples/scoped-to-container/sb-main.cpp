@@ -5,8 +5,6 @@
 
 #include <parameters/parameters.h>
 
-#include <parameters/parameters.h>
-
 #include <iostream>
 #include <format>
 #include <cassert>

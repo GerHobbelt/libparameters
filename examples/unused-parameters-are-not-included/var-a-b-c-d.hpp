@@ -4,7 +4,7 @@
 #include <parameters/parameters.h>
 
 extern ::parameters::BoolParam a;
-extern ::parameters::BoolParam b;
+extern ::parameters::Int16Param b;
 extern ::parameters::IntParam c;
 extern ::parameters::DoubleParam d;
 extern ::parameters::StringParam e;

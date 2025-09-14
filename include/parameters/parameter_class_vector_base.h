@@ -10,12 +10,14 @@
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_base_template.h>
+#include <parameters/parameter_globals.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
 #include <vector>
 #include <functional>
 #include <any>
+#include <span>
 
 
 namespace parameters {
@@ -46,12 +48,14 @@ namespace parameters {
 
 		using ValueType = VecT;
 
-		//using ParentClassType::Param;
-		using ParentClassType::operator=;
-		using ParentClassType::value_str;
-		using ParentClassType::set_value;
-
 		using initializer_list = std::initializer_list<ElemT>;
+		
+		//using ParentClassType::Param;
+		using ParentClassType::string_buffer_view;
+		using ParentClassType::formatted_value_str;
+		using ParentClassType::raw_value_str;
+		using ParentClassType::formatted_default_value_str;
+		using ParentClassType::raw_default_value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value, ParamSetBySourceType source_type);
@@ -82,45 +86,76 @@ namespace parameters {
 			ParamOnFormatFunction* on_format_f{nullptr};
 		};
 
+		// -----------------------------------------------------------------------------------------
+
+		VectorTypedParam(const RTP &o) = delete;
+		VectorTypedParam(RTP &&o) = delete;
+		VectorTypedParam(const RTP &&o) = delete;
+
+		RTP &operator=(const RTP &other) = delete;
+		RTP &operator=(RTP &&other) = delete;
+		RTP &operator=(const RTP &&other) = delete;
+
+		// -----------------------------------------------------------------------------------------
+
+		using ParentClassType::value_str;
+
+		// generic:
+		using ParentClassType::set_value;
+
+		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
+		using ParentClassType::operator=;
+
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
 		MK_CONSTRUCTORS(VectorTypedParam, const char *value);
-		MK_CONSTRUCTORS(VectorTypedParam, VecT &value);
-		MK_EXPLICIT_CONSTRUCTORS(VectorTypedParam, VecT *value);
-		MK_CONSTRUCTORS(VectorTypedParam, initializer_list& value);
+		MK_CONSTRUCTORS(VectorTypedParam, const VecT &value);
+		MK_EXPLICIT_CONSTRUCTORS(VectorTypedParam, const VecT *value);
+		MK_CONSTRUCTORS(VectorTypedParam, const initializer_list& value);
 
 		// operator T() const;
 		operator const VecT &() const noexcept;
 		operator const VecT *() const noexcept;
 		// void operator=(T value);
-		void operator=(const VecT &value);
-		void operator=(const VecT *value);
+		void operator=(const VecT &value) {
+			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+		}
+		void operator=(const VecT *value) {
+			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+		}
 
 		const VecT& operator () (void) const noexcept;
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
 			return [this](CLI::results_t res) {
-				if (res.size() != 1)
+				if (res.size() < 1)
 					return false;
-				VecT v;
-				bool worked = CLI::detail::lexical_cast(res[0], v);
-				if (worked) {
-					this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
-				}
-				return worked;
+				//this->reset_fault();
+				return this->set_value(res, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+				//return !this->fault();
 			};
 		}
 #endif
 
-		virtual operator const std::string &() override;
-		virtual const char* c_str() const override;
+		using ParentClassType::operator const std::string &;
+		//virtual const char* c_str() const override;
+		virtual std::string str() const override;
 
 		virtual bool empty() const noexcept override;
 
-		void set_value(const VecT& v, SOURCE_REF);
-		void set_value(const initializer_list& v, SOURCE_REF);
+		bool set_value(const VecT& v, SOURCE_REF);
+		bool set_value(const initializer_list& v, SOURCE_REF);
+
+		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<std::string>>, U>>
+		bool set_value(const std::vector<std::string>& v, SOURCE_REF);
+
+		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<std::string_view>>, U>>
+		bool set_value(const std::vector<std::string_view>& v, SOURCE_REF);
+
+		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<const char *>>, U>>
+		bool set_value(const std::vector<const char *>& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:
@@ -147,14 +182,6 @@ namespace parameters {
 
 		const VecT &value() const noexcept;
 
-		VectorTypedParam(const RTP &o) = delete;
-		VectorTypedParam(RTP &&o) = delete;
-		VectorTypedParam(const RTP &&o) = delete;
-
-		RTP &operator=(const RTP &other) = delete;
-		RTP &operator=(RTP &&other) = delete;
-		RTP &operator=(const RTP &&other) = delete;
-
 		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f);
 		void clear_on_modify_handler();
 		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f);
@@ -166,16 +193,16 @@ namespace parameters {
 
 		template<std::output_iterator<char> It>
 		It format_to(It out) const {
-#if 0
-			const char *delim = "Param({";
-			for (const auto& name : names_) {
-				out = std::format_to(std::move(out), "{}\"{}\"", std::exchange(delim, ", "), name);
+			out = std::format_to(std::move(out), "{}: ", this->name_str());
+			const char *delim = "{";
+			const VecT &v = value();
+			for (const auto& elem : v) {
+				out = std::format_to(std::move(out), "{}{}", std::exchange(delim, ", "), elem);
 			}
-			return std::format_to(std::move(out), "}})");
-#else
-			return std::format_to(std::move(out), "{}: {}", this->name_, value());
-#endif
+			return std::format_to(std::move(out), "}}");
 		}
+
+		static TheEventHandlers getTheDefaultEventHandlers();
 
 	protected:
 		TheEventHandlers event_;

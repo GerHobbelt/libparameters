@@ -8,4 +8,4 @@
 using namespace parameters;
 
 // declare a parameter instance (variable) and hook it up to the global set:
-BoolParam b(false, "b", "example variable `b`");
+Int16Param b(666, "b", "example variable `b`");

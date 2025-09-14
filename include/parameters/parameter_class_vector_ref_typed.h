@@ -10,6 +10,7 @@
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_vector_base.h>
+#include <parameters/parameter_globals.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -95,22 +96,30 @@ namespace parameters {
 		operator const VecT &() const noexcept;
 		operator const VecT *() const noexcept;
 		// void operator=(T value);
-		void operator=(const VecT &value);
-		void operator=(const VecT *value);
+		void operator=(const VecT &value) {
+			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+		}
+		void operator=(const VecT *value) {
+			set_value(value, PARAM_VALUE_IS_SET_BY_ASSIGN, nullptr);
+		}
 
 		const VecT& operator () (void) const noexcept;
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
 			return [this](CLI::results_t res) {
+#if 0
 				if (res.size() != 1)
 					return false;
 				VecT v;
 				bool worked = CLI::detail::lexical_cast(res[0], v);
 				if (worked) {
-					this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+					return this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
 				}
 				return worked;
+#else
+				return this->set_value(res, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+#endif
 			};
 		}
 #endif
@@ -120,8 +129,10 @@ namespace parameters {
 
 		virtual bool empty() const noexcept override;
 
-		void set_value(const VecT& v, SOURCE_REF);
-		void set_value(const initializer_list& v, SOURCE_REF);
+		bool set_value(const VecT& v, SOURCE_REF);
+		bool set_value(const initializer_list& v, SOURCE_REF);
+		bool set_value(const std::vector<std::string>& v, SOURCE_REF);
+		bool set_value(const std::vector<const char *>& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:
@@ -177,6 +188,8 @@ namespace parameters {
 			return std::format_to(std::move(out), "{}: {}", this->name_, value());
 #endif
 		}
+
+		static TheEventHandlers getTheDefaultEventHandlers();
 
 	protected:
 		TheEventHandlers event_;

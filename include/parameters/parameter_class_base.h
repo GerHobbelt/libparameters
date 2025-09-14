@@ -15,6 +15,7 @@
 #include <functional>
 #include <climits>
 #include <any>
+#include <span>
 
 
 namespace parameters {
@@ -38,7 +39,7 @@ namespace parameters {
 	//
 	class Param {
 	protected:
-		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {});
+		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
 
 	public:
 		virtual ~Param();
@@ -160,7 +161,7 @@ namespace parameters {
 
 		virtual int get_current_historic_event_index() const noexcept = 0;
 
-		HistoryRecordBase & get_current_basic_historic_event(unsigned int event);
+		const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX);
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -179,30 +180,35 @@ namespace parameters {
 
 		// -----------------------------------------------------------------------------------------
 
+		using string_buffer_view = std::span<char>;
+
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
 		virtual std::string value_str(ValueFetchPurpose purpose) const = 0;
+		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const = 0;
 
-		// Fetches the (formatted for print/display) value of the param as a string and does not add 
-		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
+		// Fetches the (formatted for print/display) value of the param as a string and does not add
+		// this access to the read counter tally. This is useful, f.e., when printing 'init'
 		// (only-settable-before-first-use) parameters to config file or log file, independent
 		// from the actual work process.
 		//
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		virtual std::string formatted_value_str() const = 0;
+		std::string formatted_value_str() const;
+		string_buffer_view formatted_value_str(string_buffer_view dst) const;
 
-		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add 
-		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
-		// (only-settable-before-first-use) parameters to config file or log file, independent
-		// from the actual work process. 
+		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
+		// this access to the read counter tally. This is useful, f.e., when printing 'init'
+		// (only-settable-before-first-use) parameters to config file, independent
+		// from the actual work process.
 		//
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		virtual std::string raw_value_str() const = 0;
+		std::string raw_value_str() const;
+		string_buffer_view raw_value_str(string_buffer_view dst) const;
 
 		// Fetches the (formatted for print/display) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -212,7 +218,8 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		virtual std::string formatted_default_value_str() const = 0;
+		std::string formatted_default_value_str() const;
+		string_buffer_view formatted_default_value_str(string_buffer_view dst) const;
 
 		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -222,7 +229,8 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		virtual std::string raw_default_value_str() const = 0;
+		std::string raw_default_value_str() const;
+		string_buffer_view raw_default_value_str(string_buffer_view dst) const;
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
@@ -230,30 +238,39 @@ namespace parameters {
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string value_type_str() const;
+		string_buffer_view value_type_str(string_buffer_view dst) const;
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
-		// We do not count this read access as this method is for *print/save-to-file* purposes only and we do not
+		// We do not count this read access as this method is for *print/write-to-file* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string raw_value_type_str() const;
-
-		virtual void set_value(const char *v, SOURCE_REF) = 0;
+		string_buffer_view raw_value_type_str(string_buffer_view dst) const;
 
 		// generic:
-		virtual void set_value(const std::string &v, SOURCE_REF) = 0;
+		virtual bool set_value(const char *v, SOURCE_REF) = 0;
+		virtual bool set_value(string_buffer_view v, SOURCE_REF) = 0;
+		virtual bool set_value(std::string_view v, SOURCE_REF) = 0;
+		bool set_value(const std::string &v, SOURCE_REF);
+
+		// specific:
 		// void set_value(const T& v, SOURCE_REF);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-		virtual void operator=(const char *value) = 0;
-		virtual void operator=(const std::string &value) = 0;
+		void operator=(const char *value);
+		void operator=(const std::string &value);
+		void operator=(string_buffer_view value);
+		void operator=(std::string_view value);
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) = 0;
-		virtual void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE) = 0;
+		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE) {
+			ResetToDefault(&source_vec, source_type);
+		}
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 		
@@ -272,8 +289,11 @@ namespace parameters {
 		virtual CLI::callback_t as_CLI11_lambda() noexcept = 0;
 #endif
 
-		virtual operator const std::string &() = 0;
-		virtual const char* c_str() const = 0;
+		operator const std::string &() {
+			return str();
+		};
+		//virtual const char* c_str() const = 0;
+		virtual std::string str() const = 0;
 
 		virtual bool empty() const noexcept = 0;
 
@@ -300,7 +320,6 @@ namespace parameters {
 		// Incidentally, the fruity thing about it all is that it only errors out for StringParam in params.cpp, while a sane individual would've
 		// reckoned it'd bother all four of them: IntParam, FloatParam, etc.
 
-		//const TypedParamClass::ValueType &cvalue() const noexcept;
 		//const TypedParamClass::ValueType &value() const noexcept;
 
 #if 0

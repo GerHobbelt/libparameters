@@ -15,6 +15,7 @@
 #include <vector>
 #include <functional>
 #include <any>
+#include <span>
 
 
 namespace parameters {
@@ -45,14 +46,17 @@ namespace parameters {
 		using ParentClassType = Param;
 
 	protected:
-		TypedParamBase(const char *name, const char *comment, ParamsVector &owner, ParamState state = {});
+		TypedParamBase(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
 
 	public:
 		virtual ~TypedParamBase();
 
 		using ParentClassType::Param;
-		using ParentClassType::operator=;
-		using ParentClassType::set_value;
+		using ParentClassType::string_buffer_view;
+		using ParentClassType::formatted_value_str;
+		using ParentClassType::raw_value_str;
+		using ParentClassType::formatted_default_value_str;
+		using ParentClassType::raw_default_value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		//using TypedParamClass::ParamOnModifyCFunction;
@@ -74,6 +78,16 @@ namespace parameters {
 		//using TypedParamClass::TheEventHandlers;
 
 		//using TypedParamClass::HistoryRecord;
+
+		// -----------------------------------------------------------------------------------------
+
+		TypedParamBase(const RTP &o) = delete;
+		TypedParamBase(RTP &&o) = delete;
+		TypedParamBase(const RTP &&o) = delete;
+
+		RTP &operator=(const RTP &other) = delete;
+		RTP &operator=(RTP &&other) = delete;
+		RTP &operator=(const RTP &&other) = delete;
 
 		// -----------------------------------------------------------------------------------------
 
@@ -124,7 +138,7 @@ namespace parameters {
 
 		int get_current_historic_event_index() const noexcept override;
 
-		HistoryRecord & get_current_historic_event(unsigned int event);
+		const HistoryRecord & get_current_historic_event(unsigned int event);
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -146,63 +160,24 @@ namespace parameters {
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
-		std::string value_str(ValueFetchPurpose purpose) const override;
-
-		// Fetches the (formatted for print/display) value of the param as a string and does not add 
-		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
-		// (only-settable-before-first-use) parameters to config file or log file, independent
-		// from the actual work process.
-		//
-		// We do not count this read access as this method is for *display* purposes only and we do not
-		// wish to tally those together with the actual work code accessing this parameter through
-		// the other functions: set_value() and assignment operators.
-		std::string formatted_value_str() const override;
-
-		// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string and does not add 
-		// this access to the read counter tally. This is useful, f.e., when printing 'init' 
-		// (only-settable-before-first-use) parameters to config file or log file, independent
-		// from the actual work process. 
-		//
-		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
-		// wish to tally those together with the actual work code accessing this parameter through
-		// the other functions: set_value() and assignment operators.
-		std::string raw_value_str() const override;
-
-		// Fetches the (formatted for print/display) default value of the param as a string and does not add
-		// this access to the read counter tally. This is useful, f.e., when printing 'init'
-		// (only-settable-before-first-use) parameters to config file or log file, independent
-		// from the actual work process.
-		//
-		// We do not count this read access as this method is for *display* purposes only and we do not
-		// wish to tally those together with the actual work code accessing this parameter through
-		// the other functions: set_value() and assignment operators.
-		std::string formatted_default_value_str() const override;
-
-		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
-		// this access to the read counter tally. This is useful, f.e., when printing 'init'
-		// (only-settable-before-first-use) parameters to config file or log file, independent
-		// from the actual work process.
-		//
-		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
-		// wish to tally those together with the actual work code accessing this parameter through
-		// the other functions: set_value() and assignment operators.
-		std::string raw_default_value_str() const override;
-
-		void set_value(const char *v, SOURCE_REF) override;
+		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
-		void set_value(const std::string &v, SOURCE_REF) override;
+		virtual bool set_value(const char *v, SOURCE_REF) override;
+		virtual bool set_value(string_buffer_view v, SOURCE_REF) override;
+		virtual bool set_value(std::string_view v, SOURCE_REF) override;
+		using ParentClassType::set_value;
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-		void operator=(const char *value) override;
-		void operator=(const std::string &value) override;
+		using ParentClassType::operator=;
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
-		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE) override;
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		using ParentClassType::ResetToDefault;
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 		
@@ -218,16 +193,20 @@ namespace parameters {
 		//const TypedParamClass::ValueType& operator () (void) const noexcept;
 
 #if defined(CLI11_VERSION)
-		virtual CLI::callback_t as_CLI11_lambda() noexcept  override {
+		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
 			return [this](CLI::results_t res) {
 				if (res.size() != 1)
 					return false;
-				TypedParamClass::ValueType v;
+#if 0
+				typename TypedParamClass::ValueType v;
 				bool worked = CLI::detail::lexical_cast(res[0], v);
 				if (worked) {
-					this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+					return this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
 				}
 				return worked;
+#else
+				return this->set_value(res[0], PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+#endif
 			};
 		}
 #endif
@@ -238,12 +217,13 @@ namespace parameters {
 		static Assistant &get_assistant();
 		static const Assistant &cget_assistant();
 
-		virtual operator const std::string &() override;
-		virtual const char* c_str() const override;
+		using ParentClassType::operator const std::string &;
+		//virtual const char* c_str() const override;
+		virtual std::string str() const override;
 
 		virtual bool empty() const noexcept override;
 
-		// void set_value(const T& v, SOURCE_REF);
+		// bool set_value(const T& v, SOURCE_REF);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:
@@ -268,16 +248,7 @@ namespace parameters {
 		// Incidentally, the fruity thing about it all is that it only errors out for StringParam in params.cpp, while a sane individual would've
 		// reckoned it'd bother all four of them: IntParam, FloatParam, etc.
 
-		//const TypedParamClass::ValueType &cvalue() const noexcept;
-		//TypedParamClass::ValueType value() const noexcept;
-
-		TypedParamBase(const RTP &o) = delete;
-		TypedParamBase(RTP &&o) = delete;
-		TypedParamBase(const RTP &&o) = delete;
-
-		RTP &operator=(const RTP &other) = delete;
-		RTP &operator=(RTP &&other) = delete;
-		RTP &operator=(const RTP &&other) = delete;
+		//const TypedParamClass::ValueType &value() const noexcept;
 
 #if 0
 		TypedParamClass::ParamOnModifyFunction* set_on_modify_handler(TypedParamClass::ParamOnModifyFunction* on_modify_f);
@@ -296,6 +267,8 @@ namespace parameters {
 			return std::format_to(std::move(out), "{}: {}", name_, cvalue());
 		}
 #endif
+
+		//static TypedParamClass::TheEventHandlers getTheDefaultEventHandlers();
 
 	protected:
 #if 0
