@@ -7,12 +7,13 @@
 #ifndef _LIB_PARAMS_VECTOR_SETS_H_
 #define _LIB_PARAMS_VECTOR_SETS_H_
 
-#include <parameters/parameter_classes.h>
+#include <parameters/parameter_class_fundamentals.h>
 
 #include <cstdint>
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <initializer_list>
 
 
 #include <parameters/sourceref_defstart.h>
@@ -20,6 +21,9 @@
 namespace parameters {
 
 	class Snapshot;
+	class Param;
+	using ParamPtr = Param*;
+	using ParamRef = Param&;
 
 	// Custom equivalent of std::hash<Param> + std::equal_to<Param> for std::unordered_map<const char *key, Param & value>.
 	class ParamHash

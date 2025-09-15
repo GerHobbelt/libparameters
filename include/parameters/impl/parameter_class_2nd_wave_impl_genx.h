@@ -4,7 +4,7 @@
  * UTF8 detect helper statement: «bloody MSVC»
 */
 
-#if defined(TEMPLATE_CLASS) && defined(TEMPLATE_PRELUDE) && defined(PARAM_TEMPLATES_IMPLEMENTATION) && 0
+#if defined(TEMPLATE_CLASS) && defined(TEMPLATE_PRELUDE) && defined(PARAM_TEMPLATES_IMPLEMENTATION)
 
 namespace parameters {
 

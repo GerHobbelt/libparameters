@@ -24,5 +24,3 @@
 #include <parameters/parameter_class_shorthand.h>
 #include <parameters/parameter_class_shorthand_fmt_helpers.h>
 
-#include <parameters/impl/parameter_class_2nd_wave_impl.h>
-
