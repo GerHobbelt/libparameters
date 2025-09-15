@@ -1,8 +1,7 @@
-/*
- * Class definitions of the *_VAR classes for tunable constants.
- *
- * UTF8 detect helper statement: «bloody MSVC»
-*/
+
+#ifdef PARAM_TEMPLATES_IMPLEMENTATION
+
+#include <parameters/sourceref_defstart.h>
 
 namespace parameters {
 
@@ -13,3 +12,7 @@ namespace parameters {
 // ------------------------------------------------------------------------------
 
 } // namespace tesseract
+
+#include <parameters/sourceref_defend.h>
+
+#endif

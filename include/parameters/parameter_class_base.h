@@ -8,7 +8,9 @@
 #define _LIB_PARAMS_CLASSES_BASE_H_
 
 #include <parameters/parameter_class_fundamentals.h>
+#include <parameters/parameter_globals.h>
 #include <parameters/helpers.h>
+#include <parameters/impl/internal_helpers.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -17,7 +19,7 @@
 #include <climits>
 #include <any>
 #include <span>
-
+#include <cassert>
 
 #include <parameters/sourceref_defstart.h>
 
@@ -101,6 +103,8 @@ namespace parameters {
 		// The current run's access count statistics will be lost, unless you have pushed a historic event before.
 		void reset_access_counts() noexcept;
 
+		// -----------------------------------------------------------------------------------------
+
 		Param(const Param &o) = delete;
 		Param(Param &&o) = delete;
 		Param(const Param &&o) = delete;
@@ -148,8 +152,8 @@ namespace parameters {
 
 		struct HistoryRecordBase {
 			access_counts_t access_counts;
-
-			std::any user_data;
+			
+			std::string value_info;
 		};
 
 		// Return the index to the previous state, as it was before the *push*.
@@ -163,6 +167,8 @@ namespace parameters {
 		virtual int get_current_historic_event_index() const noexcept = 0;
 
 		virtual const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX) = 0;
+
+		//const HistoryRecord & get_current_historic_event(unsigned int event);
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -178,6 +184,7 @@ namespace parameters {
 		//
 		// Out of range historic event indexes are clipped to the available range.
 		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) = 0;
+		//std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
 
 protected:
 		virtual void clear_history() = 0;
@@ -276,7 +283,7 @@ public:
 		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE);
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
-		
+
 	public:
 		// operator T() const noexcept;
 		// operator const T &() const noexcept;
@@ -363,11 +370,12 @@ public:
 
 		ParamState state_;
 
-		// Extra trick for memory-compressed BoolParam: we include those specific values in here, so they get *packed*
-		// into the base class layout, which reduces the footprint for BoolParam type variables.
+		// Extra trick for memory-compressed BoolParam/Int8Param/Int16Param: 
+		// we include those specific values in here, so they get *packed* into the base class layout, 
+		// which reduces the footprint for BoolParam type variables.
 		//
-		// This is a very cheap trick (in both senses ;-) ) and would not work for the other PAram types as their
-		// raw values take up more than a single byte each.
+		// This is a very cheap trick (in both senses ;-) ) and would not work for the other (larger) Param types as their
+		// raw values take up more than 2 bytes each.
 		uint16_t b_value_;
 		uint16_t b_default_;
 	};
@@ -390,8 +398,9 @@ public:
 // --------------------------------------------------------------------------------------------------
 
 // remove the macros to help set up the member prototypes
-
+#define PARAM_TEMPLATES_IMPLEMENTATION
 #include <parameters/impl/parameter_class_base_impl.h>
+#undef PARAM_TEMPLATES_IMPLEMENTATION
 
 #include <parameters/sourceref_defend.h>
 

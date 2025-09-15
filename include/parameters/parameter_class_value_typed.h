@@ -18,7 +18,7 @@
 #include <functional>
 #include <any>
 #include <span>
-
+#include <cassert>
 
 #include <parameters/sourceref_defstart.h>
 
@@ -149,6 +149,8 @@ namespace parameters {
 
 		virtual int get_current_historic_event_index() const noexcept override;
 
+		virtual const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX) override;
+
 		const HistoryRecord & get_current_historic_event(unsigned int event);
 
 		// Produce the individual statistics of the history states in the given range.
@@ -164,8 +166,13 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
+		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) override;
 		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
 
+protected:
+		virtual void clear_history() override;
+
+public:
 		// -----------------------------------------------------------------------------------------
 
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
@@ -212,16 +219,7 @@ namespace parameters {
 			return [this](CLI::results_t res) {
 				if (res.size() != 1)
 					return false;
-#if 0
-				T v;
-				bool worked = CLI::detail::lexical_cast(res[0], v);
-				if (worked) {
-					return this->set_value(v, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
-				}
-				return worked;
-#else
 				return this->set_value(res[0], PARAM_VALUE_IS_SET_BY_COMMANDLINE);
-#endif
 			};
 		}
 #endif
@@ -298,8 +296,9 @@ namespace parameters {
 // --------------------------------------------------------------------------------------------------
 
 // remove the macros to help set up the member prototypes
-
+#define PARAM_TEMPLATES_IMPLEMENTATION
 #include <parameters/impl/parameter_class_value_typed_impl.h>
+#undef PARAM_TEMPLATES_IMPLEMENTATION
 
 #include <parameters/sourceref_defend.h>
 

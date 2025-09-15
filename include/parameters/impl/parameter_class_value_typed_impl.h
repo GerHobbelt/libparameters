@@ -1,8 +1,5 @@
 
-#include <parameters/helpers.h>
-#include <parameters/impl/internal_helpers.h>
-
-#include <cassert>
+#ifdef PARAM_TEMPLATES_IMPLEMENTATION
 
 #include <parameters/sourceref_defstart.h>
 
@@ -40,7 +37,7 @@ namespace parameters {
 	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
-		std::string vs(v);
+		std::string vs(v == nullptr ? "" : v);
 		T vv;
 		reset_fault();
 		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
@@ -56,10 +53,8 @@ namespace parameters {
 		reset_fault();
 
 		if (!can_update(source_type)) {
-#if 0
 			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
 				name_str(), set_mode(), source_type, formatted_value_str(), value));
-#endif
 			return false;
 		}
 
@@ -126,8 +121,6 @@ namespace parameters {
 		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
-#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
-
 #undef TEMPLATE_PRELUDE
 #undef TEMPLATE_CLASS     
 
@@ -135,3 +128,4 @@ namespace parameters {
 
 #include <parameters/sourceref_defend.h>
 
+#endif

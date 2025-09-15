@@ -36,6 +36,8 @@ namespace parameters {
 
 #define TEMPLATE_CLASS     SmallValueTypedParam<T, Assistant, ClassTypeId>
 
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
+
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
 #undef TEMPLATE_CLASS     
@@ -46,11 +48,15 @@ namespace parameters {
 
 #define TEMPLATE_CLASS     ValueTypedParam<T, Assistant, ClassTypeId>
 
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
+
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
 #undef TEMPLATE_CLASS     
 
 #define TEMPLATE_CLASS     StringTypedParam<T, Assistant, ClassTypeId>
+
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
@@ -58,11 +64,15 @@ namespace parameters {
 
 #define TEMPLATE_CLASS     RefTypedParam<T, Assistant, ClassTypeId>
 
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
+
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
 #undef TEMPLATE_CLASS     
 
 #define TEMPLATE_CLASS     VectorTypedParam<T, Assistant, ClassTypeId>
+
+#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 

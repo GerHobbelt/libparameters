@@ -6,83 +6,111 @@ namespace parameters {
 #define TEMPLATE_PRELUDE											\
 	template <class T, class Assistant, ParamType ClassTypeId>
 
-#define TEMPLATE_CLASS     ValueTypedParam<T, Assistant, ClassTypeId>
+#define TEMPLATE_CLASS     ObjectVectorTypedParam<T, Assistant, ClassTypeId>
+#define VecT(T)            std::vector<T>
 
 	TEMPLATE_PRELUDE
-	TEMPLATE_CLASS::ValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type) :
+	TEMPLATE_CLASS::ObjectVectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type) :
 		Param(name, comment, owner, state, type),
 		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
 	TEMPLATE_PRELUDE
-	StringSetParam::VectorTypedParam(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
-		: Param(name, comment, owner, init)
+	TEMPLATE_CLASS::ObjectVectorTypedParam(const VecT(T) &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
+		TEMPLATE_CLASS::ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		value_ = value;
 		default_ = value;
 	}
 
 	TEMPLATE_PRELUDE
-	StringSetParam::VectorTypedParam(const char *value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_IMPL(StringSetParam))
-		: BasicVectorTypedParam(std::vector<std::string>(), assistant, name, comment, owner, init, on_modify_f, on_validate_f, on_parse_f, on_format_f)
+	/* explicit */ TEMPLATE_CLASS::ObjectVectorTypedParam(const VecT(T) *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
+		TEMPLATE_CLASS::ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
+		if (value != nullptr) {
+			value_ = *value;
+			default_ = *value;
+		}
+		else {
+			value_ = {};
+			default_ = {};
+		}
+	}
+
+	TEMPLATE_PRELUDE
+	TEMPLATE_CLASS::ObjectVectorTypedParam(const std::initializer_list<T> &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
+		TEMPLATE_CLASS::ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		value_ = VecT(T)(value);
+		default_ = value_;
+	}
+
+	TEMPLATE_PRELUDE
+	TEMPLATE_CLASS::ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
+		TEMPLATE_CLASS::ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+	{
+		value_ = {};
+		default_ = {};
+		
 		unsigned int pos = 0;
 		std::string vs(value == nullptr ? "" : value);
-		std::vector<std::string> vv;
+		VecT(T) vv;
 		reset_fault();
 		on_parse_f_(*this, vv, vs, pos, PARAM_VALUE_IS_DEFAULT); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
 			// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
 			value_ = vv;
+			default_ = vv;
 		}
 	}
 
 	TEMPLATE_PRELUDE
-	StringSetParam::operator const std::vector<std::string> &() const {
+	TEMPLATE_CLASS::operator const VecT(T) &() const noexcept {
 		return value();
 	}
 
 	TEMPLATE_PRELUDE
-	StringSetParam::operator const std::vector<std::string> *() const {
+	TEMPLATE_CLASS::operator const VecT(T) *() const noexcept {
 		return &value();
 	}
 
 	TEMPLATE_PRELUDE
-	const char *StringSetParam::c_str() const {
-		return value_str(VALSTR_PURPOSE_DATA_4_USE).c_str();
-	}
-
-	TEMPLATE_PRELUDE
-	bool StringSetParam::empty() const noexcept {
+	bool TEMPLATE_CLASS::empty() const noexcept {
 		return value().empty();
 	}
 
 	TEMPLATE_PRELUDE
-	void StringSetParam::operator=(const std::vector<std::string> &value) {
-		set_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
+	void TEMPLATE_CLASS::operator=(const VecT(T) &value) {
+		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
 	TEMPLATE_PRELUDE
-	void StringSetParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	void TEMPLATE_CLASS::operator=(const VecT(T) *value) {
+		set_raw_value((value == nullptr ? VecT(T)() : *value), Utilities::get_current_application_default_param_source_type(), nullptr);
+	}
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
-		std::vector<std::string> vv;
+		VecT(T) vv;
 		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
+		return has_faulted();
 	}
 
 	TEMPLATE_PRELUDE
-	void StringSetParam::set_value(const std::vector<std::string> &val, ParamSetBySourceType source_type, ParamPtr source) {
+	bool TEMPLATE_CLASS::set_raw_value(const VecT(T) &val, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
 			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value));
+				name_str(), set_mode(), source_type, formatted_value_str(), val));
 			return false;
 		}
 
@@ -91,7 +119,7 @@ namespace parameters {
 		// Our 'writing' statistic counts write ATTEMPTS, in reality.
 		// Any real change is tracked by the 'changing' statistic (see further below)!
 
-		std::vector<std::string> value(val);
+		VecT(T) value(val);
 
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
@@ -121,7 +149,7 @@ namespace parameters {
 	}
 
 	TEMPLATE_PRELUDE
-	const std::vector<std::string> &StringSetParam::value() const noexcept {
+	const VecT(T) &TEMPLATE_CLASS::value() const noexcept {
 		safe_inc(access_counts_.reading);
 		return value_;
 	}
@@ -132,9 +160,9 @@ namespace parameters {
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
 	TEMPLATE_PRELUDE
-	void StringSetParam::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
-			StringSetParam *source = source_vec->find<StringSetParam>(name_str());
+			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
 			if (source != nullptr) {
 				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
 				return;
@@ -145,17 +173,15 @@ namespace parameters {
 #endif
 
 	TEMPLATE_PRELUDE
-	std::string StringSetParam::value_str(ValueFetchPurpose purpose) const {
+	std::string TEMPLATE_CLASS::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
-		return on_format_f_(*this, value_, default_, purpose);
+		return event_.on_format_f(*this, value_, default_, purpose);
 	}
-
-#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 
 #if 0
 	TEMPLATE_PRELUDE
-	std::string StringSetParam::formatted_value_str() const {
+	std::string TEMPLATE_CLASS::formatted_value_str() const {
 		std::string rv = "\u00AB";
 		rv += value_;
 		rv += "\u00BB";
@@ -163,10 +189,11 @@ namespace parameters {
 	}
 #endif
 
-#undef TEMPLATE_CLASS     
 #undef TEMPLATE_PRELUDE
+#undef TEMPLATE_CLASS
 
 } // namespace tesseract
 
 #include <parameters/sourceref_defend.h>
 
+#endif

@@ -18,7 +18,7 @@ namespace parameters {
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::RefTypedParam(const T &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
-		TEMPLATE_CLASS::TEMPLATE_CLASS(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		TEMPLATE_CLASS::RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		value_ = value;
 		default_ = value;
@@ -26,7 +26,7 @@ namespace parameters {
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::RefTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
-		TEMPLATE_CLASS::TEMPLATE_CLASS(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		TEMPLATE_CLASS::RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		if (value != nullptr) {
 			value_ = *value;
@@ -40,7 +40,7 @@ namespace parameters {
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::RefTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
-		TEMPLATE_CLASS::TEMPLATE_CLASS(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		TEMPLATE_CLASS::RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		value_ = {};
 		default_ = {};
@@ -166,8 +166,6 @@ namespace parameters {
 			safe_inc(access_counts_.reading);
 		return event_.on_format_f(*this, value_, default_, purpose);
 	}
-
-#include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 
 #undef TEMPLATE_PRELUDE
 #undef TEMPLATE_CLASS     

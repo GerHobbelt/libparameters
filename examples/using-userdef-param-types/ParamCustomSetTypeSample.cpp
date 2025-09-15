@@ -40,7 +40,7 @@ namespace {
 
 	// plus the paramter type template instantiation itself: very handy using `using`:
 
-	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType, ParamType::CUSTOM_SET_PARAM>;
+	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType, ParamType::CUSTOM_SET_PARAM + 1>;
 
 	// helper type
 
@@ -119,8 +119,8 @@ namespace parameters {
 namespace {
 
 	// declare a parameter instance (variable) and hook it up to the global set:
-	SampleObjSetParam bugger1("", SampleObjAssistantType(), "bugger_it_millenium_hand_and_shrimp", "bla bla bla bla", GlobalParams());
-	SampleObjSetParam bugger2("", SampleObjAssistantType(), "zero_man", "yak yak yak", GlobalParams());
+	SampleObjSetParam bugger1({}, SampleObjAssistantType(), "bugger_it_millenium_hand_and_shrimp", "bla bla bla bla", GlobalParams());
+	SampleObjSetParam bugger2({}, SampleObjAssistantType(), "zero_man", "yak yak yak", GlobalParams());
 
 	void using_it() {
 		SampleObjVecType dddemo;
