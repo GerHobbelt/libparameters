@@ -242,6 +242,15 @@ namespace parameters {
 		}
 	}
 
+	template<>
+	const IntSetParam::TheEventHandlers IntSetParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntSetParam_ParamOnModifyFunction,
+				.on_validate_f = IntSetParam_ParamOnValidateFunction,
+				.on_parse_f = IntSetParam_ParamOnParseFunction,
+				.on_format_f = IntSetParam_ParamOnFormatFunction
+		};
+	}
 #if 0
 	std::string IntSetParam::formatted_value_str() const {
 		std::string rv = "\u00AB";
