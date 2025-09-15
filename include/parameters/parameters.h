@@ -8,11 +8,14 @@
 #define _LIB_PARAMS_PARAMS_H_
 
 #include <parameters/parameter_classes.h>
+#include <parameters/parameter_class_shorthand.h>
+#include <parameters/parameter_class_shorthand_fmt_helpers.h>
 #include <parameters/parameter_sets.h>
-#include <parameters/parameter_surplus_sets.h>
 #include <parameters/parameter_snapshots.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/parameter_class_assistant.h>
+#include <parameters/parameter_surplus_sets.h>
+#include <parameters/parameter_set_instances.h>
 #include <parameters/utilities.h>
 #include <parameters/configreader.h>
 #include <parameters/reportwriter.h>

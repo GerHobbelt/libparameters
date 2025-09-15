@@ -11,6 +11,7 @@
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_value_typed.h>
 #include <parameters/parameter_class_ref_typed.h>
+#include <parameters/helpers.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>

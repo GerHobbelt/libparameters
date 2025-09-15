@@ -4,7 +4,7 @@
  * UTF8 detect helper statement: «bloody MSVC»
 */
 
-#if defined(TEMPLATE_CLASS)
+#if defined(TEMPLATE_CLASS) && defined(TEMPLATE_PRELUDE) && defined(PARAM_TEMPLATES_IMPLEMENTATION) && 0
 
 namespace parameters {
 
@@ -12,8 +12,7 @@ namespace parameters {
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
-	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
 			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());

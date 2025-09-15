@@ -28,11 +28,21 @@ namespace parameters {
 // implement the remaining Param classes' methods, which required knowledge about ParamVectorSets etc.
 // ------------------------------------------------------------------------------
 
+#define PARAM_TEMPLATES_IMPLEMENTATION
+
+#define TEMPLATE_PRELUDE											\
+	template <class T, class Assistant, ParamType ClassTypeId>		\
+		requires (IsSmallInteger16<T>())
+
 #define TEMPLATE_CLASS     SmallValueTypedParam<T, Assistant, ClassTypeId>
 
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
 #undef TEMPLATE_CLASS     
+#undef TEMPLATE_PRELUDE
+
+#define TEMPLATE_PRELUDE											\
+	template <class T, class Assistant, ParamType ClassTypeId>
 
 #define TEMPLATE_CLASS     ValueTypedParam<T, Assistant, ClassTypeId>
 
@@ -56,8 +66,13 @@ namespace parameters {
 
 #include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
 
-#undef TEMPLATE_CLASS     
+#undef TEMPLATE_CLASS
+#undef TEMPLATE_PRELUDE
+
+#undef PARAM_TEMPLATES_IMPLEMENTATION
 
 } // namespace tesseract
 
 #include <parameters/sourceref_defend.h>
+
+#endif

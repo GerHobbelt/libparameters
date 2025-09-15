@@ -23,6 +23,8 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
+	class SurplusParamsVector;
+
 	// Utility functions for working with Tesseract parameters.
 	class ParamUtils {
 	public:

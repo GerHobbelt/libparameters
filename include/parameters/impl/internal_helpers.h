@@ -1,6 +1,4 @@
 
-#pragma once
-
 #ifndef _LIB_PARAMS_IMPL_HELPERS_H_
 #define _LIB_PARAMS_IMPL_HELPERS_H_
 
@@ -8,6 +6,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <string>
 
 namespace parameters {
 
@@ -41,6 +40,9 @@ namespace parameters {
 				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
 		};
 	}
+
+	void diagnostics_trace(const std::string &msg);
+	void diagnostics_trace(const char *msg);
 
 	// --- end of helper functions set ---
 

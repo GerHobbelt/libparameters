@@ -1,15 +1,4 @@
 
-#include <parameters/parameter_class_fundamentals.h>
-#include <parameters/parameter_class_base.h>
-#include <parameters/parameter_globals.h>
-#include <parameters/fmt-support.h>
-#include <cstdint>
-#include <string>
-#include <vector>
-#include <functional>
-#include <any>
-#include <span>
-
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
@@ -19,16 +8,19 @@
 
 namespace parameters {
 
+#define TEMPLATE_PRELUDE											\
+	template <class T, class Assistant, ParamType ClassTypeId>
+
 #define TEMPLATE_CLASS     VectorTypedParam<T, Assistant, ClassTypeId>
 #define VecT(T)            std::vector<T>
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type) :
 		Param(name, comment, owner, state, type),
 		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const VecT(T) &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -36,7 +28,7 @@ namespace parameters {
 		default_ = value;
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	/* explicit */ TEMPLATE_CLASS::VectorTypedParam(const VecT(T) *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -50,7 +42,7 @@ namespace parameters {
 		}
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const std::initializer_list<T> &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -58,7 +50,7 @@ namespace parameters {
 		default_ = value_;
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -78,32 +70,32 @@ namespace parameters {
 		}
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::operator const VecT(T) &() const noexcept {
 		return value();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::operator const VecT(T) *() const noexcept {
 		return &value();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::empty() const noexcept {
 		return value().empty();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::operator=(const VecT(T) &value) {
 		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::operator=(const VecT(T) *value) {
 		set_raw_value((value == nullptr ? VecT(T)() : *value), Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
@@ -117,13 +109,13 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_raw_value(const VecT(T) &val, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
-			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value));
 			return false;
 		}
 
@@ -161,7 +153,7 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	const VecT(T) &TEMPLATE_CLASS::value() const noexcept {
 		safe_inc(access_counts_.reading);
 		return value_;
@@ -172,7 +164,7 @@ namespace parameters {
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
 			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
@@ -185,21 +177,17 @@ namespace parameters {
 	}
 #endif
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	std::string TEMPLATE_CLASS::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
 		return event_.on_format_f(*this, value_, default_, purpose);
 	}
 
-#define TEMPLATE_PRELUDE											\
-	template <class T, class Assistant, ParamType ClassTypeId>
-
 #include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 
-#undef TEMPLATE_PRELUDE
-
 #if 0
+	TEMPLATE_PRELUDE
 	std::string TEMPLATE_CLASS::formatted_value_str() const {
 		std::string rv = "\u00AB";
 		rv += value_;
@@ -208,7 +196,8 @@ namespace parameters {
 	}
 #endif
 
-#undef TEMPLATE_CLASS     
+#undef TEMPLATE_CLASS
+#undef TEMPLATE_PRELUDE
 
 } // namespace tesseract
 

@@ -1,5 +1,5 @@
 
-#if defined(TEMPLATE_CLASS) && defined(TEMPLATE_PRELUDE)
+#if defined(TEMPLATE_CLASS) && defined(TEMPLATE_PRELUDE) && 0
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::ParamOnModifyFunction* TEMPLATE_CLASS::set_on_modify_handler(TEMPLATE_CLASS::ParamOnModifyFunction* on_modify_f) {

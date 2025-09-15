@@ -11,6 +11,7 @@
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_vector_base.h>
 #include <parameters/parameter_globals.h>
+#include <parameters/helpers.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>

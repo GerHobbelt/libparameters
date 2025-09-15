@@ -1,6 +1,7 @@
 
 #include <parameters/parameters.h>
 
+#include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
 #include <cassert>
@@ -52,8 +53,8 @@ namespace parameters {
 		reset_fault();
 
 		if (!can_update(source_type)) {
-			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value));
 			return false;
 		}
 

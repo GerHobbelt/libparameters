@@ -1,15 +1,4 @@
 
-#include <parameters/parameter_class_fundamentals.h>
-#include <parameters/parameter_class_base.h>
-#include <parameters/parameter_globals.h>
-#include <parameters/fmt-support.h>
-#include <cstdint>
-#include <string>
-#include <vector>
-#include <functional>
-#include <any>
-#include <span>
-
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
@@ -19,15 +8,18 @@
 
 namespace parameters {
 
+#define TEMPLATE_PRELUDE											\
+	template <class T, class Assistant, ParamType ClassTypeId>
+
 #define TEMPLATE_CLASS     StringTypedParam<T, Assistant, ClassTypeId>
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::StringTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS), ParamType type):
 		Param(name, comment, owner, state, type),
 		event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::StringTypedParam(const T &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
 		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -35,7 +27,7 @@ namespace parameters {
 		default_ = value;
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::StringTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
 		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -44,7 +36,7 @@ namespace parameters {
 		default_ = std::move(v);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
 		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
@@ -53,22 +45,22 @@ namespace parameters {
 		default_ = std::move(v);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::operator const T &() const noexcept {
 		return value();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::operator const T *() const noexcept {
 		return &value();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	std::string TEMPLATE_CLASS::str() const {
 		return value();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::empty() const noexcept {
 		return value().empty();
 	}
@@ -84,38 +76,38 @@ namespace parameters {
 
 #if defined(__has_cpp_attribute) && defined(__cpp_lib_string_contains) && HAS_COMPILER_ATTRIBUTE(__cpp_lib_string_contains)  // C++23
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(char ch) const noexcept {
 		return value().contains(ch);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(const char *s) const noexcept {
 		return value().contains(s);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(const std::string &s) const noexcept {
 		return value().contains(s);
 	}
 
 #else
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(char ch) const noexcept {
 		auto v = value();
 		auto f = v.find(ch);
 		return f != std::string::npos;
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(const char *s) const noexcept {
 		auto v = value();
 		auto f = v.find(s);
 		return f != std::string::npos;
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::contains(const std::string &s) const noexcept {
 		auto v = value();
 		auto f = v.find(s);
@@ -124,17 +116,17 @@ namespace parameters {
 
 #endif
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::operator=(const T &value) {
 		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::operator=(const T *value) {
 		set_raw_value((value == nullptr ? T("") : *value), Utilities::get_current_application_default_param_source_type(), nullptr);
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
@@ -148,13 +140,15 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_raw_value(const T &val, ParamSetBySourceType source_type, ParamPtr source) {
 		reset_fault();
 
 		if (!can_update(source_type)) {
-			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value);
+#if 0
+			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value));
+#endif
 			return false;
 		}
 
@@ -192,7 +186,7 @@ namespace parameters {
 		return has_faulted();
 	}
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	const T &TEMPLATE_CLASS::value() const noexcept {
 		safe_inc(access_counts_.reading);
 		return value_;
@@ -203,7 +197,7 @@ namespace parameters {
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
 		if (source_vec != nullptr) {
 			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
@@ -216,15 +210,12 @@ namespace parameters {
 	}
 #endif
 
-	template <class T, class Assistant, ParamType ClassTypeId>
+	TEMPLATE_PRELUDE
 	std::string TEMPLATE_CLASS::value_str(ValueFetchPurpose purpose) const {
 		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 			safe_inc(access_counts_.reading);
 		return event_.on_format_f(*this, value_, default_, purpose);
 	}
-
-#define TEMPLATE_PRELUDE											\
-	template <class T, class Assistant, ParamType ClassTypeId>
 
 #include <parameters/impl/parameter_class_event_handlers_impl_genx.h>
 

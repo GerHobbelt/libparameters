@@ -10,6 +10,8 @@
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_globals.h>
+#include <parameters/helpers.h>
+#include <parameters/impl/internal_helpers.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -17,7 +19,7 @@
 #include <functional>
 #include <any>
 #include <span>
-
+#include <cassert>
 
 #include <parameters/sourceref_defstart.h>
 
@@ -287,8 +289,9 @@ namespace parameters {
 // --------------------------------------------------------------------------------------------------
 
 // remove the macros to help set up the member prototypes
-
+#define PARAM_TEMPLATES_IMPLEMENTATION
 #include <parameters/impl/parameter_class_ref_typed_impl.h>
+#undef PARAM_TEMPLATES_IMPLEMENTATION
 
 #include <parameters/sourceref_defend.h>
 

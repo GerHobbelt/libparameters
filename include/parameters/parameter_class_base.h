@@ -8,6 +8,7 @@
 #define _LIB_PARAMS_CLASSES_BASE_H_
 
 #include <parameters/parameter_class_fundamentals.h>
+#include <parameters/helpers.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>

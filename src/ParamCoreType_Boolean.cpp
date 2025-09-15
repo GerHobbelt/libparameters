@@ -1,6 +1,7 @@
 
 #include <parameters/parameters.h>
 
+#include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 
 #include <cassert>
@@ -42,7 +43,7 @@ namespace parameters {
 		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			return set_value(vv, source_type, source);
+			return set_raw_value(vv, source_type, source);
 		}
 		return has_faulted();
 	}
@@ -52,8 +53,8 @@ namespace parameters {
 		reset_fault();
 
 		if (!can_update(source_type)) {
-			PARAM_TRACE("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value);
+			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
+				name_str(), set_mode(), source_type, formatted_value_str(), value));
 			return false;
 		}
 
