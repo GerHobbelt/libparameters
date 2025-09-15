@@ -55,15 +55,15 @@ namespace {
 	// DEFINE the essential callback functions (on_modify, on_validate, on_parse, on_format handlers)
 	//
 
-	void SampleObj_ParamOnModifyFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnModifyFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnValidateFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnValidateFunction(SampleObjSetParam &target, const SampleObjVecType &old_value, SampleObjVecType &new_value, const SampleObjVecType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnParseFunction(SampleObjSetParam &target, SampleObjVecType &new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnParseFunction(SampleObjSetParam &target, SampleObjVecType &new_value, const std::string &source_value_str, unsigned int &pos) {
 		// dummy
 	}
 

@@ -9,12 +9,16 @@
 namespace parameters {
 
 	IntParam *FindParam(const char *name, ParamsVectorSet *globals, ParamsVectorSet *locals, const IntParam *DUMMY, ParamType accepted_types_mask) {
-		if (!globals)
-			globals = GlobalParams();
+		Param *p = nullptr;
+		if (!globals) {
+			p = GlobalParams().find<IntParam>(name);
+		}
+		else {
+			p = globals->find<IntParam>(name);
+		}
 
-		Param *p = globals->find(name);
 		if (!p && locals != nullptr) {
-			p = locals->find(name);
+			p = locals->find<IntParam>(name);
 		}
 		IntParam *rv = nullptr;
 		if (p && p->type() == INT_PARAM)

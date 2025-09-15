@@ -13,7 +13,7 @@ namespace parameters {
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
 	TEMPLATE_PRELUDE
-	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec) {
 		if (source_vec != nullptr) {
 			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
 			if (source != nullptr) {

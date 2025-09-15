@@ -70,7 +70,7 @@ namespace parameters {
 		stream.imbue(std::locale::classic());
 #endif
 		if (!section_title || !*section_title)
-			section_title = ParamUtils::GetApplicationName().c_str();
+			section_title = Utilities::GetApplicationName().c_str();
 
 		dst.WriteHeaderLine(fmt::format("{} parameters overview", section_title), 1);
 
@@ -93,7 +93,7 @@ namespace parameters {
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
-							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", ParamUtils::GetApplicationName(), a->name_str()).c_str());
+							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
 					}
@@ -128,7 +128,7 @@ namespace parameters {
 	// When `set` is empty, the `GlobalParams()` vector will be assumed instead.
 	void ParamUtils::ReportParamsUsageStatistics(ReportWriter &dst, const ParamsVectorSet &set, int section_level, bool report_unused_params, ReportWriter::ParamInfoElement show_elements_style, const char *section_title) {
 		if (!section_title || !*section_title)
-			section_title = ParamUtils::GetApplicationName().c_str();
+			section_title = Utilities::GetApplicationName().c_str();
 
 		// TODO
 		bool is_section_subreport = (section_level <= 1);
@@ -167,7 +167,7 @@ namespace parameters {
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
-							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", ParamUtils::GetApplicationName(), a->name_str()).c_str());
+							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
 					}

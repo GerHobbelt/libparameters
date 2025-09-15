@@ -130,27 +130,27 @@ namespace parameters {
 			switch (p->type()) {
 			case INT_PARAM: {
 				IntParam *ip = reinterpret_cast<IntParam *>(p);
-				ip->set_value(std::get<int32_t>(datum.value), PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND);
+				ip->set_value(std::get<int32_t>(datum.value));
 			} break;
 
 			case BOOL_PARAM: {
 				BoolParam *ip = reinterpret_cast<BoolParam *>(p);
-				ip->set_value(std::get<bool>(datum.value), PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND);
+				ip->set_value(std::get<bool>(datum.value));
 			} break;
 
 			case DOUBLE_PARAM: {
 				DoubleParam *ip = reinterpret_cast<DoubleParam *>(p);
-				ip->set_value(std::get<double>(datum.value), PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND);
+				ip->set_value(std::get<double>(datum.value));
 			} break;
 
 			case STRING_PARAM: {
 				StringParam *ip = reinterpret_cast<StringParam *>(p);
-				ip->set_value(std::get<std::string>(datum.value), PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND);
+				ip->set_value(std::get<std::string>(datum.value));
 			} break;
 
 			default: {
 				datum.param_ref = p;
-				p->set_value(std::get<std::string>(datum.value), PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND);
+				p->set_value(std::get<std::string>(datum.value));
 			} break;
 			}
 		}

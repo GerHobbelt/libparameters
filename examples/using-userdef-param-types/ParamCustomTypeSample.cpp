@@ -50,15 +50,15 @@ namespace {
 	// DEFINE the essential callback functions (on_modify, on_validate, on_parse, on_format handlers)
 	//
 
-	void SampleObj_ParamOnModifyCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnModifyCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnValidateCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnValidateCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnParseCFunction(SampleObjParam &target, SampleObjType &new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type) {
+	void SampleObj_ParamOnParseCFunction(SampleObjParam &target, SampleObjType &new_value, const std::string &source_value_str, unsigned int &pos) {
 		// dummy
 	}
 
@@ -188,7 +188,7 @@ namespace parameters {
 	}
 
 	template<>
-	void SampleObjParam::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	void SampleObjParam::set_value(const char *v) {
 		unsigned int pos = 0;
 		std::string vs(v);
 		SampleObjType vv;
@@ -200,7 +200,7 @@ namespace parameters {
 		}
 	}
 	template<>
-	void SampleObjParam::set_value(const SampleObjType &val, ParamSetBySourceType source_type, ParamPtr source) {
+	void SampleObjParam::set_value(const SampleObjType &val) {
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
 		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
@@ -211,7 +211,7 @@ namespace parameters {
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_, source_type);
+		on_validate_f_(*this, value_, value, default_);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
@@ -241,7 +241,7 @@ namespace parameters {
 	// particular parameter, then its value is reset to the default value which was
 	// specified earlier in its constructor.
 	template<>
-	void SampleObjParam::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	void SampleObjParam::ResetToDefault(const ParamsVectorSet *source_vec) {
 		if (source_vec != nullptr) {
 			StringParam *source = source_vec->find<StringParam>(name_str());
 			if (source != nullptr) {

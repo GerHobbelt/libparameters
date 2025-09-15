@@ -9,14 +9,14 @@ namespace parameters {
 #ifndef NDEBUG
 	static inline void check_and_report_name_collisions(const char *name, const ParamsHashTableType &table) {
 		if (table.contains(name)) {
-			std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", ParamUtils::GetApplicationName(), name, name);
+			std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
 			throw new std::logic_error(s);
 		}
 	}
 	static inline void check_and_report_name_collisions(const char *name, std::vector<ParamPtr> &table) {
 		for (Param *p : table) {
 			if (ParamHash()(p->name_str(), name)) {
-				std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", ParamUtils::GetApplicationName(), name, name);
+				std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
 				throw new std::logic_error(s);
 			}
 		}

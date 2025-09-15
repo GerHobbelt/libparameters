@@ -18,7 +18,7 @@ namespace parameters {
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::ValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
-		TEMPLATE_CLASS::TEMPLATE_CLASS(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		TEMPLATE_CLASS::ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 	{
 		value_ = value;
 		default_ = value;
@@ -31,32 +31,26 @@ namespace parameters {
 
 	TEMPLATE_PRELUDE
 	void TEMPLATE_CLASS::operator=(const T value) {
-		set_raw_value(value, Utilities::get_current_application_default_param_source_type(), nullptr);
+		set_raw_value(value);
 	}
 
 	TEMPLATE_PRELUDE
-	bool TEMPLATE_CLASS::set_value(const char *v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool TEMPLATE_CLASS::set_value(const char *v) {
 		unsigned int pos = 0;
 		std::string vs(v == nullptr ? "" : v);
 		T vv;
 		reset_fault();
-		event_.on_parse_f(*this, vv, vs, pos, source_type); // minor(=recoverable) errors shall have signalled by calling fault()
+		event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 		if (!has_faulted()) {
-			return set_raw_value(vv, source_type, source);
+			return set_raw_value(vv);
 		}
 		return has_faulted();
 	}
 
 	TEMPLATE_PRELUDE
-	bool TEMPLATE_CLASS::set_raw_value(T value, ParamSetBySourceType source_type, ParamPtr source) {
+	bool TEMPLATE_CLASS::set_raw_value(T value) {
 		reset_fault();
-
-		if (!can_update(source_type)) {
-			diagnostics_trace(std::format("Silently ignoring parameter {} write due to precedence: current level: {} vs. write attempt level: {} (present value: {}, skipped: {})\n",
-				name_str(), set_mode(), source_type, formatted_value_str(), value));
-			return false;
-		}
 
 		safe_inc(access_counts_.writing);
 		// ^^^^^^^ --
@@ -66,12 +60,12 @@ namespace parameters {
 		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		event_.on_validate_f(*this, value_, value, default_, source_type);
+		event_.on_validate_f(*this, value_, value, default_);
 		if (!has_faulted()) {
 			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
 			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
 			if (value != value_) {
-				event_.on_modify_f(*this, value_, value, default_, source_type);
+				event_.on_modify_f(*this, value_, value, default_);
 				if (!has_faulted()) {
 					if (value != value_) {
 						safe_inc(access_counts_.changing);
@@ -80,9 +74,7 @@ namespace parameters {
 						state_.set_to_non_default_value = (value != default_);
 					}
 
-					state_.set_mode = source_type;
-					//setter_ = source;
-					state_.set = (source_type > PARAM_VALUE_IS_RESET);
+					state_.set = true;
 				}
 			}
 		}
@@ -96,21 +88,22 @@ namespace parameters {
 		return value_;
 	}
 
-#if 0
+#if 0 // moved to a separate code snippet included as part of the 2nd wave of template defintion/implementation...
+
 	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
 	// specified earlier in our constructor.
 	TEMPLATE_PRELUDE
-	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec, ParamSetBySourceType source_type) {
+	void TEMPLATE_CLASS::ResetToDefault(const ParamsVectorSet *source_vec) {
 		if (source_vec != nullptr) {
 			TEMPLATE_CLASS *source = source_vec->find<TEMPLATE_CLASS>(name_str());
 			if (source != nullptr) {
-				set_raw_value(source->value(), PARAM_VALUE_IS_RESET, source);
+				set_raw_value(source->value());
 				return;
 			}
 		}
-		set_raw_value(default_, PARAM_VALUE_IS_RESET, nullptr);
+		set_raw_value(default_);
 	}
 #endif
 

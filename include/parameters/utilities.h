@@ -36,58 +36,31 @@ namespace parameters {
 		//
 		// Variable names are followed by one of more whitespace characters,
 		// followed by the Value, which spans the rest of line.
-		static bool ReadParamsFile(ConfigReader &fp, const ParamsVectorSet &set, SurplusParamsVector *surplus, SOURCE_REF);
-
-		/**
-		 * The default application source_type starts out as PARAM_VALUE_IS_SET_BY_ASSIGN.
-		 * Discerning applications may want to set the default source type to PARAM_VALUE_IS_SET_BY_APPLICATION
-		 * or PARAM_VALUE_IS_SET_BY_CONFIGFILE, depending on where the main workflow is currently at,
-		 * while the major OCR tesseract APIs will set source type to PARAM_VALUE_IS_SET_BY_CORE_RUN
-		 * (if the larger, embedding, application hasn't already).
-		 *
-		 * The purpose here is to be able to provide improved diagnostics reports about *who* did *what* to
-		 * *which* parameters *when* exactly.
-		 */
-		static void set_current_application_default_param_source_type(ParamSetBySourceType source_type);
-
-		/**
-		 * Produces the current default application source type; intended to be used internally by our parameters support library code.
-		 */
-		static ParamSetBySourceType get_current_application_default_param_source_type();
-
-		// Set the application name to be mentioned in libparameters' error messages.
-		static void SetApplicationName(const char *appname = nullptr);
-		static const std::string &GetApplicationName();
+		static bool ReadParamsFile(ConfigReader &fp, const ParamsVectorSet &set, SurplusParamsVector *surplus);
 
 		// Set a parameter to have the given value.
 		template <ParamAcceptableValueType T>
 		static bool SetParam(
 				const char *name, const T value,
-				const ParamsVectorSet &set,
-				SOURCE_REF);
+				const ParamsVectorSet &set);
 		static bool SetParam(
 				const char *name, const char *value,
-				const ParamsVectorSet &set,
-				SOURCE_REF);
+				const ParamsVectorSet &set);
 		static bool SetParam(
 				const char *name, const std::string &value,
-				const ParamsVectorSet &set,
-				SOURCE_REF);
+				const ParamsVectorSet &set);
 
 		// Set a parameter to have the given value.
 		template <ParamAcceptableValueType T>
 		static bool SetParam(
 				const char *name, const T value,
-				ParamsVector &set,
-				SOURCE_REF);
+				ParamsVector &set);
 		static bool SetParam(
 				const char *name, const char *value,
-				ParamsVector &set,
-				SOURCE_REF);
+				ParamsVector &set);
 		static bool SetParam(
 				const char *name, const std::string &value,
-				ParamsVector &set,
-				SOURCE_REF);
+				ParamsVector &set);
 
 		// Produces a pointer (reference) to the parameter with the given name (of the
 		// appropriate type) if it was found in any of the given vectors.
@@ -148,7 +121,7 @@ namespace parameters {
 		// --------------------------------------------------------------------------------------------------
 
 		// Resets all parameters back to default values;
-		static void ResetToDefaults(const ParamsVectorSet &set, SOURCE_TYPE);
+		static void ResetToDefaults(const ParamsVectorSet &set);
 	};
 
 	// template instances:
@@ -185,25 +158,21 @@ namespace parameters {
 	template <>
 	bool ParamUtils::SetParam<int32_t>(
 			const char *name, const int32_t value,
-			const ParamsVectorSet &set,
-			ParamSetBySourceType source_type, ParamPtr source);
+			const ParamsVectorSet &set);
 	template <>
 	bool ParamUtils::SetParam<bool>(
 			const char *name, const bool value,
-			const ParamsVectorSet &set,
-			ParamSetBySourceType source_type, ParamPtr source);
+			const ParamsVectorSet &set);
 	template <>
 	bool ParamUtils::SetParam<double>(
 			const char *name, const double value,
-			const ParamsVectorSet &set,
-			ParamSetBySourceType source_type, ParamPtr source);
+			const ParamsVectorSet &set);
 	template <ParamAcceptableValueType T>
 	bool ParamUtils::SetParam(
 			const char *name, const T value,
-			ParamsVector &set,
-			ParamSetBySourceType source_type, ParamPtr source) {
+			ParamsVector &set) {
 		ParamsVectorSet pvec({&set});
-		return SetParam<T>(name, value, pvec, source_type, source);
+		return SetParam<T>(name, value, pvec);
 	}
 
 	// --------------------------------------------------------------------------------------------------

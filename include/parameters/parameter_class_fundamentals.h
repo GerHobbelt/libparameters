@@ -55,6 +55,8 @@ namespace parameters {
 
 	std::string format_as(ParamType t);
 
+#if 0   // obsoleted; use the parameter event history/stack instead.
+
 	// Identifiers used to indicate the *origin* of the current parameter value. Used for reporting/diagnostic purposes. Do not treat these
 	// as gospel; these are often assigned under limited/reduced information conditions, so they merely serve as report *hints*.
 	enum ParamSetBySourceType : uint8_t {
@@ -70,9 +72,8 @@ namespace parameters {
 		PARAM_VALUE_IS_SET_BY_CORE_RUN,        // 'explicit' write by the running application core: before proceding with the next step the run-time adjusts this one, e.g. (incrementing) page number while processing a multi-page OCR run.
 		PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND, // 'explicit' write: parameter snapshot was rewound to a given snapshot/value.
 	};
-	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamSetBySourceType);
 
-	std::string format_as(ParamSetBySourceType t);
+#endif
 
 	enum ValueFetchPurpose : uint8_t {
 		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
@@ -155,14 +156,12 @@ namespace parameters {
 #endif
 
 	typedef PACK( struct ParamState {
-		ParamSetBySourceType set_mode : 4      {PARAM_VALUE_IS_DEFAULT};
-
 		static constexpr const unsigned int PARAM_REPORT_SECTION_INIT_PHASE   = 0;      // reserved for those Params which are only to be set & used in the initialization / setup phase of the module using them.
 		static constexpr const unsigned int PARAM_REPORT_SECTION_REGULAR      = 1;
 		static constexpr const unsigned int PARAM_REPORT_SECTION_EXPERIMENTAL = 2;
 		static constexpr const unsigned int PARAM_REPORT_SECTION_OTHER        = 3;
 
-		uint8_t report_section : 2             {PARAM_REPORT_SECTION_REGULAR};
+		uint8_t report_section : 3             {PARAM_REPORT_SECTION_REGULAR};
 		//uint8_t report_subsection : (16 - 5 - 4 - 2)  {0}; --> moved to the end of the struct to help compilers pack this whole ordeal in 2 bytes.
 
 		bool debug : 1                         {false};
@@ -170,8 +169,6 @@ namespace parameters {
 		bool set_to_non_default_value : 1      {false};
 		bool locked : 1                        {false};
 		bool error : 1                         {false};	// signals a parse error occurred when the Param value was set (usually by way of a string value)
-
-		uint8_t report_subsection : (16 - 5 - 4 - 2)  {0}; // we don't expect a lot of report sections iff you want a legible PAram usage report, but, heck, someone can, if they like (or have *lots* of Params...
 	}) ParamState;
 
 	// --------------------------------------------------------------------------------------------------

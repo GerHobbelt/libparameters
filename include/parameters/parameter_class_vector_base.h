@@ -66,16 +66,16 @@ namespace parameters {
 		using ParentClassType::raw_default_value_str;
 
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value, ParamSetBySourceType source_type);
+		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
 
 		// Return when validation action passed and modify/write may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this validation handler. The validation handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnValidateCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value, ParamSetBySourceType source_type);
+		typedef void ParamOnValidateCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
 
 		// Return when the parse action (parsing `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
 		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content.
 		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
 		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnParseCFunction(RTP &target, VecT &new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type);
+		typedef void ParamOnParseCFunction(RTP &target, VecT &new_value, const std::string &source_value_str, unsigned int &pos);
 
 		// Return the formatted string value, depending on the formatting purpose. The format handler is not supposed to modify any read/write/modify access accounting data.
 		// This formatting action is supposed to always succeed or fail fatally (e.g. out of heap memory) by throwing an exception.
@@ -144,7 +144,7 @@ namespace parameters {
 		};
 
 		// Return the index to the previous state, as it was before the *push*.
-		virtual int push_historic_event() override;
+		virtual int push_historic_event(const std::string &title) override;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		virtual void pop_historic_event() override;
@@ -186,9 +186,9 @@ public:
 		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
-		virtual bool set_value(const char *v, SOURCE_REF) override;
-		virtual bool set_value(string_buffer_view v, SOURCE_REF) override;
-		virtual bool set_value(std::string_view v, SOURCE_REF) override;
+		virtual bool set_value(const char *v) override;
+		virtual bool set_value(string_buffer_view v) override;
+		virtual bool set_value(std::string_view v) override;
 		using ParentClassType::set_value;
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
@@ -198,7 +198,7 @@ public:
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) override;
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override;
 		using ParentClassType::ResetToDefault;
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
@@ -215,6 +215,7 @@ public:
 		// void operator=(T value);
 		void operator=(const VecT &value);
 		void operator=(const VecT *value);
+		void operator=(const initializer_list &value);
 
 		const VecT& operator () (void) const noexcept;
 
@@ -224,7 +225,7 @@ public:
 				if (res.size() < 1)
 					return false;
 				//this->reset_fault();
-				return this->set_value(res, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+				return this->set_value(res);
 				//return !this->fault();
 			};
 		}
@@ -242,17 +243,17 @@ public:
 
 		virtual bool empty() const noexcept override;
 
-		bool set_raw_value(const VecT& v, SOURCE_REF);
-		bool set_raw_value(const initializer_list& v, SOURCE_REF);
+		bool set_raw_value(const VecT& v);
+		bool set_raw_value(const initializer_list& v);
 
 		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<std::string>>, U>>
-		bool set_raw_value(const std::vector<std::string>& v, SOURCE_REF);
+		bool set_raw_value(const std::vector<std::string>& v);
 
 		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<std::string_view>>, U>>
-		bool set_raw_value(const std::vector<std::string_view>& v, SOURCE_REF);
+		bool set_raw_value(const std::vector<std::string_view>& v);
 
 		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<const char *>>, U>>
-		bool set_raw_value(const std::vector<const char *>& v, SOURCE_REF);
+		bool set_raw_value(const std::vector<const char *>& v);
 
 		// the Param::set_value methods will not be considered by the compiler here, resulting in at least 1 compile error in params.cpp,
 		// due to this nasty little blurb:

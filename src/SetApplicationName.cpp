@@ -54,7 +54,7 @@ namespace parameters {
 		static bool initial_setup_done = false;
 		if (!initial_setup_done) {
 			SetApplicationName(nullptr);
-			initial_setup_done = (params_appname_4_reporting != nullptr);
+			initial_setup_done = !params_appname_4_reporting.empty();
 		}
 		return params_appname_4_reporting;
 	}

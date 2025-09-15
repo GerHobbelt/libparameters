@@ -19,9 +19,7 @@ namespace parameters {
 
 	bool ParamUtils::ReadParamsFile(ConfigReader &fp,
 									const ParamsVectorSet &member_params,
-									SurplusParamsVector *surplus,
-									ParamSetBySourceType source_type,
-									ParamPtr source) {
+									SurplusParamsVector *surplus) {
 		ConfigReader::line  line; // input line
 		bool anyerr = false;  // true if any error
 		bool foundit;         // found parameter
@@ -44,7 +42,7 @@ namespace parameters {
 					valptr++; // find end of blanks
 				} while (std::isspace(*valptr));
 			}
-			foundit = SetParam(nameptr, valptr, member_params, source_type, source);
+			foundit = SetParam(nameptr, valptr, member_params);
 
 			if (!foundit) {
 				if (surplus) {
@@ -163,12 +161,11 @@ namespace parameters {
 	template <>
 	bool ParamUtils::SetParam<int32_t>(
 			const char *name, const int32_t value,
-			const ParamsVectorSet &set,
-			ParamSetBySourceType source_type, ParamPtr source) {
+			const ParamsVectorSet &set) {
 				{
 					IntParam *param = FindParam<IntParam>(name, set);
 					if (param != nullptr) {
-						param->set_value(value, source_type, source);
+						param->set_value(value);
 						return !param->has_faulted();
 					}
 				}
@@ -182,13 +179,13 @@ namespace parameters {
 
 						case BOOL_PARAM: {
 							BoolParam *bp = static_cast<BoolParam *>(param);
-							bp->set_value(value != 0, source_type, source);
+							bp->set_value(value != 0);
 							return !bp->has_faulted();
 						}
 
 						case DOUBLE_PARAM: {
 							DoubleParam *dp = static_cast<DoubleParam *>(param);
-							dp->set_value(value, source_type, source);
+							dp->set_value(value);
 							return !dp->has_faulted();
 						}
 
@@ -197,7 +194,7 @@ namespace parameters {
 						case CUSTOM_SET_PARAM:
 						default: {
 							std::string vs = fmt::format("{}", value);
-							param->set_value(vs, source_type, source);
+							param->set_value(vs);
 							return !param->has_faulted();
 						}
 
@@ -206,7 +203,7 @@ namespace parameters {
 							std::string vs = fmt::format("{}", value);
 							v.push_back(vs);
 							StringSetParam *p = static_cast<StringSetParam *>(param);
-							p->set_value(v, source_type, source);
+							p->set_value(v);
 							return !p->has_faulted();
 						}
 
@@ -214,7 +211,7 @@ namespace parameters {
 							std::vector<int32_t> iv;
 							iv.push_back(value);
 							IntSetParam *ivp = static_cast<IntSetParam *>(param);
-							ivp->set_value(iv, source_type, source);
+							ivp->set_value(iv);
 							return !ivp->has_faulted();
 						}
 
@@ -222,7 +219,7 @@ namespace parameters {
 							std::vector<bool> bv;
 							bv.push_back(value != 0);
 							BoolSetParam *bvp = static_cast<BoolSetParam *>(param);
-							bvp->set_value(bv, source_type, source);
+							bvp->set_value(bv);
 							return !bvp->has_faulted();
 						}
 
@@ -230,7 +227,7 @@ namespace parameters {
 							std::vector<double> dv;
 							dv.push_back(value);
 							DoubleSetParam *dvp = static_cast<DoubleSetParam *>(param);
-							dvp->set_value(dv, source_type, source);
+							dvp->set_value(dv);
 							return !dvp->has_faulted();
 						}
 						}
@@ -242,13 +239,12 @@ namespace parameters {
 	template <>
 	bool ParamUtils::SetParam<bool>(
 			const char* name, const bool value,
-			const ParamsVectorSet& set,
-			ParamSetBySourceType source_type, ParamPtr source
+			const ParamsVectorSet& set
 	) {
 		{
 			BoolParam* param = FindParam<BoolParam>(name, set);
 			if (param != nullptr) {
-				param->set_value(value, source_type, source);
+				param->set_value(value);
 				return !param->has_faulted();
 			}
 		}
@@ -262,13 +258,13 @@ namespace parameters {
 
 				case INT_PARAM: {
 					IntParam *bp = static_cast<IntParam *>(param);
-					bp->set_value(value, source_type, source);
+					bp->set_value(value);
 					return !bp->has_faulted();
 				}
 
 				case DOUBLE_PARAM: {
 					DoubleParam *dp = static_cast<DoubleParam *>(param);
-					dp->set_value(value, source_type, source);
+					dp->set_value(value);
 					return !dp->has_faulted();
 				}
 
@@ -277,7 +273,7 @@ namespace parameters {
 				case CUSTOM_SET_PARAM:
 				default: {
 					const char *vs = (value ? "true" : "false");
-					param->set_value(vs, source_type, source);
+					param->set_value(vs);
 					return !param->has_faulted();
 				}
 
@@ -286,7 +282,7 @@ namespace parameters {
 					const char *vs = (value ? "true" : "false");
 					v.push_back(vs);
 					StringSetParam *p = static_cast<StringSetParam *>(param);
-					p->set_value(v, source_type, source);
+					p->set_value(v);
 					return !p->has_faulted();
 				}
 
@@ -294,7 +290,7 @@ namespace parameters {
 					std::vector<int32_t> iv;
 					iv.push_back(value);
 					IntSetParam *ivp = static_cast<IntSetParam *>(param);
-					ivp->set_value(iv, source_type, source);
+					ivp->set_value(iv);
 					return !ivp->has_faulted();
 				}
 
@@ -302,7 +298,7 @@ namespace parameters {
 					std::vector<bool> bv;
 					bv.push_back(value);
 					BoolSetParam *bvp = static_cast<BoolSetParam *>(param);
-					bvp->set_value(bv, source_type, source);
+					bvp->set_value(bv);
 					return !bvp->has_faulted();
 				}
 
@@ -310,7 +306,7 @@ namespace parameters {
 					std::vector<double> dv;
 					dv.push_back(value);
 					DoubleSetParam *dvp = static_cast<DoubleSetParam *>(param);
-					dvp->set_value(dv, source_type, source);
+					dvp->set_value(dv);
 					return !dvp->has_faulted();
 				}
 				}
@@ -322,13 +318,12 @@ namespace parameters {
 	template <>
 	bool ParamUtils::SetParam<double>(
 			const char* name, const double value,
-			const ParamsVectorSet& set,
-			ParamSetBySourceType source_type, ParamPtr source
+			const ParamsVectorSet& set
 	) {
 		{
 			DoubleParam* param = FindParam<DoubleParam>(name, set);
 			if (param != nullptr) {
-				param->set_value(value, source_type, source);
+				param->set_value(value);
 				return !param->has_faulted();
 			}
 		}
@@ -344,7 +339,7 @@ namespace parameters {
 					BoolParam *bp = static_cast<BoolParam *>(param);
 					// reckon with the inaccuracy/noise inherent in IEEE754 calculus.
 					bool v = (value > -FLT_EPSILON && value < FLT_EPSILON);
-					bp->set_value(v, source_type, source);
+					bp->set_value(v);
 					return !bp->has_faulted();
 				}
 
@@ -353,7 +348,7 @@ namespace parameters {
 					auto v = round(value);
 					if (v < INT32_MIN || v > INT32_MAX)
 						return false;
-					dp->set_value(int32_t(v), source_type, source);
+					dp->set_value(int32_t(v));
 					return !dp->has_faulted();
 				}
 
@@ -362,7 +357,7 @@ namespace parameters {
 				case CUSTOM_SET_PARAM:
 				default: {
 					std::string vs = fmt::format("{}", value);
-					param->set_value(vs, source_type, source);
+					param->set_value(vs);
 					return !param->has_faulted();
 				}
 
@@ -371,7 +366,7 @@ namespace parameters {
 					std::string vs = fmt::format("{}", value);
 					v.push_back(vs);
 					StringSetParam *p = static_cast<StringSetParam *>(param);
-					p->set_value(v, source_type, source);
+					p->set_value(v);
 					return !p->has_faulted();
 				}
 
@@ -382,7 +377,7 @@ namespace parameters {
 						return false;
 					iv.push_back(v);
 					IntSetParam *ivp = static_cast<IntSetParam *>(param);
-					ivp->set_value(iv, source_type, source);
+					ivp->set_value(iv);
 					return !ivp->has_faulted();
 				}
 
@@ -392,7 +387,7 @@ namespace parameters {
 					bool v = (value > -FLT_EPSILON && value < FLT_EPSILON);
 					bv.push_back(v);
 					BoolSetParam *bvp = static_cast<BoolSetParam *>(param);
-					bvp->set_value(bv, source_type, source);
+					bvp->set_value(bv);
 					return !bvp->has_faulted();
 				}
 
@@ -400,7 +395,7 @@ namespace parameters {
 					std::vector<double> dv;
 					dv.push_back(value);
 					DoubleSetParam *dvp = static_cast<DoubleSetParam *>(param);
-					dvp->set_value(dv, source_type, source);
+					dvp->set_value(dv);
 					return !dvp->has_faulted();
 				}
 				}
@@ -411,20 +406,19 @@ namespace parameters {
 
 	bool ParamUtils::SetParam(
 			const char* name, const std::string &value,
-			const ParamsVectorSet& set,
-			ParamSetBySourceType source_type, ParamPtr source
+			const ParamsVectorSet& set
 	) {
 		{
 			StringParam* param = FindParam<StringParam>(name, set);
 			if (param != nullptr) {
-				param->set_value(value, source_type, source);
+				param->set_value(value);
 				return !param->has_faulted();
 			}
 		}
 		{
 			Param* param = FindParam<Param>(name, set);
 			if (param != nullptr) {
-				param->set_value(value, source_type, source);
+				param->set_value(value);
 				return !param->has_faulted();
 			}
 		}
@@ -433,12 +427,11 @@ namespace parameters {
 
 	bool ParamUtils::SetParam(
 			const char* name, const char *value,
-			const ParamsVectorSet& set,
-			ParamSetBySourceType source_type, ParamPtr source
+			const ParamsVectorSet& set
 	) {
 		Param* param = FindParam(name, set, ANY_TYPE_PARAM);
 		if (param != nullptr) {
-			param->set_value(value, source_type, source);
+			param->set_value(value);
 			return !param->has_faulted();
 		}
 		return false;
@@ -449,22 +442,20 @@ namespace parameters {
 	template <ParamAcceptableValueType T>
 	bool ParamUtils::SetParam(
 		const char* name, const T value,
-		ParamsVector& set,
-		ParamSetBySourceType source_type, ParamPtr source
+		ParamsVector& set
 	) {
 		ParamsVectorSet pvec({&set});
-		return SetParam<T>(name, value, pvec, source_type, source);
+		return SetParam<T>(name, value, pvec);
 	}
 #endif
 
 
 	bool ParamUtils::SetParam(
 		const char* name, const char* value,
-		ParamsVector& set,
-		ParamSetBySourceType source_type, ParamPtr source
+		ParamsVector& set
 	) {
 		ParamsVectorSet pvec({&set});
-		return SetParam(name, value, pvec, source_type, source);
+		return SetParam(name, value, pvec);
 	}
 
 }  // namespace

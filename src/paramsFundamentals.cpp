@@ -69,44 +69,6 @@ namespace parameters {
 		return rv;
 	}
 
-
-	std::string format_as(ParamSetBySourceType t) {
-		switch (t) {
-		default:
-			return fmt::format("UNIDENTIFIED_PARAM_{:04x}", static_cast<unsigned int>(t));
-
-		case PARAM_VALUE_IS_DEFAULT:
-			return "PARAM_VALUE_IS_DEFAULT";
-
-		case PARAM_VALUE_IS_RESET:
-			return "PARAM_VALUE_IS_RESET";
-
-		case PARAM_VALUE_IS_SET_BY_PRESET:
-			return "PARAM_VALUE_IS_SET_BY_PRESET";
-
-		case PARAM_VALUE_IS_SET_BY_CONFIGFILE:
-			return "PARAM_VALUE_IS_SET_BY_CONFIGFILE";
-
-		case PARAM_VALUE_IS_SET_BY_COMMANDLINE:
-			return "PARAM_VALUE_IS_SET_BY_COMMANDLINE";
-
-		case PARAM_VALUE_IS_SET_BY_ASSIGN:
-			return "PARAM_VALUE_IS_SET_BY_ASSIGN";
-
-		case PARAM_VALUE_IS_SET_BY_PARAM:
-			return "PARAM_VALUE_IS_SET_BY_PARAM";
-
-		case PARAM_VALUE_IS_SET_BY_APPLICATION:
-			return "PARAM_VALUE_IS_SET_BY_APPLICATION";
-
-		case PARAM_VALUE_IS_SET_BY_CORE_RUN:
-			return "PARAM_VALUE_IS_SET_BY_CORE_RUN";
-
-		case PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND:
-			return "PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND";
-		}
-	}
-
 	std::string format_as(ValueFetchPurpose t) {
 		switch (t) {
 		default:

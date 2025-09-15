@@ -57,8 +57,6 @@ namespace parameters {
 		bool is_locked() const noexcept;
 		void lock(bool locking = true);
 
-		bool can_update(ParamSetBySourceType source_type) const noexcept;
-
 		// Signal a (recoverable) fault; used, together with has_faulted() and reset_fault(), by the parameter classes' internals when,
 		// f.e., a string value doesn't parse or fails to pass a parameter's validation checks.
 		//
@@ -75,8 +73,6 @@ namespace parameters {
 		// 
 		// Is used to turn the fault signaled state OFF and parse+write a new incoming value.
 		void reset_fault() noexcept;
-
-		ParamSetBySourceType set_mode() const noexcept;
 
 		ParamsVector &owner() const noexcept;
 
@@ -151,13 +147,13 @@ namespace parameters {
 		//
 
 		struct HistoryRecordBase {
-			access_counts_t access_counts;
-			
+			std::string title;
 			std::string value_info;
+			access_counts_t access_counts;
 		};
 
 		// Return the index to the previous state, as it was before the *push*.
-		virtual int push_historic_event() = 0;
+		virtual int push_historic_event(const std::string &title) = 0;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		virtual void pop_historic_event() = 0;
@@ -261,13 +257,13 @@ public:
 		string_buffer_view raw_value_type_str(string_buffer_view dst) const;
 
 		// generic:
-		virtual bool set_value(const char *v, SOURCE_REF) = 0;
-		virtual bool set_value(string_buffer_view v, SOURCE_REF) = 0;
-		virtual bool set_value(std::string_view v, SOURCE_REF) = 0;
-		bool set_value(const std::string &v, SOURCE_REF);
+		virtual bool set_value(const char *v) = 0;
+		virtual bool set_value(string_buffer_view v) = 0;
+		virtual bool set_value(std::string_view v) = 0;
+		bool set_value(const std::string &v);
 
 		// specific:
-		// void set_value(const T& v, SOURCE_REF);
+		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
 		void operator=(const char *value);
@@ -279,8 +275,8 @@ public:
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr, SOURCE_TYPE) = 0;
-		void ResetToDefault(const ParamsVectorSet &source_vec, SOURCE_TYPE);
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) = 0;
+		void ResetToDefault(const ParamsVectorSet &source_vec);
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
@@ -370,14 +366,16 @@ public:
 
 		ParamState state_;
 
+		uint8_t b_surplus_{0};
+
 		// Extra trick for memory-compressed BoolParam/Int8Param/Int16Param: 
 		// we include those specific values in here, so they get *packed* into the base class layout, 
 		// which reduces the footprint for BoolParam type variables.
 		//
 		// This is a very cheap trick (in both senses ;-) ) and would not work for the other (larger) Param types as their
 		// raw values take up more than 2 bytes each.
-		uint16_t b_value_;
-		uint16_t b_default_;
+		uint16_t b_value_{0};
+		uint16_t b_default_{0};
 	};
 
 	// --------------------------------------------------------------------------------------------------

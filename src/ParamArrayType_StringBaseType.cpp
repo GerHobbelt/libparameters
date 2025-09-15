@@ -17,17 +17,17 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void StringSetParam_ParamOnModifyFunction(StringSetParam &target, const std::vector<std::string> &old_value, std::vector<std::string> &new_value, const std::vector<std::string> &default_value, ParamSetBySourceType source_type) {
+	void StringSetParam_ParamOnModifyFunction(StringSetParam &target, const std::vector<std::string> &old_value, std::vector<std::string> &new_value, const std::vector<std::string> &default_value) {
 		// nothing to do
 		return;
 	}
 
-	void StringSetParam_ParamOnValidateFunction(StringSetParam &target, const std::vector<std::string> &old_value, std::vector<std::string> &new_value, const std::vector<std::string> &default_value, ParamSetBySourceType source_type) {
+	void StringSetParam_ParamOnValidateFunction(StringSetParam &target, const std::vector<std::string> &old_value, std::vector<std::string> &new_value, const std::vector<std::string> &default_value) {
 		// nothing to do
 		return;
 	}
 
-	void StringSetParam_ParamOnParseFunction(StringSetParam &target, std::vector<std::string> &new_value, const std::string &source_value_str, unsigned int &pos, ParamSetBySourceType source_type) {
+	void StringSetParam_ParamOnParseFunction(StringSetParam &target, std::vector<std::string> &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const BasicVectorParamParseAssistant &assistant = target.get_assistant();
 
 		// create a modifiable copy of the `source_value_str`; we use a small-strings optimization approach similar to std::string internally.

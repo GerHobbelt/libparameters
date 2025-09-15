@@ -45,7 +45,7 @@ int main(int argc, const char **argv) {
 			flag1 = true;
 			continue;
 		case 'b':
-			flag2.set_value(optarg, PARAM_VALUE_IS_SET_BY_COMMANDLINE);
+			flag2.set_value(optarg);
 			continue;
 		case 'c':
 			if (optarg != nullptr) {

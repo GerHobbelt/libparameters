@@ -73,10 +73,6 @@ namespace parameters {
 		state_.error = false;
 	}
 
-	ParamSetBySourceType Param::set_mode() const noexcept {
-		return state_.set_mode;
-	}
-
 	ParamsVector &Param::owner() const noexcept {
 		return owner_;
 	}
@@ -144,27 +140,27 @@ namespace parameters {
 		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 	}
 
-	bool Param::set_value(const std::string &v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool Param::set_value(const std::string &v) {
 		std::string_view view(v);
-		return set_value(view, source_type, source);
+		return set_value(view);
 	}
 
 	void Param::operator=(const char *value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
+		set_value(value);
 	}
 	void Param::operator=(const std::string &value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
+		set_value(value);
 	}
 
 	void Param::operator=(string_buffer_view value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
+		set_value(value);
 	}
 	void Param::operator=(std::string_view value) {
-		set_value(value, /* PARAM_VALUE_IS_SET_BY_ASSIGN */ Utilities::get_current_application_default_param_source_type(), nullptr);
+		set_value(value);
 	}
 
-	void Param::ResetToDefault(const ParamsVectorSet &source_vec, ParamSetBySourceType source_type) {
-		ResetToDefault(&source_vec, source_type);
+	void Param::ResetToDefault(const ParamsVectorSet &source_vec) {
+		ResetToDefault(&source_vec);
 	}
 
 	ParamType Param::type() const noexcept {
@@ -172,37 +168,18 @@ namespace parameters {
 	}
 
 #if 0
-	bool Param::set_value(const ParamValueContainer &v, ParamSetBySourceType source_type, ParamPtr source) {
+	bool Param::set_value(const ParamValueContainer &v) {
 		if (const int32_t* val = std::get_if<int32_t>(&v))
-			return set_value(*val, source_type, source);
+			return set_value(*val);
 		else if (const bool* val = std::get_if<bool>(&v))
-			return set_value(*val, source_type, source);
+			return set_value(*val);
 		else if (const double* val = std::get_if<double>(&v))
-			return set_value(*val, source_type, source);
+			return set_value(*val);
 		else if (const std::string* val = std::get_if<std::string>(&v))
-			return set_value(*val, source_type, source);
+			return set_value(*val);
 		else
 			throw new std::logic_error(fmt::format("{} param '{}' error: failed to get value from variant input arg", ParamUtils::GetApplicationName(), name_));
 	}
 #endif
-
-	bool Param::can_update(ParamSetBySourceType source_type) const noexcept {
-		switch (set_mode()) {
-		case PARAM_VALUE_IS_DEFAULT:
-		case PARAM_VALUE_IS_RESET:
-			//
-		case PARAM_VALUE_IS_SET_BY_APPLICATION:
-		case PARAM_VALUE_IS_SET_BY_CORE_RUN:
-			// apply always
-			return true;
-
-		default:
-			if (set_mode() < source_type)
-				return true;
-
-			// silently ignore this write attempt? :: order of precedence override.
-			return false;
-		}
-	}
 
 } // namespace tesseract
