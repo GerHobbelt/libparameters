@@ -44,6 +44,9 @@ namespace parameters {
 	void diagnostics_trace(const std::string &msg);
 	void diagnostics_trace(const char *msg);
 
+	void diagnostics_error(const std::string &msg);
+	void diagnostics_error(const char *msg);
+
 	// --- end of helper functions set ---
 
 }   // namespace

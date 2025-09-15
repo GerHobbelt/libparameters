@@ -6,9 +6,11 @@
 
 #include <cassert>
 
-namespace parameters {
+#include "os_platform_helpers.hpp"
 
 #include <parameters/sourceref_defstart.h>
+
+namespace parameters {
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -31,7 +33,7 @@ namespace parameters {
 		char *endptr = nullptr;
 		// https://stackoverflow.com/questions/25315191/need-to-clean-up-errno-before-calling-function-then-checking-errno?rq=3
 		clear_errno();
-#if 01
+#if 0
 		double val = NAN;
 		std::istringstream stream(source_value_str);
 		// Use "C" locale for reading double value.
@@ -43,6 +45,7 @@ namespace parameters {
 		bool good = (endptr != vs && ec == E_OK);
 #else
 		auto val = strtod(vs, &endptr);
+		auto ec = errno;
 		bool good = (endptr != nullptr && ec == E_OK);
 #endif
 		std::string errmsg;
@@ -77,7 +80,7 @@ namespace parameters {
 			} else {
 				errmsg = "the parser was unable to parse anything at all";
 			}
-			PARAM_ERROR("ERROR: error parsing {} parameter '{}' value (\"{}\") to {}; {}. The parameter value will not be adjusted: the preset value ({}) will be used instead.\n", ParamUtils::GetApplicationName(), target.name_str(), source_value_str, target.value_type_str(), errmsg, target.formatted_value_str());
+			diagnostics_error(std::format("ERROR: error parsing {} parameter '{}' value (\"{}\") to {}; {}. The parameter value will not be adjusted: the preset value ({}) will be used instead.\n", ParamUtils::GetApplicationName(), target.name_str(), source_value_str, target.value_type_str(), errmsg, target.formatted_value_str()));
 
 			// This value parse handler thus decides to NOT have a value written; we therefore signal a fault state right now: these are (non-fatal) non-silent errors.
 			//
@@ -159,8 +162,6 @@ namespace parameters {
 		};
 	}
 
-
+} // namespace tesseract
 
 #include <parameters/sourceref_defend.h>
-
-} // namespace tesseract

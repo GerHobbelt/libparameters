@@ -6,6 +6,8 @@
 
 #include <cassert>
 
+#include "os_platform_helpers.hpp"
+
 namespace parameters {
 
 #include <parameters/sourceref_defstart.h>
@@ -124,7 +126,7 @@ namespace parameters {
 			} else {
 				errmsg = "the parser was unable to parse anything at all";
 			}
-			PARAM_ERROR("ERROR: error parsing {} parameter '{}' value (\"{}\") to {}; {}. The parameter value will not be adjusted: the preset value ({}) will be used instead.\n", ParamUtils::GetApplicationName(), target.name_str(), source_value_str, target.value_type_str(), errmsg, target.formatted_value_str());
+			diagnostics_error(std::format("ERROR: error parsing {} parameter '{}' value (\"{}\") to {}; {}. The parameter value will not be adjusted: the preset value ({}) will be used instead.\n", ParamUtils::GetApplicationName(), target.name_str(), source_value_str, target.value_type_str(), errmsg, target.formatted_value_str()));
 
 			// This value parse handler thus decides to NOT have a value written; we therefore signal a fault state right now: these are (non-fatal) non-silent errors.
 			//
@@ -145,7 +147,7 @@ namespace parameters {
 			// Hence we produce the previously value as that is the best sane value we currently know; the default value being the other option for this choice.
 			new_value = target.value();
 		} else {
-			new_value = val;
+			new_value = !!val;
 		}
 		pos = endptr - vs;
 	}
