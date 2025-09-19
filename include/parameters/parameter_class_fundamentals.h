@@ -25,35 +25,78 @@ namespace parameters {
 	enum ParamType : uint16_t {
 		UNKNOWN_PARAM = 0,
 
-		BOOL_PARAM =        0x0001,
-		INT_PARAM =         0x0002,            // generic signed integer
-		INT8_PARAM =        0x0003,
-		UINT8_PARAM =       0x0004,
-		INT16_PARAM =       0x0005,
-		UINT16_PARAM =      0x0006,
-		INT32_PARAM =       0x0007,
-		UINT32_PARAM =      0x0008,
-		INT64_PARAM =       0x0009,
-		UINT64_PARAM =      0x000A,
-		FLOAT_PARAM =       0x000B,
-		DOUBLE_PARAM =      0x000C,
-		STRING_PARAM =      0x000D,
-		CUSTOM_PARAM =      0x000E, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+		// categories (identified by individual bits to make FIND() filter masks easy to implement: just mask the categories by bitmasking):
+		CUSTOM_CATEGORY_PARAM =      0x0400, // any class type that's not a boolean, integer, floating point or string type, nor a vector of any of these: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+		BOOL_CATEGORY_PARAM =        0x0800,
+		INT_CATEGORY_PARAM =         0x1000, // any integer type.
+		STRING_CATEGORY_PARAM =      0x2000, // any string type (we currently only support one: std::string).
+		IEEE754_FP_CATEGORY_PARAM =  0x4000, // any floating point type.
+		VECTOR_CATEGORY_PARAM =      0x8000, // any vector type.
 
-		VECTOR_PARAM =      0x1000, // any vector type.
+		// individual specializations; when the "specialization" equals the generic category, then the offset is ONE(1)
+		// for offset ZERO(0) denotes 'unknown'/'category-only' in filter mask expressions,
+		// e.g. BOOL_PARAM is both a category (in the sense of its use as a filter search mask) and the only known type ("specialization"):
+		// a C++ `bool` type -- which we, of course, can also *specifically* search for...
+		// IFF there were more boolean-category parameter types, all of these would be dug up when you apply the
+		// BOOL_CATEGORY_PARAM *category-only* mask.
+		//
+		// (See below for more examples and an important corolary note!)
+		//
+		// Hence `INT_PARAM` is the category INTEGER and the SPECIALIZATION C++ `int`.
+		// For more integer specializations, see the next bunch (and note their 'offset' start with +1):
+		INT_PARAM =         0x0001 | INT_CATEGORY_PARAM,
+		INT8_PARAM =        0x0002 | INT_CATEGORY_PARAM,
+		UINT8_PARAM =       0x0003 | INT_CATEGORY_PARAM,
+		INT16_PARAM =       0x0004 | INT_CATEGORY_PARAM,
+		UINT16_PARAM =      0x0005 | INT_CATEGORY_PARAM,
+		INT32_PARAM =       0x0006 | INT_CATEGORY_PARAM,
+		UINT32_PARAM =      0x0007 | INT_CATEGORY_PARAM,
+		INT64_PARAM =       0x0008 | INT_CATEGORY_PARAM,
+		UINT64_PARAM =      0x0009 | INT_CATEGORY_PARAM,
 
-		INT_SET_PARAM =     INT_PARAM | VECTOR_PARAM,
-		BOOL_SET_PARAM =    BOOL_PARAM | VECTOR_PARAM,
-		DOUBLE_SET_PARAM =  DOUBLE_PARAM | VECTOR_PARAM,
-		FLOAT_SET_PARAM =   FLOAT_PARAM | VECTOR_PARAM,
-		STRING_SET_PARAM =  STRING_PARAM | VECTOR_PARAM,
-		CUSTOM_SET_PARAM =  CUSTOM_PARAM | VECTOR_PARAM, // a yet-unspecified vector type.
+		FLOAT_PARAM =       0x0001 | IEEE754_FP_CATEGORY_PARAM,
+		DOUBLE_PARAM =      0x0002 | IEEE754_FP_CATEGORY_PARAM,
 
-		ANY_TYPE_PARAM =    0xFFFF, // catch-all identifier for the selection/filter functions: there this is used to match *any and all* parameter value types encountered.
+		BOOL_PARAM =        0x0001 | BOOL_CATEGORY_PARAM,
+
+		STRING_PARAM =      0x0001 | STRING_CATEGORY_PARAM,
+
+		// the *first* custom type parameter your userland code might wish to introduce. Count up from here, or better yet: use the `CustomParamTypeId(offset)` API provided below.
+		CUSTOM_PARAM_1 =    0x0001 | CUSTOM_CATEGORY_PARAM,
+
+		INT_SET_PARAM =     INT_PARAM | VECTOR_CATEGORY_PARAM,
+		BOOL_SET_PARAM =    BOOL_PARAM | VECTOR_CATEGORY_PARAM,
+		DOUBLE_SET_PARAM =  DOUBLE_PARAM | VECTOR_CATEGORY_PARAM,
+		FLOAT_SET_PARAM =   FLOAT_PARAM | VECTOR_CATEGORY_PARAM,
+		STRING_SET_PARAM =  STRING_PARAM | VECTOR_CATEGORY_PARAM,
+		CUSTOM_SET_PARAM_1 =  CUSTOM_PARAM_1 | VECTOR_CATEGORY_PARAM, // a yet-unspecified vector type.
+
+		// catch-all identifier for the selection/filter functions: there this is used to match *any and all* parameter value types encountered.
+		ANY_TYPE_PARAM =    0xFFFF,
+
+		// catch-all identifier for the selection/filter functions: there this is used to match *any* (supported) parameter category.
+		// Use this as a starting point to construct other cetegory-oriented filter masks, e.g. `Find(..., ANY_PARAM_CATEGORY & ~CUSTOM_PARAM)`
+		// tells us to deliver all known parameters which are **not** any sort of 'custom category' type, hence we accept all booleans, integers,
+		// floating point and string type parameters, but nothing else.
+		//
+		// NOTE: as a corolary of the above bit of filter logic, it mimplies that expressions such as `Find(..., ANY_PARAM_CATEGORY & ~CUSTOM_PARAM)`
+		ANY_PARAM_CATEGORY = 0xFC00,
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
 
 	std::string format_as(ParamType t);
+
+	consteval static inline ParamType CustomParamTypeId(unsigned int offset) {
+		if (offset < 1) {
+			throw std::invalid_argument("custom type offset must be +1 or higher");
+		}
+		else if (offset >= 0x0400) {
+			throw std::invalid_argument("custom type offset must be less than 0x0400 for it must not clash with the category-identifying ParamTypes...");
+		}
+
+		auto c = static_cast<uint16_t>(ParamType::CUSTOM_CATEGORY_PARAM);
+		return static_cast<ParamType>(c + offset);
+	}
 
 #if 0   // obsoleted; use the parameter event history/stack instead.
 

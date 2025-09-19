@@ -33,10 +33,10 @@ namespace parameters {
 		case STRING_PARAM:
 			return "STRING_PARAM"; // 0x0008,
 
-		case CUSTOM_PARAM:
-			return "CUSTOM_PARAM"; // 0x0010, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+		case CUSTOM_CATEGORY_PARAM:
+			return "CUSTOM_CATEGORY_PARAM"; // 0x0010, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
 
-		case VECTOR_PARAM:
+		case VECTOR_CATEGORY_PARAM:
 			return "VECTOR_PARAM"; // 0x0020, // any vector type.
 
 		case INT_SET_PARAM:
@@ -51,7 +51,7 @@ namespace parameters {
 		case STRING_SET_PARAM:
 			return "STRING_SET_PARAM"; // STRING_PARAM | VECTOR_PARAM,
 
-		case CUSTOM_SET_PARAM:
+		case CUSTOM_SET_PARAM_1:
 			return "CUSTOM_SET_PARAM"; // CUSTOM_PARAM | VECTOR_PARAM, // a yet-unspecified vector type.
 
 		case ANY_TYPE_PARAM:
