@@ -150,10 +150,11 @@ namespace parameters {
 		// Return the index to the previous state, as it was before the *push*.
 		virtual int push_historic_event(const std::string& title) override;
 
-		// Pop one historic event. When the history stack is empty, the operation is a no-op.
-		virtual void pop_historic_event() override;
+		// Push `title` event onto the history stack, if `title` is not already the currently active event.
+		virtual int push_historic_event_if_not_yet_current(const std::string &title) override;
 
-		virtual void rewind_history_to(int event) override;
+		// Pop one historic event. When the history stack is empty, the operation is a no-op.
+		virtual void pop_historic_event(int event = -1) override;
 
 		virtual int get_current_historic_event_index() const noexcept override;
 
