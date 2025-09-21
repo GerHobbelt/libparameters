@@ -213,6 +213,8 @@ public:
 		MK_CONSTRUCTORS(SmallValueTypedParam, T value);
 		MK_EXPLICIT_CONSTRUCTORS(SmallValueTypedParam, T *value);
 
+		static constexpr ParamType type() noexcept;
+
 		operator T() const noexcept;
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
 		//operator const T *() const;
@@ -248,7 +250,6 @@ public:
 		static Assistant &get_assistant();
 		static const Assistant &cget_assistant();
 
-		using ParentClassType::operator const std::string &;
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override;
 

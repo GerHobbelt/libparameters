@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <utility>
 
 
 namespace parameters {
@@ -313,6 +314,32 @@ namespace parameters {
 #define ParamDerivativeType   typename
 
 #endif
+
+	// type trait used to help determine if / filter for Param class-derived instances.
+	// 
+	// Example use in the Param base class' `decltype(parameter_type<T>::type) & cast_as<T>()` and `decltype(parameter_type<T>::type) * as_ptr<T>()` run-time type-casting methods.
+
+		// class T MUST have member functions type() and is_type_of(), or it'll be rejected.
+		// 
+		// SFINAE as per https://stackoverflow.com/questions/257288/how-can-you-check-whether-a-templated-class-has-a-member-function
+		// https://www.geeksforgeeks.org/cpp/check-if-template-class-has-given-member-function-in-cpp/
+		// and https://en.cppreference.com/w/cpp/language/decltype.html
+		//decltype(std::declval<T>().type(), std::declval<T>().is_type_of(std::declval<T>().type()), void(), std::declval<T>()) type;
+
+	template<class T>
+	struct parameter_type : public std::true_type
+	{
+		//using value_type = T;
+		//using type = T::type();
+
+		using rvalue_type = decltype(std::declval<T>().type(), std::declval<T>().is_type_of(std::declval<T>().type()), void(), std::declval<T>());
+	};
+
+	template<class T, class U>
+	struct is_parameter_type: std::false_type {};
+
+	template<class T>
+	struct is_parameter_type<T, T>: parameter_type<T> {};
 
 	// --- END of section setting up various C++ template constraint helpers ---
 

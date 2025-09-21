@@ -20,6 +20,7 @@
 #include <any>
 #include <span>
 #include <cassert>
+#include <stdexcept>
 
 #include <parameters/sourceref_defstart.h>
 
@@ -49,6 +50,39 @@ namespace parameters {
 
 		const char *name_str() const noexcept;
 		const char *info_str() const noexcept;
+
+		constexpr ParamType type() const noexcept;
+#if 0
+		static constexpr ParamType type(void) noexcept {
+			return ParamType::UNKNOWN_PARAM;
+		}
+#endif
+		constexpr bool is_type_of(const ParamType t) const noexcept;
+
+		template <class T,
+			std::enable_if_t<is_parameter_type<T, T>::value, bool> = true>
+		T* as_ptr(void)
+		{
+			if (!this->is_type_of(T::type())) {
+				return nullptr;
+			}
+			else {
+				T* p = reinterpret_cast<T*>(this);
+				assert(p != nullptr);
+				return p;
+			}
+		}
+
+		template <class T,
+			std::enable_if_t<is_parameter_type<T, T>::value, bool> = true>
+		T& cast_as(void)
+		{
+			T* p = this->as_ptr<T>();
+			if (p == nullptr) {
+				throw std::invalid_argument("parameter is not of required type");
+			}
+			return *p;
+		}
 
 		bool is_set() const noexcept;
 		bool is_set_to_non_default_value() const noexcept;
@@ -109,8 +143,6 @@ namespace parameters {
 		Param &operator=(Param &&other) = delete;
 		Param &operator=(const Param &&other) = delete;
 
-		ParamType type() const noexcept;
-
 		// -----------------------------------------------------------------------------------------
 
 		// History
@@ -150,6 +182,64 @@ namespace parameters {
 			std::string title;
 			std::string value_info;
 			access_counts_t access_counts;
+		};
+
+		// This one helps to manage/rewind the history stack to the indicated slot: once you PUSH an event onto
+		// the history stack, you will obtain one ParameterHistoryStackMarker instance, which identifies the
+		// history state *as it was just before you pushed the event*.
+		//
+		// This class "owns" that history state and will REWIND to it once it goes out of scope: this is akin to
+		// std::unique_ptr for pointer management and has the same intent: even when exceptions are used and
+		// thrown, the C++ stack unwinding mechanism, combined with the proper use of your ParameterHistoryStackMarker
+		// instances, will ensure that the parameter history stack is properly managed and unwound in all
+		// run-time circumstances, whether exceptions were involved or not.
+		//
+		// NOTE: since the scope where a parameter history event was PUSHED is not *necessarily* the same scope
+		// where said event will have ultimately *completed* later on, we MUST and DO provide (move-operator based)
+		// means of transferring ownership of the given parameter stack index/marker and its rewind responsibilty.
+		//
+		// Consquently, special care has been taken to provide move operator and ~ constructor implementations,
+		// but this is known as a tough part of C++ programming, so dedicated *copy* operator and ~ constructor
+		// implementations have been provided alongside to prevent all-too-probable programmer mistakes!
+		class ParameterHistoryStackMarker final {
+			Param *param_{nullptr};
+			int index_{-1};				// any NEGAYIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
+
+		public:
+			ParameterHistoryStackMarker();
+			ParameterHistoryStackMarker(Param &stack, int index);
+
+			~ParameterHistoryStackMarker();
+
+			// copying a marker is prohibited for reasons of single ownership of the marker/index:
+			ParameterHistoryStackMarker &operator =(const ParameterHistoryStackMarker &t) = delete;
+			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &t) = delete;
+			ParameterHistoryStackMarker(const ParameterHistoryStackMarker &t) = delete;
+			ParameterHistoryStackMarker(ParameterHistoryStackMarker &t) = delete;
+
+			// MOVING a marker is allowed and signifies transfer of single ownership of the marker/index:
+			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &&t);
+			ParameterHistoryStackMarker(ParameterHistoryStackMarker &&t);
+
+			int get_index() const noexcept;
+
+			Param &get_param() const;
+
+			template <class T>
+			auto get_param() const
+				// class T MUST have member functions type() and is_type_of(), or it'll be rejected.
+				// 
+				// SFINAE as per https://stackoverflow.com/questions/257288/how-can-you-check-whether-a-templated-class-has-a-member-function
+				// https://www.geeksforgeeks.org/cpp/check-if-template-class-has-given-member-function-in-cpp/
+				// and https://en.cppreference.com/w/cpp/language/decltype.html
+				-> decltype(T().type(), T().is_type_of(T().type()), void(), T()) &;
+
+			bool is_param_type(ParamType t) const noexcept;
+			ParamType get_param_type() const noexcept;
+
+			void reset();
+
+			void unwind();
 		};
 
 		// Push `title` event onto the history stack.
@@ -324,9 +414,6 @@ public:
 		virtual CLI::callback_t as_CLI11_lambda() noexcept = 0;
 #endif
 
-		operator const std::string &() {
-			return str();
-		};
 		//virtual const char* c_str() const = 0;
 		virtual std::string str() const = 0;
 
@@ -419,6 +506,8 @@ public:
 		ConcreteParamType::ParamValueContainer value_;
 		ConcreteParamType::ParamValueContainer default_;
 	};
+
+	using ParameterHistoryStackMarker = Param::ParameterHistoryStackMarker;
 
 } // namespace 
 

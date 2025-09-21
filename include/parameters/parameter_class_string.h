@@ -205,6 +205,8 @@ public:
 		MK_CONSTRUCTORS(StringTypedParam, const T &value);
 		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
 
+		static constexpr ParamType type() noexcept;
+
 		// operator T() const;
 		operator const T &() const noexcept;
 		operator const T *() const noexcept;
@@ -230,7 +232,6 @@ public:
 		static Assistant &get_assistant();
 		static const Assistant &cget_assistant();
 
-		using ParentClassType::operator const std::string &;
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override;
 

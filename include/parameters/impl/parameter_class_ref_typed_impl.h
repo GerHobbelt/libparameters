@@ -59,6 +59,11 @@ namespace parameters {
 	}
 
 	TEMPLATE_PRELUDE
+	/* static */ constexpr ParamType TEMPLATE_CLASS::type() noexcept {
+		return ClassTypeId;
+	}
+
+	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::operator const T&() const noexcept {
 		return value();
 	}

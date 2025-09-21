@@ -1,6 +1,4 @@
 
-#pragma once
-
 #include <parameters/parameters.h>
 
 #include "internal_helpers.hpp"
@@ -8,6 +6,8 @@
 #include "os_platform_helpers.hpp"
 
 // -----------------------------------------------------------------------
+
+#if defined(BUILD_AMALGAMATE)
 
 #include "./ParamArrayType.cpp"
 #include "./ParamArrayType_NumericBaseType.cpp"
@@ -39,3 +39,5 @@
 //#include "./ReportWriters.cpp"
 #include "./ResetToDefaults.cpp"
 //#include "./PrintParams.cpp"
+
+#endif

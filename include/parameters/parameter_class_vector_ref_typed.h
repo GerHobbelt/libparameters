@@ -213,6 +213,8 @@ public:
 		MK_EXPLICIT_CONSTRUCTORS(ObjectVectorTypedParam, VecT *value);
 		MK_CONSTRUCTORS(ObjectVectorTypedParam, initializer_list& value);
 
+		static constexpr ParamType type() noexcept;
+
 		// operator T() const;
 		operator const VecT &() const noexcept;
 		operator const VecT *() const noexcept;
@@ -240,7 +242,6 @@ public:
 		static Assistant &get_assistant();
 		static const Assistant &cget_assistant();
 
-		using ParentClassType::operator const std::string &;
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override;
 
