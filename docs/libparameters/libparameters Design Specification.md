@@ -40,7 +40,7 @@ Each parameter is registered with a Manager instance; if none is provided, a *Gl
 
 The function of the Manager instance is providing services for *parameter sets*:
 - provide a list of registered (i.e. *available*) parameters
-- provide aid when adding these parameters to your application's CLI (Command Line Interface), so they are easily configurable by name and configfile or similar text-based means
+- provide aid when adding these parameters to your application's CLI (Command Line Interface), so they are easily configurable by name and config-file or similar text-based means
 - produce usage/diagnostics reports: which parameters have actually been *used* and in *what way*? Which of our parameters are most important for our current process?
 
 

@@ -34,7 +34,7 @@ namespace parameters {
 			return "STRING_PARAM"; // 0x0008,
 
 		case CUSTOM_CATEGORY_PARAM:
-			return "CUSTOM_CATEGORY_PARAM"; // 0x0010, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound paramater values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+			return "CUSTOM_CATEGORY_PARAM"; // 0x0010, // a yet-unspecified type: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound parameter values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
 
 		case VECTOR_CATEGORY_PARAM:
 			return "VECTOR_PARAM"; // 0x0020, // any vector type.

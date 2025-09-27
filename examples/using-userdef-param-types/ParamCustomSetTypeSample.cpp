@@ -38,7 +38,7 @@ namespace {
 		void *y;
 	};
 
-	// plus the paramter type template instantiation itself: very handy using `using`:
+	// plus the parameter type template instantiation itself: very handy using `using`:
 
 	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType, ParamType::CUSTOM_SET_PARAM + 1>;
 
