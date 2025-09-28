@@ -40,9 +40,33 @@
               "icon": "lucide-file",
               "title": "libparameters Design Specification"
             }
+          },
+          {
+            "id": "2909dfa84ece8040",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Parameter History and Stack - considerations.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Parameter History and Stack - considerations"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -192,9 +216,10 @@
       "publish:Publish changes...": false
     }
   },
-  "active": "61ed6e8b050866d7",
+  "active": "2909dfa84ece8040",
   "lastOpenFiles": [
-    "Design Notes.md",
-    "libparameters Design Specification.md"
+    "libparameters Design Specification.md",
+    "Parameter History and Stack - considerations.md",
+    "Design Notes.md"
   ]
 }
