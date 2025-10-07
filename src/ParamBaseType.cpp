@@ -163,10 +163,6 @@ namespace parameters {
 		ResetToDefault(&source_vec);
 	}
 
-	ParamType Param::type() const noexcept {
-		return type_;
-	}
-
 #if 0
 	bool Param::set_value(const ParamValueContainer &v) {
 		if (const int32_t* val = std::get_if<int32_t>(&v))
