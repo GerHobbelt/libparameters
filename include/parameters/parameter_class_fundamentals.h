@@ -27,11 +27,11 @@ namespace parameters {
 		UNKNOWN_PARAM = 0,
 
 		// categories (identified by individual bits to make FIND() filter masks easy to implement: just mask the categories by bitmasking):
-		CUSTOM_CATEGORY_PARAM =      0x0400, // any class type that's not a boolean, integer, floating point or string type, nor a vector of any of these: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound parameter values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
-		BOOL_CATEGORY_PARAM =        0x0800,
-		INT_CATEGORY_PARAM =         0x1000, // any integer type.
-		STRING_CATEGORY_PARAM =      0x2000, // any string type (we currently only support one: std::string).
-		IEEE754_FP_CATEGORY_PARAM =  0x4000, // any floating point type.
+		CUSTOM_CATEGORY_PARAM =      0x1000, // any class type that's not a boolean, integer, floating point or string type, nor a vector of any of these: provided as an advanced-use generic parameter value storage container for when the other, basic, value types do not suffice in userland code. The tesseract core does not employ this value type anywhere: we do have compound parameter values, mostly sets of file paths, but those are encoded as *string* value in their parameter value.
+		BOOL_CATEGORY_PARAM =        0x2000,
+		INT_CATEGORY_PARAM =         0x3000, // any integer type.
+		STRING_CATEGORY_PARAM =      0x4000, // any string type (we currently only support one: std::string).
+		IEEE754_FP_CATEGORY_PARAM =  0x5000, // any floating point type.
 		VECTOR_CATEGORY_PARAM =      0x8000, // any vector type.
 
 		// individual specializations; when the "specialization" equals the generic category, then the offset is ONE(1)
@@ -81,7 +81,7 @@ namespace parameters {
 		// floating point and string type parameters, but nothing else.
 		//
 		// NOTE: as a corolary of the above bit of filter logic, it mimplies that expressions such as `Find(..., ANY_PARAM_CATEGORY & ~CUSTOM_PARAM)`
-		ANY_PARAM_CATEGORY = 0xFC00,
+		ANY_PARAM_CATEGORY = 0xF000,
 	};
 	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
 

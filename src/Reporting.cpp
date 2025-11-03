@@ -19,34 +19,116 @@ namespace parameters {
 
 	static inline const char *type_as_str(ParamType type) {
 		switch (type) {
+		default:
+		{
+			auto category = (type & ANY_PARAM_CATEGORY);
+			unsigned int seqnr = (type & ~ANY_PARAM_CATEGORY);
+			auto is_vector = !!(type & VECTOR_CATEGORY_PARAM);
+			category &= ~VECTOR_CATEGORY_PARAM;
+			const char *value_type_str;
+			switch (category)
+			{
+			case CUSTOM_CATEGORY_PARAM:
+				// any class type that's not a boolean, integer, floating point or string type,
+				// nor a vector of any of these: provided as an advanced-use generic parameter
+				// value storage container for when the other, basic, value types do not suffice
+				// in userland code.
+				// 
+				// The tesseract core does not employ this value type anywhere: we do have
+				// compound parameter values, mostly sets of file paths, but those are encoded
+				// as *string* value in their parameter value.
+				value_type_str = "Custom";
+				break;
+
+			case BOOL_CATEGORY_PARAM:
+				value_type_str = "Boolean";
+				break;
+
+			case INT_CATEGORY_PARAM:
+				// any integer type.
+				value_type_str = "Integer";
+				break;
+
+			case STRING_CATEGORY_PARAM:
+				// any string type (we currently only support one: std::string).
+				value_type_str = "String";
+				break;
+
+			case IEEE754_FP_CATEGORY_PARAM:
+				// any floating point type.
+				value_type_str = "Float";
+				break;
+
+			default:
+				value_type_str = "???";
+				break;
+			}
+			static char typename_buffer[30];
+			snprintf(typename_buffer, sizeof(typename_buffer), "[%s%s.%u]", (is_vector ? "Vector:" : ""), value_type_str, seqnr);
+			return typename_buffer;
+		}
+
+		// individual specializations; when the "specialization" equals the generic category, then the offset is ONE(1)
+		// for offset ZERO(0) denotes 'unknown'/'category-only' in filter mask expressions,
+		// e.g. BOOL_PARAM is both a category (in the sense of its use as a filter search mask) and the only known type ("specialization"):
+		// a C++ `bool` type -- which we, of course, can also *specifically* search for...
+		// IFF there were more boolean-category parameter types, all of these would be dug up when you apply the
+		// BOOL_CATEGORY_PARAM *category-only* mask.
+		//
+		// (See below for more examples and an important corolary note!)
+		//
+		// Hence `INT_PARAM` is the category INTEGER and the SPECIALIZATION C++ `int`.
+		// For more integer specializations, see the next bunch (and note their 'offset' start with +1):
 		case INT_PARAM:
 			return "[Integer]";
+		case INT8_PARAM:
+			return "[Int8]";
+		case UINT8_PARAM:
+			return "[UInt8]";
+		case INT16_PARAM:
+			return "[Int16]";
+		case UINT16_PARAM:
+			return "[UInt16]";
+		case INT32_PARAM:
+			return "[Int32]";
+		case UINT32_PARAM:
+			return "[UInt32]";
+		case INT64_PARAM:
+			return "[Int64]";
+		case UINT64_PARAM:
+			return "[UInt64]";
+
+		case FLOAT_PARAM:
+			return "[Float32]";
+		case DOUBLE_PARAM:
+			return "[Float64]";
+
 		case BOOL_PARAM:
 			return "[Boolean]";
-		case DOUBLE_PARAM:
-			return "[Float]";
+
 		case STRING_PARAM:
 			return "[String]";
 
-		case INT_SET_PARAM:
-			return "[Arr:Int]";
-		case BOOL_SET_PARAM:
-			return "[Arr:Bool]";
-		case DOUBLE_SET_PARAM:
-			return "[Arr:Flt]";
-		case STRING_SET_PARAM:
-			return "[Arr:Str]";
+			// the *first* custom type parameter your userland code might wish to introduce. Count up from here, or better yet: use the `CustomParamTypeId(offset)` API provided below.
+		case CUSTOM_PARAM_1:
+			return "[Custom.A]";
 
-		case CUSTOM_PARAM:
-			return "[Custom]";
-		case CUSTOM_SET_PARAM:
-			return "[Arr:Cust]";
+		case INT_SET_PARAM:
+			return "[Arr:Integer]";
+		case BOOL_SET_PARAM:
+			return "[Arr:Boolean]";
+		case DOUBLE_SET_PARAM:
+			return "[Arr:Float64]";
+		case FLOAT_SET_PARAM:
+			return "[Arr:Float32]";
+		case STRING_SET_PARAM:
+			return "[Arr:String]";
+		case CUSTOM_SET_PARAM_1:
+			// a yet-unspecified vector type.
+			return "[Arr:Custom.A]";
 
 		case ANY_TYPE_PARAM:
 			return "[ANY]";
-
-		default:
-			return "[???]";
 		}
 	}
 
