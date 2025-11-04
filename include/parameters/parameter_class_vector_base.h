@@ -55,6 +55,7 @@ namespace parameters {
 		virtual ~VectorTypedParam();
 
 		using ValueType = VecT;
+		using ElementValueType = ElemT;
 
 		using initializer_list = std::initializer_list<ElemT>;
 		

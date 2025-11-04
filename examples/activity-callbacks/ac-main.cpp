@@ -49,8 +49,6 @@ int main(void) {
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n\n", flag1.value(), flag2.value(), flag3.value());
 
-	// and when the programmer forgot to use '.value()' to obtain the parameter VALUE for printing via std::format you get this:
-	std::cout << std::format("\n\n... and raw std::format of those gets you:\n\n  {}\n  {}\n  {}\n\n", flag1, flag2, flag3);
 	return 0;
 }
 

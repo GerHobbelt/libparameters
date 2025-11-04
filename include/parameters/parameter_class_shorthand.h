@@ -55,6 +55,32 @@ namespace parameters {
 	using DoubleSetParam = VectorTypedParam<double, BasicVectorParamParseAssistant, DOUBLE_SET_PARAM>;
 	using FloatSetParam = VectorTypedParam<float, BasicVectorParamParseAssistant, FLOAT_SET_PARAM>;
 
+	// ==================================================================================================
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(IntParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Int8Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Int16Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Int32Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Int64Param);
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(UInt8Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(UInt16Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(UInt32Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(UInt64Param);
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(FloatParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(DoubleParam);
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(BoolParam);
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(StringParam);
+
+	DECL_FMT_FORMAT_PARAMOBJTYPE(StringSetParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(BoolSetParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(IntSetParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(FloatSetParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(DoubleSetParam);
+
 }
 
 #endif

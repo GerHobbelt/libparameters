@@ -44,49 +44,56 @@ namespace parameters {
 	{}
 
 #define THE_4_HANDLERS_PROTO_4_SURPLUS(type)																\
-  const char *name, const char *comment, bool init,						                      				\
-	type::ParamOnModifyFunction on_modify_f, type::ParamOnValidateFunction on_validate_f,					\
-			type::ParamOnParseFunction on_parse_f, type::ParamOnFormatFunction on_format_f
+  const char *name, const char *comment, ParamState state, const type::TheEventHandlers& userdef_handlers
 
 
 	SurplusParamsVector::~SurplusParamsVector() {}
 
-	void SurplusParamsVector::add(const int32_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam)) {
-		IntParam *param = new IntParam(value, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<IntParam> SurplusParamsVector::add(const int value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam)) {
+		IntParam *param = new IntParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam)) {
-		BoolParam *param = new BoolParam(value, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<BoolParam> SurplusParamsVector::add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam)) {
+		BoolParam *param = new BoolParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam)) {
-		DoubleParam *param = new DoubleParam(value, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<DoubleParam> SurplusParamsVector::add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam)) {
+		DoubleParam *param = new DoubleParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
-		StringParam *param = new StringParam(value, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<StringParam> SurplusParamsVector::add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
+		StringParam *param = new StringParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const std::vector<int32_t> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
-		IntSetParam *param = new IntSetParam(value, assistant, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<IntSetParam> SurplusParamsVector::add(const std::vector<int> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
+		IntSetParam *param = new IntSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const std::vector<bool> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
-		BoolSetParam *param = new BoolSetParam(value, assistant, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<BoolSetParam> SurplusParamsVector::add(const std::vector<bool> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
+		BoolSetParam *param = new BoolSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const std::vector<double> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
-		DoubleSetParam *param = new DoubleSetParam(value, assistant, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<DoubleSetParam> SurplusParamsVector::add(const std::vector<double> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
+		DoubleSetParam *param = new DoubleSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
 		add(param);
+		return param;
 	}
-	void SurplusParamsVector::add(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
-		StringSetParam *param = new StringSetParam(value, assistant, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<StringSetParam> SurplusParamsVector::add(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
+		StringSetParam *param = new StringSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
 		add(param);
+		return param;
 	}
 
-	void SurplusParamsVector::add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
-		StringParam *param = new StringParam(value, name, comment, *this, init, on_modify_f, on_validate_f, on_parse_f, on_format_f);
+	Result<StringParam> SurplusParamsVector::add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
+		StringParam *param = new StringParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
+		return param;
 	}
 
 	void SurplusParamsVector::add(ParamPtr param_ref) {

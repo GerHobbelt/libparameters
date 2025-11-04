@@ -218,6 +218,61 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
+	template <typename T>
+	struct Result {
+		T *variable_ptr				{nullptr};
+	protected:
+		const char *error_str		{nullptr};
+		bool error_allocated        {false};
+
+		static constexpr const char *generic_error_message(void) {
+			return "unidentified/generic failure in parameter Result<T> response.";
+		}
+
+		Result() = delete;
+
+	public:
+		Result(T *v) :
+			variable_ptr(v),
+			error_str(nullptr),
+			error_allocated(false)
+		{}
+		Result(const char *error) :
+			error_str(error != nullptr ? strdup(error) : generic_error_message()),
+			error_allocated(error != nullptr),
+			variable_ptr(nullptr)
+		{}
+		Result(const std::string &error) :
+			error_str(!error.empty() ? strdup(error.c_str()) : generic_error_message()),
+			error_allocated(!error.empty()),
+			variable_ptr(nullptr)
+		{}
+
+		~Result() {
+			if (error_allocated) {
+				free((void *)error_str);
+			}
+		}
+
+		std::string error_msg(void) const {
+			if (variable_ptr != nullptr) {
+				return ""; // success!
+			}
+			if (error_str) {
+				return error_str;
+			}
+			return generic_error_message();
+		}
+
+		void throw_on_error(void) const {
+			if (variable_ptr == nullptr) {
+				throw std::invalid_argument(error_msg());
+			}
+		}
+	};
+
+	// --------------------------------------------------------------------------------------------------
+
 	// Readability helper types: reference and pointer to `Param` base class.
 	typedef Param & ParamRef;
 	typedef Param * ParamPtr;

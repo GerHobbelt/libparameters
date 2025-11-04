@@ -15,11 +15,12 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
-
+//#if defined(__cpp_lib_expected)
+//#include <expected>
+//#endif
 
 #include <parameters/sourceref_defstart.h>
 
-#if 0
 
 namespace parameters {
 
@@ -34,17 +35,22 @@ namespace parameters {
 
 		~SurplusParamsVector();
 
-		void add(const int32_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam));
-		void add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam));
-		void add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam));
-		void add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
-		void add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
+		Result<IntParam> add(const int value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam));
+		Result<BoolParam> add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam));
+		Result<DoubleParam> add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam));
+		Result<StringParam> add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
+		Result<StringParam> add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam));
 
-		void add(const std::vector<int32_t> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
-		void add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
-		void add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
-		void add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
-		void add(const std::vector<const char *> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+		Result<IntSetParam> add(const std::vector<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
+		Result<BoolSetParam> add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
+		Result<DoubleSetParam> add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
+		Result<StringSetParam> add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+		Result<StringSetParam> add(const std::vector<const char *> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+
+		// These methods create dynamic parameters, but due to their interface/nature, these DO NOT
+		// support setting up a bunch of callback methods as well.
+		Result<Param> add(ParamType type, const std::string &value, const char *name, const char *comment, ParamState state = {});
+		Result<Param> add(ParamType type, const char *value, const char *name, const char *comment, ParamState state = {});
 
 	protected:
 		void add(ParamPtr param_ref);
@@ -56,8 +62,6 @@ namespace parameters {
 	};
 
 } // namespace 
-
-#endif
 
 // --------------------------------------------------------------------------------------------------
 

@@ -1,12 +1,5 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
-
-#ifdef CLI11_SINGLE_FILE
-#include "CLI11.hpp"
-#else
-#include "CLI/CLI.hpp"
-#endif
-
+// showcase using libparameters in conjunction with the std::format and fmt::format libraries.
 
 #include <parameters/parameters.h>
 
@@ -19,11 +12,39 @@ using namespace parameters;
 
 namespace {
 
-	BoolParam flag1(false, "f1", "bla bla bla bla");
-	IntParam flag2(999, "f2", "bla bla bla bla");
-	BoolParam flag3(false, "f3", "bla bla bla bla");
+	BoolParam var1(false, "vb_1", "bla bla bla bla");
+	IntParam var2(999, "vi_2", "bla bla bla bla");
+	BoolParam var3(false, "vb_3", "bla bla bla bla");
+	IntParam var4(42, "vi_4", "bla bla bla bla");
 
-	IntParam option1(42, "opt1", "bla bla bla bla");
+	Int8Param var5(-42, "vi8_5", "bla bla bla bla");
+	UInt8Param var6(142, "vui8_6", "bla bla bla bla");
+	Int16Param var7(-342, "vi16_7", "bla bla bla bla");
+	UInt16Param var8(342, "vui16_8", "bla bla bla bla");
+	Int32Param var9(-40042, "vi32_9", "bla bla bla bla");
+	UInt32Param var10(40042, "vui32_10", "bla bla bla bla");
+	Int64Param var11(-100000000042, "vi64_11", "bla bla bla bla");
+	UInt64Param var12(100000000042, "vui64_12", "bla bla bla bla");
+
+	FloatParam var13(423.1415, "vf_13", "bla bla bla bla");
+	DoubleParam var14(42e87, "vd_14", "bla bla bla bla");
+
+	StringParam var15("s42", "vs_15", "bla bla bla bla");
+
+	// --------------
+
+	StringSetParam var101({"a", "b", "c", "d", "e", "f"}, "vec_vs_101", "bla bla bla bla");
+	IntSetParam var102({1, 2, 3, 4, 5, 6, 7}, "vec_vi_102", "bla bla bla bla");
+	BoolSetParam var103({false, true, false, true, false, true, false, true}, "vec_vb_103", "bla bla bla bla");
+	DoubleSetParam var104({1.0, -5e0, 3.14, 2.54e3, 7e6 / 3}, "vec_vd_104", "bla bla bla bla");
+	FloatSetParam var105({1.0, -5e4, 3.14, 2.54e-4, 7e6 / 3}, "vec_vf_105", "bla bla bla bla");
+
+	template <typename T>
+	static void display(T &var) {
+		// grab the var and display it:
+		std::cout << std::format("Parameter value:  {} [{}] = {}\n   --> as string: {}\n", var.name_str(), var.value_type_str(), var.value(), var.formatted_value_str());
+		std::cout << std::format("   --> direct: {}\n", var);
+	}
 
 } // namespace 
 
@@ -33,31 +54,32 @@ namespace {
 
 extern "C"
 int main(int argc, const char **argv) {
-	CLI::App app{"App description"};
-
-	// Define options
-#if 0
-	app.add_option("-o", option1, "Parameter");
-#else
-	app.add_option("-o", option1.as_CLI11_lambda(), "Parameter");
-#endif
-
-	//bool flag_bool;
-	app.add_flag("--bool,-b", flag1, "This is a bool flag");
-
-	//int flag_int;
-	app.add_flag("-i,--int", flag2, "This is an int flag");
-
-	CLI::Option *flag_plain = app.add_flag("--plain,-p", "This is a plain flag");
-
-	CLI11_PARSE(app, argc, argv);
-
-	if (*flag_plain) {
-		// cout << "Flag plain: " << flag_plain->count() << endl;
-		flag3 = flag_plain->as<bool>();
+	for (int i = 1; i < argc; i++) {
+		const char *arg = argv[i];
+		//var101.append_raw_value(arg);
 	}
 
-	std::cout << std::format("Parameter values:\n  option 1 = {}\n  flag 1 = {}\n  flag 2 = {}\n  flag 3 = {}\n", option1.value(), flag1.value(), flag2.value(), flag3.value());
+	display(var1);
+	display(var2);
+	display(var3);
+	display(var4);
+	display(var5);
+	display(var6);
+	display(var7);
+	display(var8);
+	display(var9);
+	display(var10);
+	display(var11);
+	display(var12);
+	display(var13);
+	display(var14);
+	display(var15);
+
+	display(var101);
+	display(var102);
+	display(var103);
+	display(var104);
+	display(var105);
 
 	return 0;
 }

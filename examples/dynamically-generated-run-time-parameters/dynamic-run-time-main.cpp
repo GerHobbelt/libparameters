@@ -17,15 +17,11 @@
 
 using namespace parameters;
 
-namespace {
+static ParamsVector &ParamsManager(void) {
+	static ParamsVector global_params("dynamic-declare"); // static auto-inits at startup
+	return global_params;
+}
 
-	BoolParam flag1(false, "f1", "bla bla bla bla");
-	IntParam flag2(999, "f2", "bla bla bla bla");
-	BoolParam flag3(false, "f3", "bla bla bla bla");
-
-	IntParam option1(42, "opt1", "bla bla bla bla");
-
-} // namespace 
 
 #if defined(BUILD_MONOLITHIC)
 #define main param_use_with_cli11_example_main
@@ -33,31 +29,149 @@ namespace {
 
 extern "C"
 int main(int argc, const char **argv) {
-	CLI::App app{"App description"};
+	if (argc < 3) {
+show_help:
+		std::cerr << R"info(
+arguments: <spec> <value>...
 
-	// Define options
-#if 0
-	app.add_option("-o", option1, "Parameter");
-#else
-	app.add_option("-o", option1.as_CLI11_lambda(), "Parameter");
-#endif
+Where:
+<spec>     a series of letters, each identifying yet another one of the values:
 
-	//bool flag_bool;
-	app.add_flag("--bool,-b", flag1, "This is a bool flag");
+           s: string
+           i: integer
+           d: floating point (C double type)
+           b: boolean
 
-	//int flag_int;
-	app.add_flag("-i,--int", flag2, "This is an int flag");
+Example:
 
-	CLI::Option *flag_plain = app.add_flag("--plain,-p", "This is a plain flag");
+app.exe  sibds hello 42 Y 3.1415 "world! (A longer message will follow maybe later.)"
 
-	CLI11_PARSE(app, argc, argv);
-
-	if (*flag_plain) {
-		// cout << "Flag plain: " << flag_plain->count() << endl;
-		flag3 = flag_plain->as<bool>();
+)info";
+		return EXIT_FAILURE;
 	}
 
-	std::cout << std::format("Parameter values:\n  option 1 = {}\n  flag 1 = {}\n  flag 2 = {}\n  flag 3 = {}\n", option1.value(), flag1.value(), flag2.value(), flag3.value());
+	std::string_view spec = argv[1];
+	if (spec.size() != argc - 2) {
+		std::cerr << std::format("ERROR: not enough value arguments specified: expected {} (instead of {}) values for the SPEC string '{}'.\n\n\n", spec.size(), argc - 2, spec);
+		goto show_help;
+	}
+
+	SurplusParamsVector vecA("dynamics A");
+	SurplusParamsVector vecB("dynamics B");
+
+	{
+		std::vector<IntParam *> int_vars;
+		std::vector<BoolParam *> flg_vars;
+		std::vector<DoubleParam *> dbl_vars;
+		std::vector<StringParam *> str_vars;
+
+		for (int i = 1; i - 1 < spec.size(); i++) {
+			auto item_spec = spec[i - 1];
+			ParamType typ = ParamType::STRING_PARAM;
+			switch (item_spec) {
+			case 'i':
+				typ = ParamType::INT_PARAM;
+				break;
+
+			case 'd':
+				typ = ParamType::DOUBLE_PARAM;
+				break;
+
+			case 'b':
+				typ = ParamType::BOOL_PARAM;
+				break;
+
+			case 's':
+				typ = ParamType::STRING_PARAM;
+				break;
+
+			default:
+				break;
+			}
+			std::string varname = std::format("var_{}_{}", item_spec, i);
+			auto value = argv[1 + i];
+			auto [p, err] = vecA.add(typ, value, varname.c_str(), "<nothing>");
+			switch (typ) {
+			case ParamType::INT_PARAM:
+				int_vars.push_back(&p->cast_as<IntParam>());
+				vecB.add<IntParam>(value, varname.c_str(), "<nothing>");
+				int_vars.push_back(vecB.add<IntParam>(value, varname.c_str(), "<nothing>"));
+				break;
+
+			case ParamType::BOOL_PARAM:
+				flg_vars.push_back(p.cast_as<BoolParam>());
+				flg_vars.push_back(vecB.add<BoolParam>(value, varname.c_str(), "<nothing>"));
+				break;
+
+			case ParamType::DOUBLE_PARAM:
+				dbl_vars.push_back(p.cast_as<DoubleParam>());
+				dbl_vars.push_back(vecB.add<DoubleParam>(value, varname.c_str(), "<nothing>"));
+				break;
+
+			case ParamType::STRING_PARAM:
+				str_vars.push_back(p.cast_as<StringParam>());
+				str_vars.push_back(vecB.add<StringParam>(value, varname.c_str(), "<nothing>"));
+				break;
+
+			default:
+				assert(false && "Should never get here");
+				break;
+			}
+		}
+
+		std::vector<Param *> all_vars;
+		for (auto v : int_vars) {
+			all_vars.push_back(v);
+		}
+		for (auto v : flg_vars) {
+			all_vars.push_back(v);
+		}
+		for (auto v : dbl_vars) {
+			all_vars.push_back(v);
+		}
+		for (auto v : str_vars) {
+			all_vars.push_back(v);
+		}
+
+		ParamsVectorSet collective({vecA, vecB});
+
+		// no update/access all the variables through various inroads:
+		auto list = collective.as_list();
+		auto non_owning_vec = collective.flattened_copy();
+
+		for (auto v : non_owning_vec.as_list()) {
+			auto iv = v->as_ptr<IntParam>();
+			if (iv) {
+				IntParam &ivar = *iv;
+				ivar.set_raw_value(ivar.value() + 1);
+			}
+		}
+
+		for (auto v : non_owning_vec.as_list()) {
+			std::string val = v->raw_value_str();
+			val += "7";
+			v->set_value(val);
+		}
+
+		for (auto v : vecA.as_list()) {
+			std::string val = v->raw_value_str();
+			val += "7";
+			v->set_value(val);
+		}
+
+		for (auto v : list) {
+			std::cout << std::format("Parameter:  {} [{}] = {}  (from default: {})\n", v->name_str(), v->value_type_str(), v->raw_value_str(), v->raw_default_value_str());
+		}
+
+		// vecA and vecB are the owning parameter vectors, so destroying any other references to them should be safe: autodestruct now...
+	}
+
+	{
+		ParamsVectorSet collective({vecA, vecB});
+		for (auto v : collective.as_list()) {
+			std::cout << std::format("RECHECK: Parameter:  {} [{}] = {}  (from default: {})\n", v->name_str(), v->value_type_str(), v->raw_value_str(), v->raw_default_value_str());
+		}
+	}
 
 	return 0;
 }
