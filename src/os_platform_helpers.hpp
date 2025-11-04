@@ -59,8 +59,12 @@ namespace parameters {
 		return endptr != nullptr && *endptr == '\0';
 	}
 
-	static inline bool is_legal_fpval(double val) {
-		return !std::isnan(val) && val != HUGE_VAL && val != -HUGE_VAL;
+	template <typename T>
+	static inline bool is_legal_fpval(T val) {
+		static_assert(std::is_floating_point_v<T>, "argument type must be float or double");
+		return !std::isnan(val) &&
+			val != HUGE_VAL && val != -HUGE_VAL &&
+			val >= std::numeric_limits<T>::min() && val <= std::numeric_limits<T>::max();
 	}
 
 	static inline bool is_single_word(const char* s) {

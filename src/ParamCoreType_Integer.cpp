@@ -4,6 +4,8 @@
 #include <parameters/impl/internal_helpers.h>
 
 #include <cassert>
+#include <type_traits>
+#include <cinttypes>
 
 #include "os_platform_helpers.hpp"
 
@@ -13,29 +15,71 @@ namespace parameters {
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//
-	// IntParam
+	// IntParam (8/16/32/64)
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void IntParam_ParamOnModifyFunction(IntParam &target, const int32_t old_value, int32_t &new_value, const int32_t default_value) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_integral_v<VT>>
+	>
+	void IntParam_ParamOnModifyFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
 		// nothing to do
 		return;
 	}
 
-	void IntParam_ParamOnValidateFunction(IntParam &target, const int32_t old_value, int32_t &new_value, const int32_t default_value) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_integral_v<VT>>
+	>
+	void IntParam_ParamOnValidateFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
 		// nothing to do
 		return;
 	}
 
-	void IntParam_ParamOnParseFunction(IntParam &target, int32_t &new_value, const std::string &source_value_str, unsigned int &pos) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_integral_v<VT>>
+	>
+	void IntParam_ParamOnParseFunction(T &target, VT &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const char *vs = source_value_str.c_str();
 		char *endptr = nullptr;
 		// https://stackoverflow.com/questions/25315191/need-to-clean-up-errno-before-calling-function-then-checking-errno?rq=3
 		clear_errno();
-		auto parsed_value = strtol(vs, &endptr, 10);
-		auto ec = errno;
-		int32_t val = int32_t(parsed_value);
-		bool good = (endptr != nullptr && ec == E_OK);
+		VT val;
+		bool good;
+		int ec;
+		if constexpr (std::is_signed_v<VT>) {
+			auto parsed_value = strtoimax(vs, &endptr, 10);
+			ec = errno;
+			val = VT(parsed_value);
+			// check for errors and integer (type) overflow, both!
+			good = (endptr != nullptr && ec == E_OK);
+			if (good) {
+				// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT<n>_MIN, INT<n>_MAX].
+				if (val != parsed_value) {
+					good = false;
+					ec = ERANGE;
+				}
+			}
+		}
+		else {
+			auto parsed_value = strtoumax(vs, &endptr, 10);
+			ec = errno;
+			val = VT(parsed_value);
+			// check for errors and integer (type) overflow, both!
+			good = (endptr != nullptr && ec == E_OK);
+			if (good) {
+				// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT<n>_MIN, INT<n>_MAX].
+				if (val != parsed_value) {
+					good = false;
+					ec = ERANGE;
+				}
+			}
+		}
 		std::string errmsg;
 		if (good) {
 			// check to make sure the tail is legal: whitespace only.
@@ -43,12 +87,6 @@ namespace parameters {
 			while (isspace(*endptr))
 				endptr++;
 			good = (*endptr == '\0');
-
-			// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT32_MIN, INT32_MAX].
-			if (val != parsed_value && ec == E_OK) {
-				good = false;
-				ec = ERANGE;
-			}
 		} else {
 			// failed to parse value.
 			if (!endptr)
@@ -59,7 +97,7 @@ namespace parameters {
 			target.fault();
 			if (ec != E_OK) {
 				if (ec == ERANGE) {
-					errmsg = fmt::format("the parser stopped and reported an integer value overflow (ERANGE); we accept decimal values between {} and {}.", std::numeric_limits<int32_t>::min(), std::numeric_limits<int32_t>::max());
+					errmsg = fmt::format("the parser stopped and reported an integer value overflow (ERANGE); we accept decimal values between {} and {}.", std::numeric_limits<VT>::min(), std::numeric_limits<VT>::max());
 				} else {
 					errmsg = fmt::format("the parser stopped and reported \"{}\" (errno: {})", strerror(ec), ec);
 				}
@@ -94,7 +132,12 @@ namespace parameters {
 		pos = endptr - vs;
 	}
 
-	std::string IntParam_ParamOnFormatFunction(const IntParam &source, const int32_t value, const int32_t default_value, ValueFetchPurpose purpose) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_integral_v<VT>>
+	>
+	std::string IntParam_ParamOnFormatFunction(const T &source, const VT value, const VT default_value, ValueFetchPurpose purpose) {
 		switch (purpose) {
 			// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string.
 		case ValueFetchPurpose::VALSTR_PURPOSE_RAW_DATA_4_INSPECT:
@@ -115,10 +158,58 @@ namespace parameters {
 
 			// Return string representing the type of the parameter value, e.g. "integer".
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-			return "int32_t";
+			if constexpr (std::is_signed_v<VT>) {
+				if constexpr (sizeof(VT) == 1) {
+					return "int8_t";
+				} else if constexpr (sizeof(VT) == 2) {
+					return "int16_t";
+				} else if constexpr (sizeof(VT) == 4) {
+					return "int32_t";
+				} else if constexpr (sizeof(VT) == 8) {
+					return "int64_t";
+				} else {
+					return "int";
+				}
+			} else {
+				if constexpr (sizeof(VT) == 1) {
+					return "uint8_t";
+				} else if constexpr (sizeof(VT) == 2) {
+					return "uint16_t";
+				} else if constexpr (sizeof(VT) == 4) {
+					return "uint32_t";
+				} else if constexpr (sizeof(VT) == 8) {
+					return "uint64_t";
+				} else {
+					return "uint";
+				}
+			}
 
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-			return "integer";
+			if constexpr (std::is_signed_v<VT>) {
+				if constexpr (sizeof(VT) == 1) {
+					return "8-bit integer";
+				} else if constexpr (sizeof(VT) == 2) {
+					return "16-bit integer";
+				} else if constexpr (sizeof(VT) == 4) {
+					return "32-bit integer";
+				} else if constexpr (sizeof(VT) == 8) {
+					return "64-bit integer";
+				} else {
+					return "integer";
+				}
+			} else {
+				if constexpr (sizeof(VT) == 1) {
+					return "unsigned 8-bit integer";
+				} else if constexpr (sizeof(VT) == 2) {
+					return "unsigned 16-bit integer";
+				} else if constexpr (sizeof(VT) == 4) {
+					return "unsigned 32-bit integer";
+				} else if constexpr (sizeof(VT) == 8) {
+					return "unsigned 64-bit integer";
+				} else {
+					return "unsigned integer";
+				}
+			}
 
 		default:
 			assert(0);
@@ -129,10 +220,90 @@ namespace parameters {
 	template<>
 	const IntParam::TheEventHandlers IntParam::getTheDefaultEventHandlers() {
 		return {
-				.on_modify_f = IntParam_ParamOnModifyFunction,
-				.on_validate_f = IntParam_ParamOnValidateFunction,
-				.on_parse_f = IntParam_ParamOnParseFunction,
-				.on_format_f = IntParam_ParamOnFormatFunction
+				.on_modify_f = IntParam_ParamOnModifyFunction<IntParam>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<IntParam>,
+				.on_parse_f = IntParam_ParamOnParseFunction<IntParam>,
+				.on_format_f = IntParam_ParamOnFormatFunction<IntParam>
+		};
+	}
+
+	template<>
+	const Int8Param::TheEventHandlers Int8Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<Int8Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<Int8Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<Int8Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<Int8Param>
+		};
+	}
+
+	template<>
+	const Int16Param::TheEventHandlers Int16Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<Int16Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<Int16Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<Int16Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<Int16Param>
+		};
+	}
+
+	template<>
+	const Int32Param::TheEventHandlers Int32Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<Int32Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<Int32Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<Int32Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<Int32Param>
+		};
+	}
+
+	template<>
+	const Int64Param::TheEventHandlers Int64Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<Int64Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<Int64Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<Int64Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<Int64Param>
+		};
+	}
+
+	template<>
+	const UInt8Param::TheEventHandlers UInt8Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<UInt8Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<UInt8Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<UInt8Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<UInt8Param>
+		};
+	}
+
+	template<>
+	const UInt16Param::TheEventHandlers UInt16Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<UInt16Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<UInt16Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<UInt16Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<UInt16Param>
+		};
+	}
+
+	template<>
+	const UInt32Param::TheEventHandlers UInt32Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<UInt32Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<UInt32Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<UInt32Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<UInt32Param>
+		};
+	}
+
+	template<>
+	const UInt64Param::TheEventHandlers UInt64Param::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = IntParam_ParamOnModifyFunction<UInt64Param>,
+				.on_validate_f = IntParam_ParamOnValidateFunction<UInt64Param>,
+				.on_parse_f = IntParam_ParamOnParseFunction<UInt64Param>,
+				.on_format_f = IntParam_ParamOnFormatFunction<UInt64Param>
 		};
 	}
 

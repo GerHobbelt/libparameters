@@ -19,7 +19,7 @@
 namespace fmt {                                                                              \
                                                                                              \
   template <>                                                                                \
-  struct formatter<parameters::Type> : formatter<std::string_view> {                         \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
     /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
     auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out());       \
@@ -30,7 +30,7 @@ namespace fmt {                                                                 
 namespace std {                                                                              \
                                                                                              \
   template <>                                                                                \
-  struct formatter<parameters::Type> : formatter<std::string_view> {                         \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
     /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
     auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out());       \
@@ -49,7 +49,7 @@ namespace parameters {                                                          
 namespace fmt {                                                                              \
                                                                                              \
   template <>                                                                                \
-  struct formatter<parameters::Type> : formatter<std::string_view> {                         \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
     /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
     auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out());        \
@@ -60,7 +60,7 @@ namespace fmt {                                                                 
 namespace std {                                                                              \
                                                                                              \
   template <>                                                                                \
-  struct formatter<parameters::Type> : formatter<std::string_view> {                         \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
     /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
     auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out());        \

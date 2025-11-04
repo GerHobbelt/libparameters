@@ -36,6 +36,7 @@ namespace parameters {
 	using IntParam = ValueTypedParam<int, BasicValueParamParseAssistant, INT_PARAM>;
 
 	using BoolParam = SmallValueTypedParam<bool, BasicValueParamParseAssistant, BOOL_PARAM>;
+
 	using Int8Param = SmallValueTypedParam<int8_t, BasicValueParamParseAssistant, INT8_PARAM>;
 	using UInt8Param = SmallValueTypedParam<uint8_t, BasicValueParamParseAssistant, UINT8_PARAM>;
 	using Int16Param = SmallValueTypedParam<int16_t, BasicValueParamParseAssistant, INT16_PARAM>;

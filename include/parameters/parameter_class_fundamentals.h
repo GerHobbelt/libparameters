@@ -13,6 +13,7 @@
 #include <vector>
 #include <functional>
 #include <utility>
+#include <stdexcept>
 
 
 namespace parameters {

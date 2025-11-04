@@ -52,11 +52,6 @@ namespace parameters {
 		const char *info_str() const noexcept;
 
 		constexpr ParamType type() const noexcept;
-#if 0
-		static constexpr ParamType type(void) noexcept {
-			return ParamType::UNKNOWN_PARAM;
-		}
-#endif
 		constexpr bool is_type_of(const ParamType t) const noexcept;
 
 		template <class T,

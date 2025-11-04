@@ -5,6 +5,7 @@
 #include <parameters/impl/internal_helpers.h>
 
 #include <cassert>
+#include <type_traits>
 
 #include "os_platform_helpers.hpp"
 
@@ -18,23 +19,38 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void DoubleParam_ParamOnModifyFunction(DoubleParam &target, const double old_value, double &new_value, const double default_value) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_floating_point_v<VT>>
+	>
+	void DoubleParam_ParamOnModifyFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
 		// nothing to do
 		return;
 	}
 
-	void DoubleParam_ParamOnValidateFunction(DoubleParam &target, const double old_value, double &new_value, const double default_value) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_floating_point_v<VT>>
+	>
+	void DoubleParam_ParamOnValidateFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
 		// nothing to do
 		return;
 	}
 
-	void DoubleParam_ParamOnParseFunction(DoubleParam &target, double &new_value, const std::string &source_value_str, unsigned int &pos) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_floating_point_v<VT>>
+	>
+	void DoubleParam_ParamOnParseFunction(T &target, VT &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const char *vs = source_value_str.c_str();
 		char *endptr = nullptr;
 		// https://stackoverflow.com/questions/25315191/need-to-clean-up-errno-before-calling-function-then-checking-errno?rq=3
 		clear_errno();
 #if 0
-		double val = NAN;
+		VT val = NAN;
 		std::istringstream stream(source_value_str);
 		// Use "C" locale for reading double value.
 		stream.imbue(std::locale::classic());
@@ -44,9 +60,10 @@ namespace parameters {
 		endptr = (char *)vs + spos;
 		bool good = (endptr != vs && ec == E_OK);
 #else
-		auto val = strtod(vs, &endptr);
+		auto parsed_val = strtod(vs, &endptr);
 		auto ec = errno;
 		bool good = (endptr != nullptr && ec == E_OK);
+		VT val = VT(parsed_val);
 #endif
 		std::string errmsg;
 		if (good) {
@@ -56,8 +73,8 @@ namespace parameters {
 				endptr++;
 			good = (*endptr == '\0');
 
-			// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT32_MIN, INT32_MAX].
-			if (!is_legal_fpval(val) && ec == E_OK) {
+			// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [FLOAT_MIN, FLOAT_MAX].
+			if (ec == E_OK && !is_legal_fpval(parsed_val) && !is_legal_fpval(val)) {
 				good = false;
 				ec = ERANGE;
 			}
@@ -71,7 +88,7 @@ namespace parameters {
 			target.fault();
 			if (ec != E_OK) {
 				if (ec == ERANGE) {
-					errmsg = fmt::format("the parser stopped and reported an floating point value overflow (ERANGE); we accept floating point values between {} and {}.", std::numeric_limits<double>::min(), std::numeric_limits<double>::max());
+					errmsg = fmt::format("the parser stopped and reported an floating point value overflow (ERANGE); we accept floating point values between {} and {}.", std::numeric_limits<VT>::min(), std::numeric_limits<VT>::max());
 				} else {
 					errmsg = fmt::format("the parser stopped and reported \"{}\" (errno: {})", strerror(ec), ec);
 				}
@@ -106,7 +123,12 @@ namespace parameters {
 		pos = endptr - vs;
 	}
 
-	std::string DoubleParam_ParamOnFormatFunction(const DoubleParam &source, const double value, const double default_value, ValueFetchPurpose purpose) {
+	template <typename T,
+		typename VT = T::ValueType,
+		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
+		typename = std::enable_if_t<std::is_floating_point_v<VT>>
+	>
+	std::string DoubleParam_ParamOnFormatFunction(const T &source, const VT value, const VT default_value, ValueFetchPurpose purpose) {
 		switch (purpose) {
 			// Fetches the (raw, parseble for re-use via set_value()) value of the param as a string.
 		case ValueFetchPurpose::VALSTR_PURPOSE_RAW_DATA_4_INSPECT:
@@ -141,10 +163,24 @@ namespace parameters {
 
 			// Return string representing the type of the parameter value, e.g. "integer".
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-			return "float";
+			if constexpr (sizeof(VT) == 4) {
+				return "float";
+			}
+			else if constexpr (sizeof(VT) == 8) {
+				return "double";
+			}
+			else {
+				return "float";
+			}
 
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-			return "floating point";
+			if constexpr (sizeof(VT) == 4) {
+				return "32-bit floating point";
+			} else if constexpr (sizeof(VT) == 8) {
+				return "64-bit floating point";
+			} else {
+				return "floating point";
+			}
 
 		default:
 			assert(0);
@@ -153,12 +189,22 @@ namespace parameters {
 	}
 
 	template<>
+	const FloatParam::TheEventHandlers FloatParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = DoubleParam_ParamOnModifyFunction<FloatParam>,
+				.on_validate_f = DoubleParam_ParamOnValidateFunction<FloatParam>,
+				.on_parse_f = DoubleParam_ParamOnParseFunction<FloatParam>,
+				.on_format_f = DoubleParam_ParamOnFormatFunction<FloatParam>
+		};
+	}
+
+	template<>
 	const DoubleParam::TheEventHandlers DoubleParam::getTheDefaultEventHandlers() {
 		return {
-				.on_modify_f = DoubleParam_ParamOnModifyFunction,
-				.on_validate_f = DoubleParam_ParamOnValidateFunction,
-				.on_parse_f = DoubleParam_ParamOnParseFunction,
-				.on_format_f = DoubleParam_ParamOnFormatFunction
+				.on_modify_f = DoubleParam_ParamOnModifyFunction<DoubleParam>,
+				.on_validate_f = DoubleParam_ParamOnValidateFunction<DoubleParam>,
+				.on_parse_f = DoubleParam_ParamOnParseFunction<DoubleParam>,
+				.on_format_f = DoubleParam_ParamOnFormatFunction<DoubleParam>
 		};
 	}
 
