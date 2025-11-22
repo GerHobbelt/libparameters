@@ -8,7 +8,8 @@
 
 namespace parameters {
 
-	
+#if 0
+
 	void ParamUtils::PrintParams(FILE *fp, const ParamsVectorSet *member_params, bool print_info) {
 		int num_iterations = (member_params == nullptr) ? 1 : 2;
 		// When printing to stdout info text is included.
@@ -61,6 +62,8 @@ namespace parameters {
 			fprintf(fp, "%s", stream.str().c_str());
 		}
 	}
+
+#endif
 
 
 }	// namespace

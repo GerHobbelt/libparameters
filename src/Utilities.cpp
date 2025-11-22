@@ -10,6 +10,8 @@
 namespace parameters {
 
 
+#if 0
+
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//
@@ -458,4 +460,8 @@ namespace parameters {
 		return SetParam(name, value, pvec);
 	}
 
+
+#endif
+
+	
 }  // namespace

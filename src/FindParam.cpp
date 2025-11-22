@@ -30,6 +30,7 @@ namespace parameters {
 		return nullptr;
 	}
 
+#if 0
 
 	bool ParamUtils::SetParam(const char *name, const char *value, ParamsVectorSet *member_params) {
 		// Look for the parameter among string parameters.
@@ -115,6 +116,8 @@ namespace parameters {
 		}
 		return false;
 	}
+
+#endif
 
 
 

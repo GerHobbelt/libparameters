@@ -279,15 +279,15 @@ namespace parameters {
 
 				for (ParamPtr p : info.params) {
 					auto stats = p->access_counts();
-					if (stats.prev_sum_reading > 0)
+					if (stats.reading > 0)
 					{
 						count++;
 						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
-						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.prev_sum_writing)], clip(stats.prev_sum_writing));
-						if (acc(stats.prev_sum_writing) == 0)
+						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
+						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
-						std::string read_msg = fmt::format("{}{:4}", read_access[acc(stats.prev_sum_reading)], clip(stats.prev_sum_reading));
-						if (acc(stats.prev_sum_reading) == 0)
+						std::string read_msg = fmt::format("{}{:4}", read_access[acc(stats.reading)], clip(stats.reading));
+						if (acc(stats.reading) == 0)
 							read_msg = ".    ";
 						std::string msg = fmt::format("* {:.<60} {:10} {}{} {:10} = {}\n", p->name_str(), sections[section], write_msg, read_msg, type_as_str(p->type()), p->formatted_value_str());
 						listmsg += msg;
@@ -335,12 +335,12 @@ namespace parameters {
 
 				for (ParamPtr p : info.params) {
 					auto stats = p->access_counts();
-					if (stats.prev_sum_reading <= 0)
+					if (stats.reading <= 0)
 					{
 						count++;
 						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
-						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.prev_sum_writing)], clip(stats.prev_sum_writing));
-						if (acc(stats.prev_sum_writing) == 0)
+						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
+						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
 						const char *read_msg = ".    ";
 						std::string msg = fmt::format("* {:.<60} {:10} {}{} {:10} = {}\n", p->name_str(), sections[section], write_msg, read_msg, type_as_str(p->type()), p->formatted_value_str());
