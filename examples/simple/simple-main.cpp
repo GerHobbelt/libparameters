@@ -26,9 +26,23 @@ int main(void) {
 	IntParam flag2(999, "f2", "bla bla bla bla", ParamsManager());
 	StringParam flag3("bugger", "f3", "bla bla bla bla", ParamsManager());
 
-	flag1 = true;
+	flag1.set_value("Yes");
+	flag1.set_value("True");
+	flag1.set_value("1");
+
 	flag2.set_value("1234");
-	flag3 = "default";
+	flag2.set_value("-55");
+	flag2.set_value("+123456789");
+
+	flag3.set_value("fut");
+
+	flag1 = true;
+	flag2 = 1234;
+	flag3 = "woo";
+
+	flag1.set_raw_value(true);
+	flag2.set_raw_value(7);
+	flag3.set_raw_value("bagger");
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n\n", flag1.value(), flag2.value(), flag3.value());
 	return 0;

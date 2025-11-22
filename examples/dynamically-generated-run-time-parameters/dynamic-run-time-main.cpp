@@ -90,27 +90,46 @@ app.exe  sibds hello 42 Y 3.1415 "world! (A longer message will follow maybe lat
 			}
 			std::string varname = std::format("var_{}_{}", item_spec, i);
 			auto value = argv[1 + i];
-			auto [p, err] = vecA.add(typ, value, varname.c_str(), "<nothing>");
+			// auto [p, err] = vecA.add(typ, value, varname.c_str(), "<nothing>");
+			// ^^^^^^^^^^^^^ structured binding (https://en.cppreference.com/w/cpp/language/structured_binding.html) doesn't work with non-public struct data members.
+			auto ref = vecA.add(typ, value, varname.c_str(), "<nothing>");
+			auto* p = ref.variable_ptr;
+			auto err = ref.error_msg();
 			switch (typ) {
 			case ParamType::INT_PARAM:
-				int_vars.push_back(&p->cast_as<IntParam>());
-				vecB.add<IntParam>(value, varname.c_str(), "<nothing>");
-				int_vars.push_back(vecB.add<IntParam>(value, varname.c_str(), "<nothing>"));
+			{
+				IntParam &ivr = p->cast_as<IntParam>();
+				int_vars.push_back(&ivr);
+				auto ref = vecB.add(ivr.value(), varname.c_str(), "<nothing>");
+				int_vars.push_back(ref.value_or_throw_on_error());
+			}
 				break;
 
 			case ParamType::BOOL_PARAM:
-				flg_vars.push_back(p.cast_as<BoolParam>());
-				flg_vars.push_back(vecB.add<BoolParam>(value, varname.c_str(), "<nothing>"));
+			{
+				BoolParam &ivr = p->cast_as<BoolParam>();
+				flg_vars.push_back(&ivr);
+				auto ref = vecB.add(ivr.value(), varname.c_str(), "<nothing>");
+				flg_vars.push_back(ref.value_or_throw_on_error());
+			}
 				break;
 
 			case ParamType::DOUBLE_PARAM:
-				dbl_vars.push_back(p.cast_as<DoubleParam>());
-				dbl_vars.push_back(vecB.add<DoubleParam>(value, varname.c_str(), "<nothing>"));
+			{
+				DoubleParam &ivr = p->cast_as<DoubleParam>();
+				dbl_vars.push_back(&ivr);
+				auto ref = vecB.add(ivr.value(), varname.c_str(), "<nothing>");
+				dbl_vars.push_back(ref.value_or_throw_on_error());
+			}
 				break;
 
 			case ParamType::STRING_PARAM:
-				str_vars.push_back(p.cast_as<StringParam>());
-				str_vars.push_back(vecB.add<StringParam>(value, varname.c_str(), "<nothing>"));
+			{
+				StringParam &ivr = p->cast_as<StringParam>();
+				str_vars.push_back(&ivr);
+				auto ref = vecB.add(ivr.value(), varname.c_str(), "<nothing>");
+				str_vars.push_back(ref.value_or_throw_on_error());
+			}
 				break;
 
 			default:
@@ -133,7 +152,7 @@ app.exe  sibds hello 42 Y 3.1415 "world! (A longer message will follow maybe lat
 			all_vars.push_back(v);
 		}
 
-		ParamsVectorSet collective({vecA, vecB});
+		ParamsVectorSet collective({&vecA, &vecB});
 
 		// no update/access all the variables through various inroads:
 		auto list = collective.as_list();
@@ -167,7 +186,7 @@ app.exe  sibds hello 42 Y 3.1415 "world! (A longer message will follow maybe lat
 	}
 
 	{
-		ParamsVectorSet collective({vecA, vecB});
+		ParamsVectorSet collective({&vecA, &vecB});
 		for (auto v : collective.as_list()) {
 			std::cout << std::format("RECHECK: Parameter:  {} [{}] = {}  (from default: {})\n", v->name_str(), v->value_type_str(), v->raw_value_str(), v->raw_default_value_str());
 		}
