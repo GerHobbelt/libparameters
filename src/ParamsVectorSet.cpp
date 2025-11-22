@@ -21,7 +21,9 @@ namespace parameters {
 
 	ParamsVectorSet::ParamsVectorSet(std::initializer_list<ParamsVector *> vecs) {
 		for (ParamsVector *i : vecs) {
-			add(i);
+			if (i != nullptr) {
+				add(i);
+			}
 		}
 	}
 
@@ -30,17 +32,22 @@ namespace parameters {
 	}
 
 	void ParamsVectorSet::add(ParamsVector *vec_ref) {
-		collection_.push_back(vec_ref);
+		if (vec_ref != nullptr) {
+			collection_.push_back(vec_ref);
+		}
 	}
 
 	void ParamsVectorSet::add(std::initializer_list<ParamsVector *> vecs) {
 		for (ParamsVector *i : vecs) {
-			add(i);
+			if (i != nullptr) {
+				add(i);
+			}
 		}
 	}
 
 	void ParamsVectorSet::add(const ParamsVectorSet &vecset_ref) {
 		for (ParamsVector *i : vecset_ref.collection_) {
+			assert(i != nullptr);
 			add(i);
 		}
 	}
@@ -48,6 +55,7 @@ namespace parameters {
 		if (vecset_ref == nullptr)
 			return;
 		for (ParamsVector *i : vecset_ref->collection_) {
+			assert(i != nullptr);
 			add(i);
 		}
 	}

@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+//#include <array>
 #include <unordered_map>
 #include <initializer_list>
 
@@ -118,12 +119,19 @@ namespace parameters {
 	public:
 		ParamsVectorSet();
 		ParamsVectorSet(std::initializer_list<ParamsVector *> vecs);
+		//ParamsVectorSet(std::initializer_list<ParamsVector &> vecs); -- implementing this one produces error C2528: 'abstract declarator': you cannot create a pointer to a reference
+		//ParamsVectorSet(std::array<ParamsVector &> vecs);
+		//ParamsVectorSet(std::vector<ParamsVector &> vecs);
 
 		~ParamsVectorSet();
 
 		void add(ParamsVector &vec_ref);
 		void add(ParamsVector *vec_ref);
 		void add(std::initializer_list<ParamsVector *> vecs);
+		//void add(std::initializer_list<ParamsVector &> vecs); -- implementing this one produces error C2528: 'abstract declarator': you cannot create a pointer to a reference
+		//void add(std::array<ParamsVector &> vecs);
+		//void add(std::vector<ParamsVector &> vecs);
+
 		void add(const ParamsVectorSet &vecset_ref);
 		void add(const ParamsVectorSet *vecset_ref);
 

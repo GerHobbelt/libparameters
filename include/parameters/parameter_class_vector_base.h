@@ -192,6 +192,12 @@ public:
 		virtual bool set_value(string_buffer_view v) override;
 		virtual bool set_value(std::string_view v) override;
 		using ParentClassType::set_value;
+		virtual bool set_value(const std::vector<const char *> &v);
+		virtual bool set_value(const std::vector<std::string_view> &v);
+		virtual bool set_value(const std::vector<std::string> &v);
+		virtual bool set_value(std::initializer_list<const char *> v);
+		virtual bool set_value(std::initializer_list<std::string_view> v);
+		virtual bool set_value(std::initializer_list<std::string> v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
 		using ParentClassType::operator=;

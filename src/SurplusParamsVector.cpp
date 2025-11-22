@@ -69,7 +69,7 @@ namespace parameters {
 		add(param);
 		return param;
 	}
-	Result<IntSetParam> SurplusParamsVector::add(const std::vector<int> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
+	Result<IntSetParam> SurplusParamsVector::add(const std::vector<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
 		IntSetParam *param = new IntSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
 		add(param);
 		return param;

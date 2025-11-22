@@ -117,6 +117,105 @@ namespace parameters {
 	}
 
 	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(const std::vector<const char *> &va) {
+		VecT(T) vv;
+		reset_fault();
+		for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+			auto v = va[pos];
+			std::string vs(v == nullptr ? "" : v);
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(const std::vector<std::string_view> &va) {
+		VecT(T) vv;
+		reset_fault();
+		for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+			auto v = va[pos];
+			std::string vs(v.data() == nullptr ? "" : v);
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(const std::vector<std::string> &va) {
+		VecT(T) vv;
+		reset_fault();
+		for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+			std::string vs = va[pos];
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(std::initializer_list<const char *> va) {
+		VecT(T) vv;
+		reset_fault();
+		unsigned int pos = 0;
+		for (const char * v : va) {
+			std::string vs(v == nullptr ? "" : v);
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			pos++;
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(std::initializer_list<std::string_view> va) {
+		VecT(T) vv;
+		reset_fault();
+		unsigned int pos = 0;
+		for (std::string_view v : va) {
+			std::string vs(v.data() == nullptr ? "" : v);
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			pos++;
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+	TEMPLATE_PRELUDE
+	bool TEMPLATE_CLASS::set_value(std::initializer_list<std::string> va) {
+		VecT(T) vv;
+		reset_fault();
+		unsigned int pos = 0;
+		for (std::string vs : va) {
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			pos++;
+		}
+		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+		if (!has_faulted()) {
+			return set_raw_value(vv);
+		}
+		return has_faulted();
+	}
+
+
+	TEMPLATE_PRELUDE
 	bool TEMPLATE_CLASS::set_raw_value(const VecT(T) &val) {
 		reset_fault();
 

@@ -269,6 +269,13 @@ namespace parameters {
 				throw std::invalid_argument(error_msg());
 			}
 		}
+
+		T* value_or_throw_on_error(void) const {
+			if (variable_ptr != nullptr) {
+				return variable_ptr;
+			}
+			throw std::invalid_argument(error_msg());
+		}
 	};
 
 	// --------------------------------------------------------------------------------------------------
