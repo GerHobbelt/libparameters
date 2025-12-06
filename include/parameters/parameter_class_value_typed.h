@@ -201,7 +201,11 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(ValueTypedParam, const char *value);
+		// resolve value '0' as of type T instead of as a `const char *` nullptr: '0' causes umbiguity compiler errors
+		// if we don't deal with this value specially in our constructors:
+		// https://stackoverflow.com/questions/57101872/literal-0-being-a-valid-candidate-for-int-and-const-string-overloads-causes-a
+		// Hence we use some type_traits-based templated constructor generation in the macros below:
+		MK_EXPLICIT_CONSTRUCTORS(ValueTypedParam, const char *value);
 		MK_CONSTRUCTORS(ValueTypedParam, T value);
 		MK_EXPLICIT_CONSTRUCTORS(ValueTypedParam, T *value);
 

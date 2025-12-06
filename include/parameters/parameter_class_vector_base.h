@@ -212,7 +212,7 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(VectorTypedParam, const char *value);
+		MK_EXPLICIT_CONSTRUCTORS(VectorTypedParam, const char *value);
 		MK_CONSTRUCTORS(VectorTypedParam, const VecT &value);
 		MK_EXPLICIT_CONSTRUCTORS(VectorTypedParam, const VecT *value);
 		MK_CONSTRUCTORS(VectorTypedParam, const initializer_list& value);

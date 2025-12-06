@@ -209,9 +209,35 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(SmallValueTypedParam, const char *value);
+		//MK_NON_NULL_VALUE_CONSTRUCTORS(SmallValueTypedParam, const char *value);
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, const char *> ,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
+		{ /* static_assert(value != nullptr, "value argument cannot be nullptr or 0"); */ }
+
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, T *> ,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
+		{ /* static_assert(value != nullptr, "value argument cannot be nullptr or 0"); */ }
+
 		MK_CONSTRUCTORS(SmallValueTypedParam, T value);
-		MK_EXPLICIT_CONSTRUCTORS(SmallValueTypedParam, T *value);
+		//MK_NON_NULL_VALUE_CONSTRUCTORS(SmallValueTypedParam, T *value);
 
 		static constexpr ParamType type() noexcept;
 

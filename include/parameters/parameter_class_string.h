@@ -201,9 +201,9 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(StringTypedParam, const char *value);
+		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const char *value);
 		MK_CONSTRUCTORS(StringTypedParam, const T &value);
-		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
+		//MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
 
 		static constexpr ParamType type() noexcept;
 

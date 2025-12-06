@@ -202,7 +202,7 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(RefTypedParam, const char *value);
+		MK_EXPLICIT_CONSTRUCTORS(RefTypedParam, const char *value);
 		MK_CONSTRUCTORS(RefTypedParam, const T &value);
 		MK_EXPLICIT_CONSTRUCTORS(RefTypedParam, const T *value);
 
