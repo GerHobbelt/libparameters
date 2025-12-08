@@ -47,6 +47,11 @@ namespace parameters {
 #endif
 
 	TEMPLATE_PRELUDE
+	TEMPLATE_CLASS::~StringTypedParam()
+	{
+	}
+
+	TEMPLATE_PRELUDE
 	/* static */ constexpr ParamType TEMPLATE_CLASS::type() noexcept {
 		return ClassTypeId;
 	}

@@ -39,7 +39,7 @@ namespace {
 
 	// plus the parameter type template instantiation itself: very handy using `using`:
 
-	using SampleObjParam = RefTypedParam<SampleObjType, SampleObjAssistantType>;
+	using SampleObjParam = RefTypedParam<SampleObjType, SampleObjAssistantType, ::parameters::CustomParamTypeId(+3)>;
 
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
@@ -70,7 +70,7 @@ namespace {
 	// plus a little hacky 'me iz empty/zero value' for use in the constructors below:
 	static const SampleObjType nil{};
 
-}  // namespace
+//}  // namespace
 
 
 
@@ -81,7 +81,7 @@ namespace {
 //
 
 
-namespace parameters {
+//namespace parameters {
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -314,7 +314,7 @@ namespace parameters {
 	////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-}  // namespace parameters
+//}  // namespace parameters
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -325,7 +325,7 @@ namespace parameters {
 // back in our own anonymous namespace, *use* this new parameter type...
 //
 
-namespace {
+//namespace {
 
 	// declare a parameter instance (variable) and hook it up to the global set:
 	SampleObjParam bugger1("", SampleObjAssistantType(), "bugger_it_millenium_hand_and_shrimp", "bla bla bla bla", GlobalParams());

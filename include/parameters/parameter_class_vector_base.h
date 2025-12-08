@@ -49,7 +49,7 @@ namespace parameters {
 		struct TheEventHandlers;
 
 	protected:
-		VectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO, ParamType type = ClassTypeId);
+		VectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId);
 
 	public:
 		virtual ~VectorTypedParam();
@@ -356,9 +356,9 @@ public:
 // --------------------------------------------------------------------------------------------------
 
 // remove the macros to help set up the member prototypes
-#define PARAM_TEMPLATES_IMPLEMENTATION
+#ifdef PARAM_TEMPLATES_IMPLEMENTATION
 #include <parameters/impl/parameter_class_vector_base_impl.h>
-#undef PARAM_TEMPLATES_IMPLEMENTATION
+#endif
 
 #include <parameters/sourceref_defend.h>
 

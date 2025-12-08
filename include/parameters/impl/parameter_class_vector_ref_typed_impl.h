@@ -66,6 +66,11 @@ namespace parameters {
 	}
 
 	TEMPLATE_PRELUDE
+	TEMPLATE_CLASS::~ValueTypedParam()
+	{
+	}
+
+	TEMPLATE_PRELUDE
 	/* static */ constexpr ParamType TEMPLATE_CLASS::type() noexcept {
 		return ClassTypeId;
 	}

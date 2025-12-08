@@ -511,9 +511,9 @@ public:
 // --------------------------------------------------------------------------------------------------
 
 // remove the macros to help set up the member prototypes
-#define PARAM_TEMPLATES_IMPLEMENTATION
+#ifdef PARAM_TEMPLATES_IMPLEMENTATION
 #include <parameters/impl/parameter_class_base_impl.h>
-#undef PARAM_TEMPLATES_IMPLEMENTATION
+#endif
 
 #include <parameters/sourceref_defend.h>
 

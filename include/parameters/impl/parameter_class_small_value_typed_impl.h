@@ -1,5 +1,5 @@
 
-#ifdef PARAM_TEMPLATES_IMPLEMENTATION
+//#ifdef PARAM_TEMPLATES_IMPLEMENTATION
 
 #include <parameters/sourceref_defstart.h>
 
@@ -23,6 +23,11 @@ namespace parameters {
 	{
 		b_value_ = value;
 		b_default_ = value;
+	}
+
+	TEMPLATE_PRELUDE
+	TEMPLATE_CLASS::~SmallValueTypedParam()
+	{
 	}
 
 	TEMPLATE_PRELUDE
@@ -126,4 +131,4 @@ namespace parameters {
 
 #include <parameters/sourceref_defend.h>
 
-#endif
+//#endif

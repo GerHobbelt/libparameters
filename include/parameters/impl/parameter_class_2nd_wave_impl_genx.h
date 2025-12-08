@@ -8,6 +8,7 @@
 
 namespace parameters {
 
+#if 0
 	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 	// When no source vector is specified, or when the source vector does not specify this
 	// particular parameter, then our value is reset to the default value which was
@@ -23,6 +24,7 @@ namespace parameters {
 		}
 		set_raw_value(T(b_default_), PARAM_VALUE_IS_RESET, nullptr);
 	}
+#endif
 
 } // namespace tesseract
 
