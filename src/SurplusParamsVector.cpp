@@ -74,18 +74,18 @@ namespace parameters {
 		add(param);
 		return param;
 	}
-	Result<BoolSetParam> SurplusParamsVector::add(const std::vector<bool> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
-		BoolSetParam *param = new BoolSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
+	Result<BoolSetParam> SurplusParamsVector::add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
+		BoolSetParam *param = new BoolSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<DoubleSetParam> SurplusParamsVector::add(const std::vector<double> value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
-		DoubleSetParam *param = new DoubleSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
+	Result<DoubleSetParam> SurplusParamsVector::add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
+		DoubleSetParam *param = new DoubleSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<StringSetParam> SurplusParamsVector::add(const std::vector<std::string> &value, const BasicVectorParamParseAssistant &assistant, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
-		StringSetParam *param = new StringSetParam(value, assistant, name, comment, *this, state, assistant, userdef_handlers);
+	Result<StringSetParam> SurplusParamsVector::add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
+		StringSetParam *param = new StringSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}

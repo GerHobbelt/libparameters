@@ -99,7 +99,7 @@ namespace parameters {
 		std::cout << std::format("\n\nParameter values:\n\n  flag4 = {}\n  flag5 = {}\n  flag6 = \"{}\"\n\n", flag4.value(), flag5.value(), flag6.value());
 
 
-		std::cout << std::format("\n\n... and then the globals:\n\n  a --> {}\n        {}  /  {}  /  {}\n\n", a.str(), a(), std::string(a), a.value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY));
+		std::cout << std::format("\n\n... and then the globals:\n\n  a --> {}\n        {}  /  {}  /  {}\n\n", a.str(), a(), std::string(a ? "true" : "false"), a.value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY));
 	}
 
 } // namespace 

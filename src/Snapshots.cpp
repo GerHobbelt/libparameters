@@ -130,22 +130,22 @@ namespace parameters {
 			switch (p->type()) {
 			case INT_PARAM: {
 				IntParam *ip = reinterpret_cast<IntParam *>(p);
-				ip->set_value(std::get<int32_t>(datum.value));
+				ip->set_raw_value(std::get<int32_t>(datum.value));
 			} break;
 
 			case BOOL_PARAM: {
 				BoolParam *ip = reinterpret_cast<BoolParam *>(p);
-				ip->set_value(std::get<bool>(datum.value));
+				ip->set_raw_value(std::get<bool>(datum.value));
 			} break;
 
 			case DOUBLE_PARAM: {
 				DoubleParam *ip = reinterpret_cast<DoubleParam *>(p);
-				ip->set_value(std::get<double>(datum.value));
+				ip->set_raw_value(std::get<double>(datum.value));
 			} break;
 
 			case STRING_PARAM: {
 				StringParam *ip = reinterpret_cast<StringParam *>(p);
-				ip->set_value(std::get<std::string>(datum.value));
+				ip->set_raw_value(std::get<std::string>(datum.value));
 			} break;
 
 			default: {

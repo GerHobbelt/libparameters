@@ -145,6 +145,7 @@ namespace parameters {
 		return set_value(view);
 	}
 
+#if 0
 	void Param::operator=(const char *value) {
 		set_value(value);
 	}
@@ -158,6 +159,7 @@ namespace parameters {
 	void Param::operator=(std::string_view value) {
 		set_value(value);
 	}
+#endif
 
 	void Param::ResetToDefault(const ParamsVectorSet &source_vec) {
 		ResetToDefault(&source_vec);

@@ -165,21 +165,21 @@ namespace parameters {
 			std::vector<ParamPtr> params = vec->as_list();
 			std::sort(params.begin(), params.end(), [](const ParamPtr& a, const ParamPtr& b)
 			{
-				int rv = sign_of_diff(a->is_init(), b->is_init());
-				if (rv == 0)
-				{
-					rv = sign_of_diff(b->is_debug(), a->is_debug());
-					if (rv == 0)
-					{
-						rv = strcmp(b->name_str(), a->name_str());
+				//int rv = sign_of_diff(a->is_init(), b->is_init());
+				//if (rv == 0)
+				//{
+					//rv = sign_of_diff(b->is_debug(), a->is_debug());
+					//if (rv == 0)
+					//{
+						int rv = strcmp(b->name_str(), a->name_str());
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
 							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
-					}
-				}
+					//}
+				//}
 				return (rv >= 0);
 			});
 
@@ -239,21 +239,21 @@ namespace parameters {
 			// sort the parameters by name, per vectorset / section:
 			std::sort(info.params.begin(), info.params.end(), [](const ParamPtr& a, const ParamPtr& b)
 			{
-				int rv = sign_of_diff(a->is_init(), b->is_init());
-				if (rv == 0)
-				{
-					rv = sign_of_diff(b->is_debug(), a->is_debug());
-					if (rv == 0)
-					{
-						rv = strcmp(b->name_str(), a->name_str());
+				//int rv = sign_of_diff(a->is_init(), b->is_init());
+				//if (rv == 0)
+				//{
+					//rv = sign_of_diff(b->is_debug(), a->is_debug());
+					//if (rv == 0)
+					//{
+						int rv = strcmp(b->name_str(), a->name_str());
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
 							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
-					}
-				}
+					//}
+				//}
 				return (rv >= 0);
 			});
 		}
@@ -282,7 +282,7 @@ namespace parameters {
 					if (stats.reading > 0)
 					{
 						count++;
-						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
+						int section = 0; // | ((int)p->is_init()) | (2 * (int)p->is_debug());
 						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
 						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
@@ -301,7 +301,7 @@ namespace parameters {
 					if (stats.reading > 0)
 					{
 						count++;
-						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
+						int section = 0; // | ((int)p->is_init()) | (2 * (int)p->is_debug());
 						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
 						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
@@ -338,7 +338,7 @@ namespace parameters {
 					if (stats.reading <= 0)
 					{
 						count++;
-						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
+						int section = 0; // | ((int)p->is_init()) | (2 * (int)p->is_debug());
 						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
 						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
@@ -355,7 +355,7 @@ namespace parameters {
 					if (stats.reading <= 0)
 					{
 						count++;
-						int section = ((int)p->is_init()) | (2 * (int)p->is_debug());
+						int section = 0; // | ((int)p->is_init()) | (2 * (int)p->is_debug());
 						std::string write_msg = fmt::format("{}{:4}", write_access[acc(stats.writing)], clip(stats.writing));
 						if (acc(stats.writing) == 0)
 							write_msg = ".    ";
