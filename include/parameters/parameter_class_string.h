@@ -201,9 +201,37 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const char *value);
-		MK_CONSTRUCTORS(StringTypedParam, const T &value);
-		//MK_EXPLICIT_CONSTRUCTORS(StringTypedParam, const T *value);
+		MK_CONSTRUCTORS(StringTypedParam, const T &);
+#if 01
+		MK_NON_NULLPTR_STRING_PTR_CONSTRUCTORS(StringTypedParam, const char *);
+		MK_NON_NULLPTR_VALUE_PTR_CONSTRUCTORS(StringTypedParam, const T *);
+#else
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, const char *> ,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
+		{ }
+
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, T *> ,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
+		{ }
+#endif
 
 		static constexpr ParamType type() noexcept;
 

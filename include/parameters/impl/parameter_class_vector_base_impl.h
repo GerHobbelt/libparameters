@@ -25,6 +25,7 @@ namespace parameters {
 		default_ = value;
 	}
 
+#if 0
 	TEMPLATE_PRELUDE
 	/* explicit */ TEMPLATE_CLASS::VectorTypedParam(const VecT(T) *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
@@ -38,6 +39,7 @@ namespace parameters {
 			default_ = {};
 		}
 	}
+#endif
 
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const std::initializer_list<T> &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
@@ -47,6 +49,7 @@ namespace parameters {
 		default_ = value_;
 	}
 
+#if 0
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::VectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)):
 		TEMPLATE_CLASS::VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
@@ -66,6 +69,7 @@ namespace parameters {
 			default_ = vv;
 		}
 	}
+#endif
 
 	TEMPLATE_PRELUDE
 	/* static */ constexpr ParamType TEMPLATE_CLASS::type() noexcept {

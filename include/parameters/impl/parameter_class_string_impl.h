@@ -35,6 +35,7 @@ namespace parameters {
 	}
 #endif
 
+#if 0
 	TEMPLATE_PRELUDE
 	TEMPLATE_CLASS::StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO_4_IMPL(TEMPLATE_CLASS)) :
 		TEMPLATE_CLASS::StringTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
@@ -43,6 +44,7 @@ namespace parameters {
 		value_ = v;
 		default_ = std::move(v);
 	}
+#endif
 
 	TEMPLATE_PRELUDE
 	/* static */ constexpr ParamType TEMPLATE_CLASS::type() noexcept {

@@ -54,7 +54,7 @@ namespace parameters {
 
 		using ValueType = T;
 
-		using ParentClassType::Param;
+		//using ParentClassType::Param;
 		using ParentClassType::string_buffer_view;
 		using ParentClassType::formatted_value_str;
 		using ParentClassType::raw_value_str;
@@ -201,13 +201,37 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		// resolve value '0' as of type T instead of as a `const char *` nullptr: '0' causes umbiguity compiler errors
-		// if we don't deal with this value specially in our constructors:
-		// https://stackoverflow.com/questions/57101872/literal-0-being-a-valid-candidate-for-int-and-const-string-overloads-causes-a
-		// Hence we use some type_traits-based templated constructor generation in the macros below:
-		MK_EXPLICIT_CONSTRUCTORS(ValueTypedParam, const char *value);
-		MK_CONSTRUCTORS(ValueTypedParam, T value);
-		MK_EXPLICIT_CONSTRUCTORS(ValueTypedParam, T *value);
+		MK_CONSTRUCTORS(ValueTypedParam, T);
+#if 01
+		MK_NON_NULLPTR_STRING_PTR_CONSTRUCTORS(ValueTypedParam, const char *);
+		MK_NON_NULLPTR_VALUE_PTR_CONSTRUCTORS(ValueTypedParam, const T *);
+#else
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, const char []>,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		ValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			ValueTypedParam(T(!value), name, comment, owner, ParamState(), ValueTypedParam::TheEventHandlers())
+		{ }
+
+		template <typename V>
+		requires(
+			std::enable_if_t<
+				std::conjunction<
+					std::is_convertible<V, T *> ,
+					std::negation< std::is_null_pointer<V> >
+				>::type
+				, bool>::value
+		)
+		ValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+			ValueTypedParam(!!value, name, comment, owner, ParamState(), ValueTypedParam::TheEventHandlers())
+		{ }
+#endif
 
 		static constexpr ParamType type() noexcept;
 

@@ -380,10 +380,12 @@ public:
 		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
+#if 0
 		void operator=(const char *value);
 		void operator=(const std::string &value);
 		void operator=(string_buffer_view value);
 		void operator=(std::string_view value);
+#endif
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
