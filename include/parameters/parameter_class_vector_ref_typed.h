@@ -58,11 +58,13 @@ namespace parameters {
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 	public:
 		virtual ~ObjectVectorTypedParam()
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 		using ValueType = VecT;
@@ -197,6 +199,7 @@ public:
 		// and which aren't.
 		virtual std::string value_str(ValueFetchPurpose purpose) const override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 				safe_inc(access_counts_.reading);
 			return event_.on_format_f(*this, value_, default_, purpose);
@@ -212,6 +215,7 @@ public:
 		// generic:
 		virtual bool set_value(const char *v) override
 		{
+			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
 			std::string vs(v == nullptr ? "" : v);
 			VecT vv;
@@ -228,6 +232,7 @@ public:
 		using ParentClassType::set_value;
 		virtual bool set_value(const std::vector<const char *> &va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
@@ -243,6 +248,7 @@ public:
 		}
 		virtual bool set_value(const std::vector<std::string_view> &va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
@@ -258,6 +264,7 @@ public:
 		}
 		virtual bool set_value(const std::vector<std::string> &va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
@@ -272,6 +279,7 @@ public:
 		}
 		virtual bool set_value(std::initializer_list<const char *> va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			unsigned int pos = 0;
@@ -288,6 +296,7 @@ public:
 		}
 		virtual bool set_value(std::initializer_list<std::string_view> va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			unsigned int pos = 0;
@@ -304,6 +313,7 @@ public:
 		}
 		virtual bool set_value(std::initializer_list<std::string> va)
 		{
+			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
 			unsigned int pos = 0;
@@ -329,6 +339,7 @@ public:
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (source_vec != nullptr) {
 				RTP *source = source_vec->find<RTP>(name_str());
 				if (source != nullptr) {
@@ -351,12 +362,14 @@ public:
 		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			value_ = VecT(value);
 			default_ = value_;
 		}
 		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			value_ = value;
 			default_ = value;
 		}
@@ -364,6 +377,7 @@ public:
 		ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			value_ = {};
 			default_ = {};
 
@@ -383,6 +397,7 @@ public:
 		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			if (value != nullptr) {
 				value_ = *value;
 				default_ = *value;
@@ -400,39 +415,48 @@ public:
 		// operator T() const;
 		operator const VecT &() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 		operator const VecT *() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return &value();
 		}
 		// void operator=(T value);
 		void operator=(const VecT &value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
 		void operator=(const VecT *value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value == nullptr ? VecT() : *value);
 		}
 		void operator=(const initializer_list &value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
 
 		const VecT& operator + (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 		const VecT& operator () (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
+			LIBPRMTR_DBG_HIT();
 			return [this](CLI::results_t res) {
+				LIBPRMTR_DBG_HIT();
 				if (res.size() < 1)
 					return false;
 				//this->reset_fault();
@@ -451,16 +475,19 @@ public:
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 		virtual bool empty() const noexcept override
 		{
+			LIBPRMTR_DBG_HIT();
 			return value().empty();
 		}
 
 		bool set_raw_value(const VecT& value)
 		{
+			LIBPRMTR_DBG_HIT();
 			reset_fault();
 
 			safe_inc(access_counts_.writing);
@@ -494,6 +521,7 @@ public:
 		}
 		bool set_raw_value(const initializer_list& v)
 		{
+			LIBPRMTR_DBG_HIT();
 			reset_fault();
 
 			safe_inc(access_counts_.writing);
@@ -562,6 +590,7 @@ public:
 
 		const VecT &value() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			safe_inc(access_counts_.reading);
 			return value_;
 		}

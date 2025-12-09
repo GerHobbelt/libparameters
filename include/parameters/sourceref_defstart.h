@@ -33,84 +33,38 @@
 // --------------------------------------------------------------------------------------------------
 
 
-#define MK_VALUE_CONSTRUCTOR_HEAD(pointer_type)								\
-		template <typename V>												\
-		requires(															\
-			std::enable_if_t<												\
-				std::conjunction<											\
-					std::is_convertible<V, pointer_type> ,					\
-					std::negation< std::is_null_pointer<V> >				\
-				>::type														\
-				, bool>::value												\
-		)
-
-#define MK_VALUE_CONSTRUCTOR_HEAD2()    									\
-		template 															\
-		requires(															\
-			std::enable_if_t<												\
-				std::conjunction<											\
-					std::is_convertible<T, pointer_type> ,					\
-					std::negation< std::is_null_pointer<V> >				\
-				>::type														\
-				, bool>::value												\
-		)
 
 
 #define MK_CONSTRUCTORS(XYZTypedParam, hot_mess, V)																																\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :											\
 	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :													\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :													\
 	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner) :																	\
 	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment, ParamState state) :																		\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
 XYZTypedParam(V value, const char *name, const char *comment) :																						\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
-  {}																																								\
+  {LIBPRMTR_DBG_HIT();}																																								\
 
-
-
-#define MK_EXPLICIT_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																										\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :									\
-	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :										\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												            \
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :										\
-	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner) :															\
-	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamState state) :																\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment) :																				\
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
-  {}																																								\
-explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam))
 
 // resolve value '0' as of type T instead of as a `const char *` nullptr: '0' causes umbiguity compiler errors
 // if we don't deal with this value specially in our constructors:
@@ -154,70 +108,5 @@ explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comme
 // That's why I'd rather do this as a double set of macros, rather than doing it in one-for-both. EFF the code duplication...
 //
 
-#define MK_NON_NULLPTR_STRING_PTR_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																						\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :															\
-	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :																\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :																				\
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :																\
-	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner) :																				\
-	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state) :																					\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment) :																										\
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam))
 
-
-
-
-#define MK_NON_NULLPTR_VALUE_PTR_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																						\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :															\
-	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :																\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :																				\
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :																\
-	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner) :																				\
-	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state) :																					\
-	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment) :																										\
-	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
-  { }																																								\
-MK_VALUE_CONSTRUCTOR_HEAD2(value_arg_decl)																														    \
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam))
 

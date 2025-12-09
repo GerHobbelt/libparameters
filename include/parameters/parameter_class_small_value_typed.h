@@ -61,11 +61,13 @@ namespace parameters {
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 	public:
 		virtual ~SmallValueTypedParam()
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 		using ValueType = T;
@@ -197,6 +199,7 @@ public:
 		// and which aren't.
 		virtual std::string value_str(ValueFetchPurpose purpose) const override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 				safe_inc(access_counts_.reading);
 			return event_.on_format_f(*this, T(b_value_), T(b_default_), purpose);
@@ -206,6 +209,7 @@ public:
 		// generic:
 		virtual bool set_value(const char *v) override
 		{
+			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
 			std::string vs(v == nullptr ? "" : v);
 			T vv;
@@ -232,6 +236,7 @@ public:
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (source_vec != nullptr) {
 				RTP *source = source_vec->find<RTP>(name_str());
 				if (source != nullptr) {
@@ -255,6 +260,7 @@ public:
 		SmallValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			b_value_ = value;
 			b_default_ = value;
 		}
@@ -262,6 +268,7 @@ public:
 		SmallValueTypedParam(nullptr_t, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			b_value_ = {};
 			b_default_ = {};
 		}
@@ -270,6 +277,7 @@ public:
 		SmallValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			b_value_ = {};
 			b_default_ = {};
 
@@ -289,6 +297,7 @@ public:
 		SmallValueTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			if (value != nullptr) {
 				b_value_ = *value;
 				b_default_ = *value;
@@ -305,6 +314,7 @@ public:
 
 		operator T() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
@@ -312,6 +322,7 @@ public:
 
 		void operator=(const T value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
 		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
@@ -319,17 +330,21 @@ public:
 
 		const T operator + (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 		const T operator () (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
+			LIBPRMTR_DBG_HIT();
 			return [this](CLI::results_t res) {
+				LIBPRMTR_DBG_HIT();
 				if (res.size() != 1)
 					return false;
 #if 0
@@ -355,16 +370,19 @@ public:
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override
 		{
+			LIBPRMTR_DBG_HIT();
 			return value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_4_USE); // value();
 		}
 
 		virtual bool empty() const noexcept override
 		{
+			LIBPRMTR_DBG_HIT();
 			return (T(b_value_) == T(b_default_)); // value().empty();
 		}
 
 		bool set_raw_value(const T v)
 		{
+			LIBPRMTR_DBG_HIT();
 			reset_fault();
 
 			T value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
@@ -424,6 +442,7 @@ public:
 
 		T value() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			safe_inc(access_counts_.reading);
 			return T(b_value_);
 		}

@@ -65,6 +65,7 @@ namespace parameters {
 			std::enable_if_t<is_parameter_type<T, T>::value, bool> = true>
 		T* as_ptr(void)
 		{
+			LIBPRMTR_DBG_HIT();
 			if (!this->is_type_of(T::type())) {
 				return nullptr;
 			}
@@ -79,6 +80,7 @@ namespace parameters {
 			std::enable_if_t<is_parameter_type<T, T>::value, bool> = true>
 		T& cast_as(void)
 		{
+			LIBPRMTR_DBG_HIT();
 			T* p = this->as_ptr<T>();
 			if (p == nullptr) {
 				throw std::invalid_argument("parameter is not of required type");
@@ -446,6 +448,7 @@ public:
 		virtual bool set_value(std::string_view v) = 0;
 		bool set_value(const std::string &v)
 		{
+			LIBPRMTR_DBG_HIT();
 			return set_value(std::string_view{v});
 		}
 
@@ -455,23 +458,28 @@ public:
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
 		void operator=(const char *value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_value(value);
 		}
 		void operator=(const std::string &value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_value(value);
 		}
 		void operator=(string_buffer_view value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_value(value);
 		}
 		void operator=(std::string_view value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_value(value);
 		}
 
 		const std::string operator + (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
 		}
 
@@ -482,6 +490,7 @@ public:
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) = 0;
 		void ResetToDefault(const ParamsVectorSet &source_vec)
 		{
+			LIBPRMTR_DBG_HIT();
 			ResetToDefault(&source_vec);
 		}
 

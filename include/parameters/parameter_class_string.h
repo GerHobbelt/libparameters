@@ -54,11 +54,13 @@ namespace parameters {
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 	public:
 		virtual ~StringTypedParam()
 		{
+			LIBPRMTR_DBG_HIT();
 		}
 
 		using ValueType = T;
@@ -190,6 +192,7 @@ public:
 		// and which aren't.
 		virtual std::string value_str(ValueFetchPurpose purpose) const override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (purpose == VALSTR_PURPOSE_DATA_4_USE)
 				safe_inc(access_counts_.reading);
 			return event_.on_format_f(*this, value_, default_, purpose);
@@ -199,6 +202,7 @@ public:
 		// generic:
 		virtual bool set_value(const char *v) override
 		{
+			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
 			std::string vs(v == nullptr ? "" : v);
 			T vv;
@@ -225,6 +229,7 @@ public:
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override
 		{
+			LIBPRMTR_DBG_HIT();
 			if (source_vec != nullptr) {
 				RTP *source = source_vec->find<RTP>(name_str());
 				if (source != nullptr) {
@@ -247,12 +252,14 @@ public:
 		StringTypedParam(const T &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: StringTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			value_ = value;
 			default_ = value;
 		}
 		StringTypedParam(nullptr_t, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: StringTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 			value_ = {};
 			default_ = {};
 		}
@@ -260,6 +267,7 @@ public:
 		StringTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: StringTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 #if 0
 			T v(value == nullptr ? "" : value);
 			value_ = v;
@@ -285,6 +293,7 @@ public:
 		StringTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: StringTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
+			LIBPRMTR_DBG_HIT();
 #if 0
 			T v = (value == nullptr ? T("") : *value);
 			value_ = v;
@@ -308,35 +317,43 @@ public:
 		// operator T() const;
 		operator const T &() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 		operator const T *() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return &value();
 		}
 		// void operator=(T value);
 		void operator=(const T &value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
 		void operator=(const T *value)
 		{
+			LIBPRMTR_DBG_HIT();
 			set_raw_value(value == nullptr ? T("") : *value);
 		}
 
 		const T& operator + (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 		const T& operator () (void) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
+			LIBPRMTR_DBG_HIT();
 			return [this](CLI::results_t res) {
+				LIBPRMTR_DBG_HIT();
 				if (res.size() != 1)
 					return false;
 				return this->set_value(res[0]);
@@ -353,11 +370,13 @@ public:
 		//virtual const char* c_str() const override;
 		virtual std::string str() const override
 		{
+			LIBPRMTR_DBG_HIT();
 			return value();
 		}
 
 		virtual bool empty() const noexcept override
 		{
+			LIBPRMTR_DBG_HIT();
 			return value().empty();
 		}
 
@@ -378,6 +397,7 @@ public:
 
 		bool contains(const std::string &s) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 #if CPP_HAS_STRING_CONTAINS
 			return value().contains(s);
 #else
@@ -388,6 +408,7 @@ public:
 		}
 		bool contains(char ch) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 #if CPP_HAS_STRING_CONTAINS
 			return value().contains(ch);
 #else
@@ -398,6 +419,7 @@ public:
 		}
 		bool contains(const char *s) const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 #if CPP_HAS_STRING_CONTAINS
 			return value().contains(s);
 #else
@@ -409,6 +431,7 @@ public:
 
 		bool set_raw_value(const T& v)
 		{
+			LIBPRMTR_DBG_HIT();
 			reset_fault();
 
 			safe_inc(access_counts_.writing);
@@ -468,6 +491,7 @@ public:
 
 		const T &value() const noexcept
 		{
+			LIBPRMTR_DBG_HIT();
 			safe_inc(access_counts_.reading);
 			return value_;
 		}
