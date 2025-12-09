@@ -1,6 +1,13 @@
 
 // Readability helper: reduce noise by using macros to help set up the member prototypes.
 
+
+
+// --------------------------------------------------------------------------------------------------
+
+
+
+
 #define THE_4_HANDLERS_PROTO(type)																		\
       const type::TheEventHandlers& userdef_handlers
 
@@ -26,29 +33,60 @@
 // --------------------------------------------------------------------------------------------------
 
 
-#define MK_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																												\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
+#define MK_VALUE_CONSTRUCTOR_HEAD(pointer_type)								\
+		template <typename V>												\
+		requires(															\
+			std::enable_if_t<												\
+				std::conjunction<											\
+					std::is_convertible<V, pointer_type> ,					\
+					std::negation< std::is_null_pointer<V> >				\
+				>::type														\
+				, bool>::value												\
+		)
+
+#define MK_VALUE_CONSTRUCTOR_HEAD2()    									\
+		template 															\
+		requires(															\
+			std::enable_if_t<												\
+				std::conjunction<											\
+					std::is_convertible<T, pointer_type> ,					\
+					std::negation< std::is_null_pointer<V> >				\
+				>::type														\
+				, bool>::value												\
+		)
+
+
+#define MK_CONSTRUCTORS(XYZTypedParam, hot_mess, V)																																\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :											\
 	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :																	\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :													\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :													\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :													\
 	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner) :																	\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner) :																	\
 	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamState state) :																		\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment, ParamState state) :																		\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment) :																						\
+hot_mess																																				\
+XYZTypedParam(V value, const char *name, const char *comment) :																						\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
   {}																																								\
-XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam))
+
+
 
 #define MK_EXPLICIT_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																										\
 explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :									\
@@ -115,20 +153,6 @@ explicit XYZTypedParam(value_arg_decl value, const char *name, const char *comme
 //
 // That's why I'd rather do this as a double set of macros, rather than doing it in one-for-both. EFF the code duplication...
 //
-
-#define MK_VALUE_CONSTRUCTOR_HEAD(pointer_type)								\
-		template <typename V>												\
-
-/*
-		requires(															\
-			std::enable_if_t<												\
-				std::conjunction<											\
-					std::is_convertible<V, pointer_type> ,					\
-					std::negation< std::is_null_pointer<V> >				\
-				>::type														\
-				, bool>::value												\
-		)
-*/
 
 #define MK_NON_NULLPTR_STRING_PTR_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																						\
 MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \

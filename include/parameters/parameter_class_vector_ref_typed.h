@@ -18,11 +18,12 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <limits>
 #include <any>
 #include <span>
 #include <cassert>
 
-#if 0
+#if 01
 
 #include <parameters/sourceref_defstart.h>
 
@@ -52,12 +53,19 @@ namespace parameters {
 		struct TheEventHandlers;
 
 	protected:
-		ObjectVectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId);
+		ObjectVectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
+			: Param(name, comment, owner, state, type)
+			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		{
+		}
 
 	public:
-		virtual ~ObjectVectorTypedParam();
+		virtual ~ObjectVectorTypedParam()
+		{
+		}
 
 		using ValueType = VecT;
+		using ElementValueType = ElemT;
 
 		using initializer_list = std::initializer_list<ElemT>;
 		
@@ -99,9 +107,9 @@ namespace parameters {
 
 		// -----------------------------------------------------------------------------------------
 
-		VectorTypedParam(const RTP &o) = delete;
-		VectorTypedParam(RTP &&o) = delete;
-		VectorTypedParam(const RTP &&o) = delete;
+		ObjectVectorTypedParam(const RTP &o) = delete;
+		ObjectVectorTypedParam(RTP &&o) = delete;
+		ObjectVectorTypedParam(const RTP &&o) = delete;
 
 		RTP &operator=(const RTP &other) = delete;
 		RTP &operator=(RTP &&other) = delete;
@@ -186,33 +194,198 @@ public:
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
-		virtual std::string value_str(ValueFetchPurpose purpose) const override;
+		virtual std::string value_str(ValueFetchPurpose purpose) const override
+		{
+			if (purpose == VALSTR_PURPOSE_DATA_4_USE)
+				safe_inc(access_counts_.reading);
+			return event_.on_format_f(*this, value_, default_, purpose);
+			/*
+			std::string rv = "\u00AB";
+			rv += value_;
+			rv += "\u00BB";
+			return std::move(rv);
+			*/
+		}
 		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
-		virtual bool set_value(const char *v) override;
+		virtual bool set_value(const char *v) override
+		{
+			unsigned int pos = 0;
+			std::string vs(v == nullptr ? "" : v);
+			VecT vv;
+			reset_fault();
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
 		virtual bool set_value(string_buffer_view v) override;
 		virtual bool set_value(std::string_view v) override;
 		using ParentClassType::set_value;
+		virtual bool set_value(const std::vector<const char *> &va)
+		{
+			VecT vv;
+			reset_fault();
+			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+				auto v = va[pos];
+				std::string vs(v == nullptr ? "" : v);
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
+		virtual bool set_value(const std::vector<std::string_view> &va)
+		{
+			VecT vv;
+			reset_fault();
+			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+				auto v = va[pos];
+				std::string vs(v.data() == nullptr ? "" : v);
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
+		virtual bool set_value(const std::vector<std::string> &va)
+		{
+			VecT vv;
+			reset_fault();
+			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
+				std::string vs = va[pos];
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
+		virtual bool set_value(std::initializer_list<const char *> va)
+		{
+			VecT vv;
+			reset_fault();
+			unsigned int pos = 0;
+			for (const char * v : va) {
+				std::string vs(v == nullptr ? "" : v);
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+				pos++;
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
+		virtual bool set_value(std::initializer_list<std::string_view> va)
+		{
+			VecT vv;
+			reset_fault();
+			unsigned int pos = 0;
+			for (std::string_view v : va) {
+				std::string vs(v.data() == nullptr ? "" : v);
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+				pos++;
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
+		virtual bool set_value(std::initializer_list<std::string> va)
+		{
+			VecT vv;
+			reset_fault();
+			unsigned int pos = 0;
+			for (std::string vs : va) {
+				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+				pos++;
+			}
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				return set_raw_value(vv);
+			}
+			return has_faulted();
+		}
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
+#if 0   // --> this clashes badly with the `operator=` in any derived classes and it's precisely *those* we want this `operator=` to use, so we ditch these!
 		using ParentClassType::operator=;
+#endif
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
-		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override;
+		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) override
+		{
+			if (source_vec != nullptr) {
+				RTP *source = source_vec->find<RTP>(name_str());
+				if (source != nullptr) {
+					set_raw_value(source->value());
+					return;
+				}
+			}
+			set_raw_value(default_);
+		}
 		using ParentClassType::ResetToDefault;
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(ObjectVectorTypedParam, initializer_list&);
-		MK_CONSTRUCTORS(ObjectVectorTypedParam, VecT &);
+		MK_CONSTRUCTORS(ObjectVectorTypedParam, template<bool dummy = true>, const VecT &)
+
+		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
+			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		{
+			value_ = VecT(value);
+			default_ = value_;
+		}
+		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
+			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		{
+			value_ = value;
+			default_ = value;
+		}
 #if 01
-		MK_NON_NULLPTR_STRING_PTR_CONSTRUCTORS(ObjectVectorTypedParam, const char *);
-		MK_NON_NULLPTR_VALUE_PTR_CONSTRUCTORS(ObjectVectorTypedParam, VecT *);
+		ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
+			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		{
+			value_ = {};
+			default_ = {};
+
+			unsigned int pos = 0;
+			std::string vs(value == nullptr ? "" : value);
+			VecT vv;
+			reset_fault();
+			on_parse_f_(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
+			if (!has_faulted()) {
+				// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
+				value_ = vv;
+				default_ = vv;
+			}
+		}
+		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
+			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		{
+			if (value != nullptr) {
+				value_ = *value;
+				default_ = *value;
+			} else {
+				value_ = {};
+				default_ = {};
+			}
+		}
 #else
 		template <typename V>
 		requires(
@@ -241,14 +414,35 @@ public:
 		{ }
 #endif
 
-		static constexpr ParamType type() noexcept;
+		static constexpr ParamType type() noexcept
+		{
+			return ClassTypeId;
+		}
 
 		// operator T() const;
-		operator const VecT &() const noexcept;
-		operator const VecT *() const noexcept;
+		operator const VecT &() const noexcept
+		{
+			return value();
+		}
+		operator const VecT *() const noexcept
+		{
+			return &value();
+		}
 		// void operator=(T value);
-		void operator=(const VecT &value);
-		void operator=(const VecT *value);
+		void operator=(const VecT &value)
+		{
+			set_raw_value(value);
+		}
+		void operator=(const VecT *value)
+		{
+			set_raw_value(value == nullptr ? VecT() : *value);
+		}
+		void operator=(const initializer_list &value)
+		{
+			set_raw_value(value);
+		}
+
+		const VecT& operator + (void) const noexcept;
 
 		const VecT& operator () (void) const noexcept;
 
@@ -271,12 +465,84 @@ public:
 		static const Assistant &cget_assistant();
 
 		//virtual const char* c_str() const override;
-		virtual std::string str() const override;
+		virtual std::string str() const override
+		{
+			return value();
+		}
 
-		virtual bool empty() const noexcept override;
+		virtual bool empty() const noexcept override
+		{
+			return value().empty();
+		}
 
-		bool set_raw_value(const VecT& v);
-		bool set_raw_value(const initializer_list& v);
+		bool set_raw_value(const VecT& value)
+		{
+			reset_fault();
+
+			safe_inc(access_counts_.writing);
+			// ^^^^^^^ --
+			// Our 'writing' statistic counts write ATTEMPTS, in reality.
+			// Any real change is tracked by the 'changing' statistic (see further below)!
+
+			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
+			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
+			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
+			event_.on_validate_f(*this, value_, value, default_);
+			if (!has_faulted()) {
+				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
+				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
+				if (value != value_) {
+					event_.on_modify_f(*this, value_, value, default_);
+					if (!has_faulted()) {
+						if (value != value_) {
+							safe_inc(access_counts_.changing);
+							value_ = value;
+
+							state_.set_to_non_default_value = (value != default_);
+						}
+
+						state_.set = true;
+					}
+				}
+			}
+			// any signaled fault will be visible outside...
+			return has_faulted();
+		}
+		bool set_raw_value(const initializer_list& v)
+		{
+			reset_fault();
+
+			safe_inc(access_counts_.writing);
+			// ^^^^^^^ --
+			// Our 'writing' statistic counts write ATTEMPTS, in reality.
+			// Any real change is tracked by the 'changing' statistic (see further below)!
+
+			VecT value(v);
+
+			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
+			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
+			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
+			event_.on_validate_f(*this, value_, value, default_);
+			if (!has_faulted()) {
+				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
+				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
+				if (value != value_) {
+					event_.on_modify_f(*this, value_, value, default_);
+					if (!has_faulted()) {
+						if (value != value_) {
+							safe_inc(access_counts_.changing);
+							value_ = value;
+
+							state_.set_to_non_default_value = (value != default_);
+						}
+
+						state_.set = true;
+					}
+				}
+			}
+			// any signaled fault will be visible outside...
+			return has_faulted();
+		}
 
 		template <typename U, typename = std::enable_if_t<!std::is_same_v<VecT, std::vector<std::string>>, U>>
 		bool set_raw_value(const std::vector<std::string>& v);
@@ -310,16 +576,60 @@ public:
 		// Incidentally, the fruity thing about it all is that it only errors out for StringParam in params.cpp, while a sane individual would've
 		// reckoned it'd bother all four of them: IntParam, FloatParam, etc.
 
-		const VecT &value() const noexcept;
+		const VecT &value() const noexcept
+		{
+			safe_inc(access_counts_.reading);
+			return value_;
+		}
 
-		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f);
-		void clear_on_modify_handler();
-		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f);
-		void clear_on_validate_handler();
-		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f);
-		void clear_on_parse_handler();
-		ParamOnFormatFunction* set_on_format_handler(ParamOnFormatFunction* on_format_f);
-		void clear_on_format_handler();
+		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f)
+		{
+			RTP::ParamOnModifyFunction* rv = event_.on_modify_f;
+			if (!on_modify_f)
+				on_modify_f = getTheDefaultEventHandlers().on_modify_f;
+			event_.on_modify_f = on_modify_f;
+			return rv;
+		}
+		void clear_on_modify_handler()
+		{
+			event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
+		}
+		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f)
+		{
+			RTP::ParamOnValidateFunction* rv = event_.on_validate_f;
+			if (!on_validate_f)
+				on_validate_f = getTheDefaultEventHandlers().on_validate_f;
+			event_.on_validate_f = on_validate_f;
+			return rv;
+		}
+		void clear_on_validate_handler()
+		{
+			event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
+		}
+		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f)
+		{
+			RTP::ParamOnParseFunction* rv = event_.on_parse_f;
+			if (!on_parse_f)
+				on_parse_f = getTheDefaultEventHandlers().on_parse_f;
+			event_.on_parse_f = on_parse_f;
+			return rv;
+		}
+		void clear_on_parse_handler()
+		{
+			event_.on_parse_f = getTheDefaultEventHandlers().on_parse_f;
+		}
+		ParamOnFormatFunction* set_on_format_handler(ParamOnFormatFunction* on_format_f)
+		{
+			RTP::ParamOnFormatFunction* rv = event_.on_format_f;
+			if (!on_format_f)
+				on_format_f = getTheDefaultEventHandlers().on_format_f;
+			event_.on_format_f = on_format_f;
+			return rv;
+		}
+		void clear_on_format_handler()
+		{
+			event_.on_format_f = getTheDefaultEventHandlers().on_format_f;
+		}
 
 		template<std::output_iterator<char> It>
 		It format_to(It out) const {

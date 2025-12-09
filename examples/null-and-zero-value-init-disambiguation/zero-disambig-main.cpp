@@ -22,12 +22,12 @@ static ParamsVector &ParamsManager(void) {
 
 extern "C"
 int main(void) {
-	BoolParam flag1(0, "f1", "bla", ParamsManager());
+	BoolParam flag1(false, "f1", "bla", ParamsManager());
 	BoolParam flag1a(bool(0), "f1", "bla", ParamsManager());
 	IntParam flag2(0, "f2", "bla", ParamsManager());
 	//StringParam flag3(0, "f3", "bla", ParamsManager());
-	StringParam flag3({}, "f3", "bla", ParamsManager());
-	DoubleParam flag4(0, "f4", "bla", ParamsManager());
+	StringParam flag3(std::string{}, "f3", "bla", ParamsManager());
+	DoubleParam flag4(0.0, "f4", "bla", ParamsManager());
 
 	Int32Param flag5(0, "bla", "bla", ParamsManager());
 	UInt32Param flag6(0, "bla", "bla", ParamsManager());
@@ -323,6 +323,74 @@ int main(void) {
 	v16 = flag16;
 	v17 = flag17;
 	v18 = flag18;
+
+	// unary operator +
+
+	auto vv1 = +flag1;
+	auto vv2 = +flag2;
+	auto vv3 = +flag3;
+	auto vv4 = +flag4;
+	auto vv5 = +flag5;
+	auto vv6 = +flag6;
+	auto vv7 = +flag7;
+	auto vv8 = +flag8;
+	auto vv9 = +flag9;
+	auto vv10 = +flag10;
+	auto vv11 = +flag11;
+	auto vv12 = +flag12;
+	auto vv13 = +flag13;
+	auto vv14 = +flag14;
+	auto vv15 = +flag15;
+	auto vv16 = +flag16;
+	auto vv17 = +flag17;
+	auto vv18 = +flag18;
+
+	Param& pv1 = flag1;
+	auto ps = +pv1;
+	Param& pv2 = flag2;
+	ps = +pv2;
+	Param& pv3 = flag3;
+	ps = +pv3;
+	Param& pv4 = flag4;
+	ps = +pv4;
+	Param& pv5 = flag5;
+	ps = +pv5;
+	Param& pv6 = flag6;
+	ps = +pv6;
+	Param& pv7 = flag7;
+	ps = +pv7;
+	Param& pv8 = flag8;
+	ps = +pv8;
+	Param& pv9 = flag9;
+	ps = +pv9;
+	Param& pv10 = flag10;
+	ps = +pv10;
+	Param& pv11 = flag11;
+	ps = +pv11;
+	Param& pv12 = flag12;
+	ps = +pv12;
+	Param& pv13 = flag13;
+	ps = +pv13;
+	Param& pv14 = flag14;
+	ps = +pv14;
+	Param& pv15 = flag15;
+	ps = +pv15;
+	Param& pv16 = flag16;
+	ps = +pv16;
+	Param& pv17 = flag17;
+	ps = +pv17;
+	Param& pv18 = flag18;
+	ps = +pv18;
+
+	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n  flag4 = {}\n\n", +flag1, +flag2, +flag3, +flag4);
+
+	// casting to and fro': Param
+	Param* pp1 = &flag1;
+	auto ps2 = +pp1[0];
+
+	assert(pp1->is_type_of(BoolParam::type()));
+	BoolParam *bpp1 = pp1->as_ptr<BoolParam>();
+	assert(bpp1 != nullptr);
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n  flag4 = {}\n\n", flag1.value(), flag2.value(), flag3.value(), flag4.value());
 	return 0;

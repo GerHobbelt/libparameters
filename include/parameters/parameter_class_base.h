@@ -51,8 +51,14 @@ namespace parameters {
 		const char *name_str() const noexcept;
 		const char *info_str() const noexcept;
 
-		constexpr ParamType type() const noexcept;
-		constexpr bool is_type_of(const ParamType t) const noexcept;
+		constexpr ParamType type() const noexcept
+		{
+			return type_;
+		}
+		constexpr bool is_type_of(const ParamType t) const noexcept
+		{
+			return type_ == t;
+		}
 
 		template <class T,
 			std::enable_if_t<is_parameter_type<T, T>::value, bool> = true>
@@ -201,10 +207,15 @@ namespace parameters {
 			int index_{-1};				// any NEGAYIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
 
 		public:
-			ParameterHistoryStackMarker();
-			ParameterHistoryStackMarker(Param &stack, int index);
+			ParameterHistoryStackMarker()
+			{}
+			ParameterHistoryStackMarker(Param &stack, int index) : param_(&stack), index_(index)
+			{}
 
-			~ParameterHistoryStackMarker();
+			~ParameterHistoryStackMarker()
+			{
+				unwind();
+			}
 
 			// copying a marker is prohibited for reasons of single ownership of the marker/index:
 			ParameterHistoryStackMarker &operator =(const ParameterHistoryStackMarker &t) = delete;
@@ -213,12 +224,38 @@ namespace parameters {
 			ParameterHistoryStackMarker(ParameterHistoryStackMarker &t) = delete;
 
 			// MOVING a marker is allowed and signifies transfer of single ownership of the marker/index:
-			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &&t);
-			ParameterHistoryStackMarker(ParameterHistoryStackMarker &&t);
+			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &&t)
+			{
+				if (this != &t) {
+					assert(param_ == nullptr);
+					assert(index_ < 0);
+					param_ = t.param_;
+					index_ = t.index_;
+					t.param_ = nullptr;
+					t.index_ = -1;
+				}
+				return *this;
+			}
+			ParameterHistoryStackMarker(ParameterHistoryStackMarker &&t)
+			{
+				assert(param_ == nullptr);
+				assert(index_ < 0);
+				param_ = t.param_;
+				index_ = t.index_;
+				t.param_ = nullptr;
+				t.index_ = -1;
+			}
 
-			int get_index() const noexcept;
+			int get_index() const noexcept
+			{
+				return index_;
+			}
 
-			Param &get_param() const;
+			Param &get_param() const
+			{
+				assert(param_ != nullptr);
+				return *param_;
+			}
 
 			template <class T>
 			auto get_param() const
@@ -227,14 +264,47 @@ namespace parameters {
 				// SFINAE as per https://stackoverflow.com/questions/257288/how-can-you-check-whether-a-templated-class-has-a-member-function
 				// https://www.geeksforgeeks.org/cpp/check-if-template-class-has-given-member-function-in-cpp/
 				// and https://en.cppreference.com/w/cpp/language/decltype.html
-				-> decltype(T().type(), T().is_type_of(T().type()), void(), T()) &;
+				-> std::optional<decltype(T().type(), T().is_type_of(T().type()), void(), T()) &>
+			{
+				assert(param_ != nullptr);
+				Param &p = get_param();
+				if (!param_->is_type_of(T().type())) {
+					// we choose NOT to throw an exception when the cast fails at run-time.
+					// This (1) forces us to return a `T*` instead of a `T&` (using a std::optional<T&>
+					// would be a modern option... *consider it done*)
+					return std::nullopt;
+				}
+				auto* t = *reinterpret_cast<T*>(param_);
+				return *t;
+			}
 
-			bool is_param_type(ParamType t) const noexcept;
-			ParamType get_param_type() const noexcept;
+			bool is_param_type(ParamType t) const noexcept
+			{
+				if (param_ != nullptr) {
+					return param_->type() == t;
+				}
+				return false; // ParamType::UNKNOWN_PARAM won't even match itself if passed as an argument (t).;
+			}
+			ParamType get_param_type() const noexcept
+			{
+				if (param_ != nullptr) {
+					return param_->type();
+				}
+				return ParamType::UNKNOWN_PARAM;
+			}
 
-			void reset();
+			void reset()
+			{
+				param_ = nullptr;
+				index_ = -1;
+			}
 
-			void unwind();
+			void unwind()
+			{
+				get_param().rewind_history_to(index_);
+				reset();
+			}
+
 		};
 
 		// Push `title` event onto the history stack.
@@ -380,12 +450,12 @@ public:
 		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-#if 0
 		void operator=(const char *value);
 		void operator=(const std::string &value);
 		void operator=(string_buffer_view value);
 		void operator=(std::string_view value);
-#endif
+
+		const std::string operator + (void) const noexcept;
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
