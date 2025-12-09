@@ -146,12 +146,13 @@ namespace parameters {
 
 
 	// Print all parameters in the given set(s) to the given output.
-	void ParamUtils::PrintParams(ReportWriter &dst, const ParamsVectorSet &set, ReportWriter::ParamInfoElement show_elements_style, const char *section_title) {
+	void ParamUtils::PrintParams(ReportWriter &dst, const ParamsVectorSet &set, const ReportConfigSettings &config) {
 #if 0
 		std::ostringstream stream;
 		stream.imbue(std::locale::classic());
 #endif
-		if (!section_title || !*section_title)
+		std::string section_title = config.section_title.value_or({});
+		if (section_title.empty())
 			section_title = Utilities::GetApplicationName().c_str();
 
 		dst.WriteHeaderLine(fmt::format("{} parameters overview", section_title), 1);
@@ -184,7 +185,7 @@ namespace parameters {
 			});
 
 			for (ParamPtr param : params) {
-				dst.WriteParamInfoLine(param, show_elements_style);
+				dst.WriteParamInfoLine(param, config.show_elements_style);
 			}
 		}
 	}
@@ -208,15 +209,16 @@ namespace parameters {
 	// which may be stdout/stderr.
 	//
 	// When `set` is empty, the `GlobalParams()` vector will be assumed instead.
-	void ParamUtils::ReportParamsUsageStatistics(ReportWriter &dst, const ParamsVectorSet &set, int section_level, bool report_unused_params, ReportWriter::ParamInfoElement show_elements_style, const char *section_title) {
-		if (!section_title || !*section_title)
+	void ParamUtils::ReportParamsUsageStatistics(ReportWriter &dst, const ParamsVectorSet &set, const ReportConfigSettings &config) {
+		std::string section_title = config.section_title.value_or({});
+		if (section_title.empty())
 			section_title = Utilities::GetApplicationName().c_str();
 
 		// TODO
-		bool is_section_subreport = (section_level <= 1);
-		bool report_all_variables = report_unused_params;
+		bool is_section_subreport = (config.section_level > 1);
+		bool report_all_variables = config.report_unused_params;
 
-		section_level = std::max(1, section_level + 1);
+		auto section_level = std::max(1, config.section_level + 1);
 
 		dst.WriteHeaderLine(fmt::format("{}: Parameter Usage Statistics: which params have been relevant?", section_title), section_level);
 

@@ -140,11 +140,6 @@ namespace parameters {
 		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 	}
 
-	bool Param::set_value(const std::string &v) {
-		std::string_view view(v);
-		return set_value(view);
-	}
-
 #if 0
 	void Param::operator=(const char *value) {
 		set_value(value);
@@ -160,10 +155,6 @@ namespace parameters {
 		set_value(value);
 	}
 #endif
-
-	void Param::ResetToDefault(const ParamsVectorSet &source_vec) {
-		ResetToDefault(&source_vec);
-	}
 
 #if 0
 	bool Param::set_value(const ParamValueContainer &v) {

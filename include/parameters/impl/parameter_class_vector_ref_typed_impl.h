@@ -40,4 +40,3 @@ namespace parameters {
 
 #include <parameters/sourceref_defend.h>
 
-#endif

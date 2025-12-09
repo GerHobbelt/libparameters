@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_VECTOR_REF_TYPED_H_
 #define _LIB_PARAMS_CLASSES_VECTOR_REF_TYPED_H_
 
+#include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_vector_base.h>
@@ -342,22 +343,25 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		//MK_CONSTRUCTORS(ObjectVectorTypedParam, template<bool dummy = true>, const VecT &)
+		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , const initializer_list &)
+		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , const VecT &)
+		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , const char *)
+		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , VecT *)
 
-		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment)
+		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = VecT(value);
 			default_ = value_;
 		}
-		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment)
+		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
 		template <bool dummy = true>
-		ObjectVectorTypedParam(const char *value, const char *name, const char *comment)
+		ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
@@ -376,7 +380,7 @@ public:
 			}
 		}
 		template <bool dummy = true>
-		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment)
+		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
@@ -416,9 +420,15 @@ public:
 			set_raw_value(value);
 		}
 
-		const VecT& operator + (void) const noexcept;
+		const VecT& operator + (void) const noexcept
+		{
+			return value();
+		}
 
-		const VecT& operator () (void) const noexcept;
+		const VecT& operator () (void) const noexcept
+		{
+			return value();
+		}
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {

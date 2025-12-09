@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_USERDEF_H_
 #define _LIB_PARAMS_CLASSES_USERDEF_H_
 
+#include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_class_value_typed.h>

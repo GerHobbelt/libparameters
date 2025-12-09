@@ -4,6 +4,8 @@
  * UTF8 detect helper statement: «bloody MSVC»
 */
 
+#include <parameters/impl/internal_dev_diagnostics.h>
+
 #include <parameters/parameter_class_fundamentals.h>
 
 #include <parameters/parameter_class_base.h>

@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_BASE_H_
 #define _LIB_PARAMS_CLASSES_BASE_H_
 
+#include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/helpers.h>
@@ -122,10 +123,10 @@ namespace parameters {
 		// some Params will have been modified due to others having been set, e.g. `debug_all`.
 		typedef struct access_counts {
 			// the current section's counts
-			statistics_uint_t reading;
-			statistics_uint_t writing;   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
-			statistics_uint_t changing;  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
-			statistics_uint_t faulting;  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
+			statistics_uint_t reading{};
+			statistics_uint_t writing{};   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
+			statistics_uint_t changing{};  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
+			statistics_uint_t faulting{};  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
 		} access_counts_t;
 
 		const access_counts_t &access_counts() const noexcept;
@@ -304,7 +305,6 @@ namespace parameters {
 				get_param().rewind_history_to(index_);
 				reset();
 			}
-
 		};
 
 		// Push `title` event onto the history stack.
@@ -444,25 +444,46 @@ public:
 		virtual bool set_value(const char *v) = 0;
 		virtual bool set_value(string_buffer_view v) = 0;
 		virtual bool set_value(std::string_view v) = 0;
-		bool set_value(const std::string &v);
+		bool set_value(const std::string &v)
+		{
+			return set_value(std::string_view{v});
+		}
 
 		// specific:
 		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-		void operator=(const char *value);
-		void operator=(const std::string &value);
-		void operator=(string_buffer_view value);
-		void operator=(std::string_view value);
+		void operator=(const char *value)
+		{
+			set_value(value);
+		}
+		void operator=(const std::string &value)
+		{
+			set_value(value);
+		}
+		void operator=(string_buffer_view value)
+		{
+			set_value(value);
+		}
+		void operator=(std::string_view value)
+		{
+			set_value(value);
+		}
 
-		const std::string operator + (void) const noexcept;
+		const std::string operator + (void) const noexcept
+		{
+			return value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+		}
 
 		// Optionally the `source_vec` can be used to source the value to reset the parameter to.
 		// When no source vector is specified, or when the source vector does not specify this
 		// particular parameter, then its value is reset to the default value which was
 		// specified earlier in its constructor.
 		virtual void ResetToDefault(const ParamsVectorSet *source_vec = nullptr) = 0;
-		void ResetToDefault(const ParamsVectorSet &source_vec);
+		void ResetToDefault(const ParamsVectorSet &source_vec)
+		{
+			ResetToDefault(&source_vec);
+		}
 
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
@@ -528,8 +549,8 @@ public:
 #endif
 
 	protected:
-		const char *name_; // name of this parameter
-		const char *info_; // for menus
+		const char *name_{}; // name of this parameter
+		const char *info_{}; // for menus
 
 		ParamsVector &owner_;
 

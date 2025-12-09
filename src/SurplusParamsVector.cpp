@@ -49,48 +49,53 @@ namespace parameters {
 
 	SurplusParamsVector::~SurplusParamsVector() {}
 
-	Result<IntParam> SurplusParamsVector::add(const int value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam)) {
+	IntParam* SurplusParamsVector::add(const int value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntParam)) {
 		IntParam *param = new IntParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<BoolParam> SurplusParamsVector::add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam)) {
+	BoolParam* SurplusParamsVector::add(const bool value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolParam)) {
 		BoolParam *param = new BoolParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<DoubleParam> SurplusParamsVector::add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam)) {
+	DoubleParam* SurplusParamsVector::add(const double value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleParam)) {
 		DoubleParam *param = new DoubleParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<StringParam> SurplusParamsVector::add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
+	StringParam* SurplusParamsVector::add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
 		StringParam *param = new StringParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<IntSetParam> SurplusParamsVector::add(const std::vector<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
+	IntSetParam* SurplusParamsVector::add(const std::vector<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam)) {
 		IntSetParam *param = new IntSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<BoolSetParam> SurplusParamsVector::add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
+	BoolSetParam* SurplusParamsVector::add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam)) {
 		BoolSetParam *param = new BoolSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<DoubleSetParam> SurplusParamsVector::add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
+	DoubleSetParam* SurplusParamsVector::add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam)) {
 		DoubleSetParam *param = new DoubleSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
-	Result<StringSetParam> SurplusParamsVector::add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
+	FloatSetParam* SurplusParamsVector::add(const std::vector<float> value, THE_4_HANDLERS_PROTO_4_SURPLUS(FloatSetParam)) {
+		FloatSetParam *param = new FloatSetParam(value, name, comment, *this, state, userdef_handlers);
+		add(param);
+		return param;
+	}
+	StringSetParam* SurplusParamsVector::add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam)) {
 		StringSetParam *param = new StringSetParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;
 	}
 
-	Result<StringParam> SurplusParamsVector::add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
+	StringParam* SurplusParamsVector::add(const char *value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
 		StringParam *param = new StringParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
 		return param;

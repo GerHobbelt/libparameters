@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_VALUE_TYPED_H_
 #define _LIB_PARAMS_CLASSES_VALUE_TYPED_H_
 
+#include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_globals.h>
@@ -238,23 +239,26 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		//MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const T &)
+		MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const T &)
+		MK_CONSTRUCTORS(ValueTypedParam, /* template<bool dummy = true> */ , nullptr_t)
+		MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const char *)
+		MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const T *)
 
 		template <bool dummy = true>
-		ValueTypedParam(const T value, const char *name, const char *comment)
+		ValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
-		ValueTypedParam(nullptr_t, const char *name, const char *comment)
+		ValueTypedParam(nullptr_t, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
 			default_ = {};
 		}
 		template <bool dummy = true>
-		ValueTypedParam(const char *value, const char *name, const char *comment)
+		ValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
@@ -273,7 +277,7 @@ public:
 			}
 		}
 		template <bool dummy = true>
-		ValueTypedParam(const T *value, const char *name, const char *comment)
+		ValueTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
@@ -304,9 +308,15 @@ public:
 		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
 		//void operator=(const T *value);
 
-		const T operator + (void) const noexcept;
+		const T operator + (void) const noexcept
+		{
+			return value();
+		}
 
-		const T operator () (void) const noexcept;
+		const T operator () (void) const noexcept
+		{
+			return value();
+		}
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept override {
