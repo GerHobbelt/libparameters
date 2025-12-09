@@ -187,17 +187,6 @@ MK_VALUE_CONSTRUCTOR_HEAD(value_arg_decl)																														    \
 XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam))
 
 
-#define MK_VALUE_CONSTRUCTOR_HEAD2(pointer_type)							\
-		template <typename V>												\
-		requires(															\
-			std::enable_if_t<												\
-				std::conjunction<											\
-					std::is_convertible<V, pointer_type> ,					\
-					std::negation< std::is_convertible<V, const char *> > ,	\
-					std::negation< std::is_null_pointer<V> >				\
-				>::type														\
-				, bool>::value												\
-		)
 
 
 #define MK_NON_NULLPTR_VALUE_PTR_CONSTRUCTORS(XYZTypedParam, value_arg_decl)																						\

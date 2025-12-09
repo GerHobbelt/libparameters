@@ -22,122 +22,122 @@ static ParamsVector &ParamsManager(void) {
 
 extern "C"
 int main(void) {
-	BoolParam flag1(false, "f1", "bla", ParamsManager());
-	BoolParam flag1a(bool(0), "f1", "bla", ParamsManager());
-	IntParam flag2(0, "f2", "bla", ParamsManager());
-	//StringParam flag3(0, "f3", "bla", ParamsManager());
-	StringParam flag3(std::string{}, "f3", "bla", ParamsManager());
-	DoubleParam flag4(0.0, "f4", "bla", ParamsManager());
+	BoolParam flag1(0, "f1", "bla");
+	BoolParam flag1a(bool(0), "f1", "bla");
+	IntParam flag2(0, "f2", "bla");
+	//StringParam flag3(0, "f3", "bla");
+	StringParam flag3(std::string{}, "f3", "bla");
+	DoubleParam flag4(0.0, "f4", "bla");
 
-	Int32Param flag5(0, "bla", "bla", ParamsManager());
-	UInt32Param flag6(0, "bla", "bla", ParamsManager());
-	Int64Param flag7(0, "bla", "bla", ParamsManager());
-	UInt64Param flag8(0, "bla", "bla", ParamsManager());
-	Int8Param flag9(0, "bla", "bla", ParamsManager());
-	UInt8Param flag10(0, "bla", "bla", ParamsManager());
-	Int16Param flag11(0, "bla", "bla", ParamsManager());
-	UInt16Param flag12(0, "bla", "bla", ParamsManager());
+	Int32Param flag5(0, "bla", "bla");
+	UInt32Param flag6(0, "bla", "bla");
+	Int64Param flag7(0, "bla", "bla");
+	UInt64Param flag8(0, "bla", "bla");
+	Int8Param flag9(0, "bla", "bla");
+	UInt8Param flag10(0, "bla", "bla");
+	Int16Param flag11(0, "bla", "bla");
+	UInt16Param flag12(0, "bla", "bla");
 
-	FloatParam flag13(0, "bla", "bla", ParamsManager());
+	FloatParam flag13(0, "bla", "bla");
 
-	//StringSetParam flag14(0, "bla", "bla", ParamsManager());
-	//IntSetParam flag15(0, "bla", "bla", ParamsManager());
-	//BoolSetParam flag16(0, "bla", "bla", ParamsManager());
-	//DoubleSetParam flag17(0, "bla", "bla", ParamsManager());
-	//FloatSetParam flag18(0, "bla", "bla", ParamsManager());
+	//StringSetParam flag14(0, "bla", "bla");
+	//IntSetParam flag15(0, "bla", "bla");
+	//BoolSetParam flag16(0, "bla", "bla");
+	//DoubleSetParam flag17(0, "bla", "bla");
+	//FloatSetParam flag18(0, "bla", "bla");
 	
-	StringSetParam flag14({""}, "bla", "bla", ParamsManager());
-	IntSetParam flag15({0}, "bla", "bla", ParamsManager());
-	BoolSetParam flag16({0}, "bla", "bla", ParamsManager());
-	DoubleSetParam flag17({0}, "bla", "bla", ParamsManager());
-	FloatSetParam flag18({0}, "bla", "bla", ParamsManager());
+	StringSetParam flag14({""}, "bla", "bla");
+	IntSetParam flag15({0}, "bla", "bla");
+	BoolSetParam flag16({0}, "bla", "bla");
+	DoubleSetParam flag17({0}, "bla", "bla");
+	FloatSetParam flag18({0}, "bla", "bla");
 
 #if 01
-	BoolParam sflag1("0", "f1", "bla", ParamsManager());
-	IntParam sflag2("0", "f2", "bla", ParamsManager());
-	StringParam sflag3("0", "f3", "bla", ParamsManager());
-	DoubleParam sflag4("0", "f4", "bla", ParamsManager());
+	BoolParam sflag1("0", "f1", "bla");
+	IntParam sflag2("0", "f2", "bla");
+	StringParam sflag3("0", "f3", "bla");
+	DoubleParam sflag4("0", "f4", "bla");
 
-	Int32Param sflag5("0", "bla", "bla", ParamsManager());
-	UInt32Param sflag6("0", "bla", "bla", ParamsManager());
-	Int64Param sflag7("0", "bla", "bla", ParamsManager());
-	UInt64Param sflag8("0", "bla", "bla", ParamsManager());
-	Int8Param sflag9("0", "bla", "bla", ParamsManager());
-	UInt8Param sflag10("0", "bla", "bla", ParamsManager());
-	Int16Param sflag11("0", "bla", "bla", ParamsManager());
-	UInt16Param sflag12("0", "bla", "bla", ParamsManager());
+	Int32Param sflag5("0", "bla", "bla");
+	UInt32Param sflag6("0", "bla", "bla");
+	Int64Param sflag7("0", "bla", "bla");
+	UInt64Param sflag8("0", "bla", "bla");
+	Int8Param sflag9("0", "bla", "bla");
+	UInt8Param sflag10("0", "bla", "bla");
+	Int16Param sflag11("0", "bla", "bla");
+	UInt16Param sflag12("0", "bla", "bla");
 
-	FloatParam sflag13("0", "bla", "bla", ParamsManager());
+	FloatParam sflag13("0", "bla", "bla");
 
-	StringSetParam sflag14("0", "bla", "bla", ParamsManager());
-	IntSetParam sflag15("0", "bla", "bla", ParamsManager());
-	BoolSetParam sflag16("0", "bla", "bla", ParamsManager());
-	DoubleSetParam sflag17("0", "bla", "bla", ParamsManager());
-	FloatSetParam sflag18("0", "bla", "bla", ParamsManager());
+	StringSetParam sflag14("0", "bla", "bla");
+	IntSetParam sflag15("0", "bla", "bla");
+	BoolSetParam sflag16("0", "bla", "bla");
+	DoubleSetParam sflag17("0", "bla", "bla");
+	FloatSetParam sflag18("0", "bla", "bla");
 #endif
 
 	bool v1 = false;
-	BoolParam vflag1(&v1, "f1", "bla", ParamsManager());
+	BoolParam vflag1(&v1, "f1", "bla");
 	int v2 = 0;
-	IntParam vflag2(&v2, "f2", "bla", ParamsManager());
+	IntParam vflag2(&v2, "f2", "bla");
 	std::string v3{};
-	StringParam vflag3(&v3, "f3", "bla", ParamsManager());
+	StringParam vflag3(&v3, "f3", "bla");
 	double v4 = 0.0;
-	DoubleParam vflag4(&v4, "f4", "bla", ParamsManager());
+	DoubleParam vflag4(&v4, "f4", "bla");
 
 	int32_t v5 = 0;
-	Int32Param vflag5(&v5, "bla", "bla", ParamsManager());
+	Int32Param vflag5(&v5, "bla", "bla");
 	uint32_t v6 = 0;
-	UInt32Param vflag6(&v6, "bla", "bla", ParamsManager());
+	UInt32Param vflag6(&v6, "bla", "bla");
 	int64_t v7 = 0;
-	Int64Param vflag7(&v7, "bla", "bla", ParamsManager());
+	Int64Param vflag7(&v7, "bla", "bla");
 	uint64_t v8 = 0;
-	UInt64Param vflag8(&v8, "bla", "bla", ParamsManager());
+	UInt64Param vflag8(&v8, "bla", "bla");
 	int8_t v9 = 0;
-	Int8Param vflag9(&v9, "bla", "bla", ParamsManager());
+	Int8Param vflag9(&v9, "bla", "bla");
 	uint8_t v10 = 0;
-	UInt8Param vflag10(&v10, "bla", "bla", ParamsManager());
+	UInt8Param vflag10(&v10, "bla", "bla");
 	int16_t v11 = 0;
-	Int16Param vflag11(&v11, "bla", "bla", ParamsManager());
+	Int16Param vflag11(&v11, "bla", "bla");
 	uint16_t v12 = 0;
-	UInt16Param vflag12(&v12, "bla", "bla", ParamsManager());
+	UInt16Param vflag12(&v12, "bla", "bla");
 
 	float v13 = 0.0;
-	FloatParam vflag13(&v13, "bla", "bla", ParamsManager());
+	FloatParam vflag13(&v13, "bla", "bla");
 
 	std::vector<std::string> v14;
-	StringSetParam vflag14(&v14, "bla", "bla", ParamsManager());
+	StringSetParam vflag14(&v14, "bla", "bla");
 	std::vector<int> v15;
-	IntSetParam vflag15(&v15, "bla", "bla", ParamsManager());
+	IntSetParam vflag15(&v15, "bla", "bla");
 	std::vector<bool> v16;
-	BoolSetParam vflag16(&v16, "bla", "bla", ParamsManager());
+	BoolSetParam vflag16(&v16, "bla", "bla");
 	std::vector<double> v17;
-	DoubleSetParam vflag17(&v17, "bla", "bla", ParamsManager());
+	DoubleSetParam vflag17(&v17, "bla", "bla");
 	std::vector<float> v18;
-	FloatSetParam vflag18(&v18, "bla", "bla", ParamsManager());
+	FloatSetParam vflag18(&v18, "bla", "bla");
 
 #if 01
-	BoolParam xflag1(nullptr, "f1", "bla", ParamsManager());
-	IntParam xflag2(nullptr, "f2", "bla", ParamsManager());
-	StringParam xflag3(nullptr, "f3", "bla", ParamsManager());
-	DoubleParam xflag4(nullptr, "f4", "bla", ParamsManager());
+	BoolParam xflag1(nullptr, "f1", "bla");
+	IntParam xflag2(nullptr, "f2", "bla");
+	StringParam xflag3(nullptr, "f3", "bla");
+	DoubleParam xflag4(nullptr, "f4", "bla");
 
-	Int32Param xflag5(nullptr, "bla", "bla", ParamsManager());
-	UInt32Param xflag6(nullptr, "bla", "bla", ParamsManager());
-	Int64Param xflag7(nullptr, "bla", "bla", ParamsManager());
-	UInt64Param xflag8(nullptr, "bla", "bla", ParamsManager());
-	Int8Param xflag9(nullptr, "bla", "bla", ParamsManager());
-	UInt8Param xflag10(nullptr, "bla", "bla", ParamsManager());
-	Int16Param xflag11(nullptr, "bla", "bla", ParamsManager());
-	UInt16Param xflag12(nullptr, "bla", "bla", ParamsManager());
+	Int32Param xflag5(nullptr, "bla", "bla");
+	UInt32Param xflag6(nullptr, "bla", "bla");
+	Int64Param xflag7(nullptr, "bla", "bla");
+	UInt64Param xflag8(nullptr, "bla", "bla");
+	Int8Param xflag9(nullptr, "bla", "bla");
+	UInt8Param xflag10(nullptr, "bla", "bla");
+	Int16Param xflag11(nullptr, "bla", "bla");
+	UInt16Param xflag12(nullptr, "bla", "bla");
 
-	FloatParam xflag13(nullptr, "bla", "bla", ParamsManager());
+	FloatParam xflag13(nullptr, "bla", "bla");
 
-	StringSetParam xflag14(nullptr, "bla", "bla", ParamsManager());
-	IntSetParam xflag15(nullptr, "bla", "bla", ParamsManager());
-	BoolSetParam xflag16(nullptr, "bla", "bla", ParamsManager());
-	DoubleSetParam xflag17(nullptr, "bla", "bla", ParamsManager());
-	FloatSetParam xflag18(nullptr, "bla", "bla", ParamsManager());
+	StringSetParam xflag14(nullptr, "bla", "bla");
+	IntSetParam xflag15(nullptr, "bla", "bla");
+	BoolSetParam xflag16(nullptr, "bla", "bla");
+	DoubleSetParam xflag17(nullptr, "bla", "bla");
+	FloatSetParam xflag18(nullptr, "bla", "bla");
 #endif
 
 	flag1.set_value(0);

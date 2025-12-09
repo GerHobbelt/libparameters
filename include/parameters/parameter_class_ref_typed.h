@@ -238,17 +238,17 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(RefTypedParam, template<bool dummy = true>, const T &)
+		//MK_CONSTRUCTORS(RefTypedParam, template<bool dummy = true>, const T &)
 
-		RefTypedParam(const T &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RefTypedParam))
-			: RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		RefTypedParam(const T &value, const char *name, const char *comment)
+			: RefTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
-#if 01
-		RefTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RefTypedParam))
-			: RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		RefTypedParam(const char *value, const char *name, const char *comment)
+			: RefTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
 			default_ = {};
@@ -265,8 +265,9 @@ public:
 				default_ = vv;
 			}
 		}
-		RefTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RefTypedParam))
-			: RefTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		RefTypedParam(const T *value, const char *name, const char *comment)
+			: RefTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
 				value_ = *value;
@@ -276,24 +277,6 @@ public:
 				default_ = {};
 			}
 		}
-#else
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, T *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-#endif
 
 		static constexpr ParamType type() noexcept
 		{
@@ -359,7 +342,7 @@ public:
 			// Our 'writing' statistic counts write ATTEMPTS, in reality.
 			// Any real change is tracked by the 'changing' statistic (see further below)!
 
-			T value(v);
+			T value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
 
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')

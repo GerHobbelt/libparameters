@@ -245,17 +245,26 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(SmallValueTypedParam, template<bool dummy = true>, const T)
+		//MK_CONSTRUCTORS(SmallValueTypedParam, template<bool dummy = true>, const T)
 
-		SmallValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(SmallValueTypedParam))
-			: SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template<int dummy = true>
+		SmallValueTypedParam(const T value, const char *name, const char *comment)
+			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			b_value_ = value;
 			b_default_ = value;
 		}
-#if 01
-		SmallValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(SmallValueTypedParam))
-			: SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+
+		SmallValueTypedParam(nullptr_t, const char *name, const char *comment)
+			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
+		{
+			b_value_ = {};
+			b_default_ = {};
+		}
+
+		template<int dummy = true>
+		SmallValueTypedParam(const char *value, const char *name, const char *comment)
+			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			b_value_ = {};
 			b_default_ = {};
@@ -264,7 +273,7 @@ public:
 			std::string vs(value == nullptr ? "" : value);
 			T vv;
 			reset_fault();
-			on_parse_f_(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
@@ -272,8 +281,9 @@ public:
 				b_default_ = vv;
 			}
 		}
-		SmallValueTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(SmallValueTypedParam))
-			: SmallValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		SmallValueTypedParam(const T *value, const char *name, const char *comment)
+			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
 				b_value_ = *value;
@@ -283,33 +293,6 @@ public:
 				b_default_ = {};
 			}
 		}
-#else
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, const char []>,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, T *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-#endif
 
 		static constexpr ParamType type() noexcept
 		{
@@ -374,7 +357,7 @@ public:
 		{
 			reset_fault();
 
-			T value(v);		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
+			T value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
 
 			safe_inc(access_counts_.writing);
 			// ^^^^^^^ --

@@ -238,17 +238,24 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const T &)
+		//MK_CONSTRUCTORS(ValueTypedParam, template<bool dummy = true>, const T &)
 
-		ValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ValueTypedParam))
-			: ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		ValueTypedParam(const T value, const char *name, const char *comment)
+			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
-#if 01
-		ValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ValueTypedParam))
-			: ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		ValueTypedParam(nullptr_t, const char *name, const char *comment)
+			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
+		{
+			value_ = {};
+			default_ = {};
+		}
+		template <bool dummy = true>
+		ValueTypedParam(const char *value, const char *name, const char *comment)
+			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
 			default_ = {};
@@ -257,7 +264,7 @@ public:
 			std::string vs(value == nullptr ? "" : value);
 			T vv;
 			reset_fault();
-			on_parse_f_(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
@@ -265,8 +272,9 @@ public:
 				default_ = vv;
 			}
 		}
-		ValueTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ValueTypedParam))
-			: ValueTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		ValueTypedParam(const T *value, const char *name, const char *comment)
+			: ValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
 				value_ = *value;
@@ -276,33 +284,6 @@ public:
 				default_ = {};
 			}
 		}
-#else
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, const char []>,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		ValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			ValueTypedParam(T(!value), name, comment, owner, ParamState(), ValueTypedParam::TheEventHandlers())
-		{ }
-
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, T *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		ValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			ValueTypedParam(!!value, name, comment, owner, ParamState(), ValueTypedParam::TheEventHandlers())
-		{ }
-#endif
 
 		static constexpr ParamType type() noexcept
 		{
@@ -358,7 +339,7 @@ public:
 		{
 			reset_fault();
 
-			T value(v);
+			T value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
 
 			safe_inc(access_counts_.writing);
 			// ^^^^^^^ --

@@ -342,23 +342,23 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(ObjectVectorTypedParam, template<bool dummy = true>, const VecT &)
+		//MK_CONSTRUCTORS(ObjectVectorTypedParam, template<bool dummy = true>, const VecT &)
 
-		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
-			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment)
+			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = VecT(value);
 			default_ = value_;
 		}
-		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
-			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment)
+			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
-#if 01
-		ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
-			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		ObjectVectorTypedParam(const char *value, const char *name, const char *comment)
+			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
 			default_ = {};
@@ -375,8 +375,9 @@ public:
 				default_ = vv;
 			}
 		}
-		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(ObjectVectorTypedParam))
-			: ObjectVectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		template <bool dummy = true>
+		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment)
+			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
 				value_ = *value;
@@ -386,33 +387,6 @@ public:
 				default_ = {};
 			}
 		}
-#else
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, const char *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, T *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-#endif
 
 		static constexpr ParamType type() noexcept
 		{
@@ -517,7 +491,7 @@ public:
 			// Our 'writing' statistic counts write ATTEMPTS, in reality.
 			// Any real change is tracked by the 'changing' statistic (see further below)!
 
-			VecT value(v);
+			VecT value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
 
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')

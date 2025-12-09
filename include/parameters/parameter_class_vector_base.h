@@ -339,23 +339,28 @@ public:
 	// -------------------------- dedicated constructors, copy, move constructors, operator= ---------------------------
 
 	public:
-		MK_CONSTRUCTORS(VectorTypedParam, template<bool dummy = true>, const VecT &)
+		//MK_CONSTRUCTORS(VectorTypedParam, template<bool dummy = true>, const VecT &)
 
-		VectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(VectorTypedParam))
-			: VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		VectorTypedParam(const initializer_list &value, const char *name, const char *comment)
+			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = VecT(value);
 			default_ = value_;
 		}
-		VectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(VectorTypedParam))
-			: VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		VectorTypedParam(nullptr_t, const char *name, const char *comment)
+			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
+		{
+			value_ = {};
+			default_ = {};
+		}
+		VectorTypedParam(const VecT &value, const char *name, const char *comment)
+			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = value;
 			default_ = value;
 		}
-#if 01
-		VectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(VectorTypedParam))
-			: VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		VectorTypedParam(const char *value, const char *name, const char *comment)
+			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			value_ = {};
 			default_ = {};
@@ -364,7 +369,7 @@ public:
 			std::string vs(value == nullptr ? "" : value);
 			VecT vv;
 			reset_fault();
-			on_parse_f_(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
@@ -372,8 +377,8 @@ public:
 				default_ = vv;
 			}
 		}
-		VectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(VectorTypedParam))
-			: VectorTypedParam(name, comment, owner, state, remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+		VectorTypedParam(VecT *value, const char *name, const char *comment)
+			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			if (value != nullptr) {
 				value_ = *value;
@@ -383,33 +388,6 @@ public:
 				default_ = {};
 			}
 		}
-#else
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, const char *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-
-		template <typename V>
-		requires(
-			std::enable_if_t<
-				std::conjunction<
-					std::is_convertible<V, T *> ,
-					std::negation< std::is_null_pointer<V> >
-				>::type
-				, bool>::value
-		)
-		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
-			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
-		{ }
-#endif
 
 		static constexpr ParamType type() noexcept
 		{
@@ -472,9 +450,11 @@ public:
 			return value().empty();
 		}
 
-		bool set_raw_value(const VecT& value)
+		bool set_raw_value(const VecT& v)
 		{
 			reset_fault();
+
+			VecT value{v};
 
 			safe_inc(access_counts_.writing);
 			// ^^^^^^^ --
@@ -514,7 +494,7 @@ public:
 			// Our 'writing' statistic counts write ATTEMPTS, in reality.
 			// Any real change is tracked by the 'changing' statistic (see further below)!
 
-			VecT value(v);
+			VecT value{v};		// just to drop the const modifier, as we don't accept that in the on_validate_f() call.
 
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
