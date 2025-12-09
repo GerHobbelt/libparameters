@@ -25,7 +25,7 @@ int main(void) {
 	BoolParam flag1(0, "f1", "bla");
 	BoolParam flag1a(bool(0), "f1", "bla");
 	IntParam flag2(0, "f2", "bla");
-	//StringParam flag3(0, "f3", "bla");
+	StringParam flag3a(0, "f3", "bla");
 	StringParam flag3(std::string{}, "f3", "bla");
 	DoubleParam flag4(0.0, "f4", "bla");
 
