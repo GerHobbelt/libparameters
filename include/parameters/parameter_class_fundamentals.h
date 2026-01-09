@@ -100,26 +100,6 @@ namespace parameters {
 		return static_cast<ParamType>(c + offset);
 	}
 
-#if 0   // obsoleted; use the parameter event history/stack instead.
-
-	// Identifiers used to indicate the *origin* of the current parameter value. Used for reporting/diagnostic purposes. Do not treat these
-	// as gospel; these are often assigned under limited/reduced information conditions, so they merely serve as report *hints*.
-	enum ParamSetBySourceType : uint8_t {
-		PARAM_VALUE_IS_DEFAULT = 0,
-
-		PARAM_VALUE_IS_RESET,
-		PARAM_VALUE_IS_SET_BY_PRESET,          // 'indirect' write: a tesseract 'preset' parameter set was invoked and that one set this one as part of the action.
-		PARAM_VALUE_IS_SET_BY_CONFIGFILE,      // 'explicit' write by loading and processing a config file.
-		PARAM_VALUE_IS_SET_BY_COMMANDLINE,     // 'explicit' write by the (external) command line parser.
-		PARAM_VALUE_IS_SET_BY_ASSIGN,		   // 'indirect' write: value is copied over from elsewhere via operator=.
-		PARAM_VALUE_IS_SET_BY_PARAM,           // 'indirect' write: other Param's OnChange code set the param value, whatever it is now.
-		PARAM_VALUE_IS_SET_BY_APPLICATION,     // 'explicit' write: user / application code set the param value, whatever it is now.
-		PARAM_VALUE_IS_SET_BY_CORE_RUN,        // 'explicit' write by the running application core: before proceding with the next step the run-time adjusts this one, e.g. (incrementing) page number while processing a multi-page OCR run.
-		PARAM_VALUE_IS_SET_BY_SNAPSHOT_REWIND, // 'explicit' write: parameter snapshot was rewound to a given snapshot/value.
-	};
-
-#endif
-
 	enum ValueFetchPurpose : uint8_t {
 		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
