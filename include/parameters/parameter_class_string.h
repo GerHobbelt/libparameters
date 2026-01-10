@@ -326,16 +326,65 @@ public:
 			return &value();
 		}
 		// void operator=(T value);
-		void operator=(const T &value)
+		template <class V>
+		requires requires (T c, V v) {
+			requires std::is_convertible_v< std::decay_t<V>, T >;
+
+			// related: https://stackoverflow.com/questions/58509147/why-does-same-as-concept-check-type-equality-twice
+			//
+			// Here I first had coded this using
+			//     std::is_same_v<T, V>
+			// which turns out to pass everything through, so WTF?!?! --> only std::same_as
+			// seems to do the job. Probably for this reason, but then it's still WTF anyhow...
+			//
+			//requires std::same_as<std::decay_t<T>, std::decay_t<V>>;
+
+			requires !std::is_null_pointer_v< std::decay_t<V> >;
+		}
+		void operator=(const V &value)
 		{
+			// we want type mismatches in type V to end up as compile time ERRORS rather than warnings, hence we DO NOT
+			// encode the restrictions in the template requirements, but rather catch offending userland code lines
+			// by way of triggered static_assert() statements in here:
+			static_assert(std::is_convertible_v< std::decay_t<V>, T >, "ValueTypedParam::operator= expressly expects strict matching value type: no or only very minimal 'implicit C++ type conversions' are accepted here!");
+			static_assert(!std::is_null_pointer_v< std::decay_t<V> >, "ValueTypedParam::operator= expressly rejects untyped 0 values and eqv. nullptr value assignments as these often are due to incorrect API use. When you want to assign a ZERO value by way of the operator= you must ensure the zero is a TYPED zero, e.g. 'int(0)' rather than just '0' which in C++ may also serve as an alternative way of saying 'nullptr' which is NOT what we widh to see around here.");
+
 			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
-		void operator=(const T *value)
+		template <class V>
+			requires requires (T c, V v) {
+			requires std::is_convertible_v< std::decay_t<V>, T >;
+
+			// related: https://stackoverflow.com/questions/58509147/why-does-same-as-concept-check-type-equality-twice
+			//
+			// Here I first had coded this using
+			//     std::is_same_v<T, V>
+			// which turns out to pass everything through, so WTF?!?! --> only std::same_as
+			// seems to do the job. Probably for this reason, but then it's still WTF anyhow...
+			//
+			//requires std::same_as<std::decay_t<T>, std::decay_t<V>>;
+
+			requires !std::is_null_pointer_v< std::decay_t<V> >;
+		}
+		void operator=(const V *value)
 		{
+			// we want type mismatches in type V to end up as compile time ERRORS rather than warnings, hence we DO NOT
+			// encode the restrictions in the template requirements, but rather catch offending userland code lines
+			// by way of triggered static_assert() statements in here:
+			static_assert(std::is_convertible_v< std::decay_t<V>, T >, "ValueTypedParam::operator= expressly expects strict matching value type: no or only very minimal 'implicit C++ type conversions' are accepted here!");
+			static_assert(!std::is_null_pointer_v< std::decay_t<V> >, "ValueTypedParam::operator= expressly rejects untyped 0 values and eqv. nullptr value assignments as these often are due to incorrect API use. When you want to assign a ZERO value by way of the operator= you must ensure the zero is a TYPED zero, e.g. 'int(0)' rather than just '0' which in C++ may also serve as an alternative way of saying 'nullptr' which is NOT what we widh to see around here.");
+
 			LIBPRMTR_DBG_HIT();
 			set_raw_value(value == nullptr ? T("") : *value);
 		}
+
+		//void operator=(const T &value) = delete;      //--> including this one will result in compiler errors about "operator= is ambiguous"
+		void operator=(const T *value) = delete;
+
+		// catch-all for undesired V types, quite like https://stackoverflow.com/questions/12877546/how-do-i-avoid-implicit-conversions-on-non-constructing-functions
+		template <class V>
+		void operator=(const V &value) = delete;
 
 		const T& operator + (void) const noexcept
 		{

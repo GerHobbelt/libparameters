@@ -10,10 +10,34 @@
 
 namespace parameters {
 
+	template <class T, class V>
+	concept same_value_type_without_implicit_conversion = requires (T c, V v) {
+		//requires std::is_nothrow_convertible< std::decay_t<V>, T >::value;
+
+		// related: https://stackoverflow.com/questions/58509147/why-does-same-as-concept-check-type-equality-twice
+		//
+		// Here I first had coded this using
+		//     std::is_same_v<T, V>
+		// which turns out to pass everything through, so WTF?!?! --> only std::same_as
+		// seems to do the job. Probably for this reason, but then it's still WTF anyhow...
+		//
+		requires std::same_as<std::decay_t<T>, std::decay_t<V>>;
+		requires std::same_as<T, V>;
+
+		requires !std::is_null_pointer_v< std::decay_t<V> >;
+		true;
+	};
+
+
 	// -- local helper functions --
 
 	// increment value, prevent overflow, a.k.a. wrap-around, i.e. clip to maximum value
-	template <class T, typename = std::enable_if_t<std::is_unsigned<T>::value>>
+	template <class T>
+	requires requires(T x) {
+		std::is_unsigned<T>::value;
+		x++;
+		x--;
+	}
 	static inline void safe_inc(T& sum) {
 		sum++;
 		// did a wrap-around just occur? if so, compensate by rewinding to max value.
@@ -21,14 +45,67 @@ namespace parameters {
 			sum--;
 	}
 
+	// calculate delta of two unsigned values, prevent overflow, a.k.a. wrap-around, i.e. clip sum to lowest/highest delta value.
+	// 
+	// safe_diff(v1, v2) --> (v2 - v1)
+	//
+	template <class T, class S = std::make_signed_t<T> >
+	requires requires(T x, T y, S z) {
+		std::is_unsigned<T>::value;
+		std::is_signed< std::make_signed_t<T> >::value;
+		std::is_signed< S >::value;
+		std::numeric_limits<S>::lowest;
+		std::numeric_limits<S>::max;
+		y - x;
+		x - y;
+		x += z;
+	}
+	static inline S safe_diff(const T v1, const T v2) {
+		// conditional check is shaped to work in overflow conditions
+		
+		//using S = std::make_signed_t<T>;
+		constexpr S dmax = std::numeric_limits<S>::max;
+		constexpr S dmin = std::numeric_limits<S>::lowest;
+		// when does overflow occur?
+		// - when the absolute distance between v1 and v2 is larger than dmax.
+		// 
+		// meanwhile remember:
+		//     abs(dmin) > dmax
+		if (v2 >= v1) {
+			T delta = v2 - v1;
+			if (delta > dmax)
+				delta = dmax;
+			S d = S(delta);		// no loss of information as we prevented overflow to occur in here.
+			return d;
+		}
+		else {
+			// v2 < v1   ==>   v1 > v2
+			T delta = v1 - v2;
+			if (delta > dmax)
+				delta = dmax;
+			S d = S(delta);		// no loss of information as we prevented overflow to occur in here.
+			return -d;
+		}
+	}
+
 	// add value to sum, prevent overflow, a.k.a. wrap-around, i.e. clip sum to maximum value
-	template <class SumT, class ValT, typename = std::enable_if_t<std::is_unsigned<SumT>::value && std::is_unsigned<ValT>::value>>
+	template <class SumT, class ValT>
+	requires requires(SumT s, ValT v) {
+		std::is_unsigned<SumT>::value;
+		std::is_unsigned<ValT>::value;
+		std::numeric_limits<SumT>::max;
+		s += v;
+	}
 	static inline void safe_add(SumT &sum, const ValT value) {
 		// conditional check is shaped to work in overflow conditions
-		if (sum < SumT(0) - 1 - value) // sum + value < max?  ==>  sum < max - value?
-			sum += value;
-		else                           // clip/limit ==>  sum = max
-			sum = SumT(0) - 1;
+		//
+		// Since the ADD operation is unsigned, it can only produce a LARGER value.
+		// wrap-around i.e. overflow has occurred when the result is SMALLER than the original.
+		SumT t = sum + value;
+		if (t < sum) 
+			sum = std::numeric_limits<SumT>::max;
+		else
+			sum = t;
 	}
 
 	template<class TheEventHandlers>

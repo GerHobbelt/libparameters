@@ -63,10 +63,56 @@ namespace parameters {
 
 		BoolParam flag1(false, "f1", "bla bla bla bla", ParamsManager(), evt_handlers_4_bool);
 		IntParam flag2(999, "f2", "bla bla bla bla", ParamsManager());
+		FloatParam flag2f(3.14, "f2f", "bla bla bla bla", ParamsManager());
 		StringParam flag3("bugger", "f3", "bla bla bla bla", ParamsManager());
 
+		struct TTT { int xyz; } ttt{0};
+
 		flag1 = true;
+		// error C2280: 'void parameters::SmallValueTypedParam<bool,parameters::BasicValueParamParseAssistant,parameters::BOOL_PARAM>::operator =<const char*>(const V)': attempting to reference a deleted function
+		//flag1 = "Y";
+		//flag1 = 1;
+		//flag1 = 1.0f;
+		//flag1 = ttt;
+		flag2 = 7;
+		//flag2 = 8.0f;
+		//flag2 = true;
+		//flag2 = "9";
+		//flag2 = ttt;
+		flag2f = 1.0f;
+		//flag2f = 3.0;
+//		flag2f = 7;
+		//flag2f = true;
+		//flag2f = "13.0";
+		//flag2f = ttt;
+		flag3 = "ya";
+		//flag3 = 7;
+		//flag3 = 2.1f;
+		//flag3 = true;
+		//flag3 = ttt;
+
+		//flag1 = nullptr;
+		flag1 = bool(0);
+		//flag1 = 0;
+		//flag2 = nullptr;
+		flag2 = int(0);
+		flag2 = 0;
+		//flag2f = nullptr;
+		flag2f = float(0);
+		//flag2f = 0;
+		flag2f = 0.0f;
+		//flag3 = nullptr;
+		//flag3 = 0;
+		flag3 = "";
+		flag3 = (const char *)nullptr;
+
+#if 0
+		flag2.parse_value("1234");
 		flag2.set_value("1234");
+		flag2.set_value(1234);
+		flag2.set_value(12.34f);
+#endif
+
 		flag3 = "default";
 
 		std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n\n", flag1.value(), flag2.value(), flag3.value());

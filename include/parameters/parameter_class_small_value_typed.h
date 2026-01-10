@@ -256,7 +256,7 @@ public:
 		MK_CONSTRUCTORS(SmallValueTypedParam, template<bool dummy = true>, const char *)
 		MK_CONSTRUCTORS(SmallValueTypedParam, template<bool dummy = true>, const T *)
 
-		template<int dummy = true>
+		template<bool dummy = true>
 		SmallValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
@@ -273,7 +273,7 @@ public:
 			b_default_ = {};
 		}
 
-		template<int dummy = true>
+		template<bool dummy = true>
 		SmallValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
@@ -320,13 +320,39 @@ public:
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
 		//operator const T *() const;
 
-		void operator=(const T value)
+		template <class V>
+		requires same_value_type_without_implicit_conversion<T, V>
+		void operator=(const V value)
 		{
+			// we want type mismatches in type V to end up as compile time ERRORS rather than warnings, hence we DO NOT
+			// encode the restrictions in the template requirements, but rather catch offending userland code lines
+			// by way of triggered static_assert() statements in here.
+			//
+			// The trouble with this static_assert() approach though is that the errors appear rather late in
+			// the compile phase (at least in MSVC2026) and erroring on such a static_assert doesn't stop the compiler
+			// from parsing the rest of the function body, resulting is multiple superfluous additional warnings and errors
+			// that only clutter the error log.
+			// 
+			// After quite a bit of hassle (I'm new to this C++23 concepts stuff ;-) ) we got the concepts+requires
+			// constraints working and this remains only as a n extra and a reminder of whwre we have been...
+			//
+			// Also note: MSVC2026 IDE red-waves concepts/requires failures, such as here resulting in hitting the '=delete'
+			// deleted methods below, but DOES NOT red-wave the static_assert failures, which is another reason for me
+			// to rank static_assert very low in the pecking order of things to do / try again!
+			static_assert(std::is_same_v<T, std::decay_t<V> >, "ValueTypedParam::operator= expressly expects strict matching value type: no or only very minimal 'implicit C++ type conversions' are accepted here!");
+			static_assert(!std::is_null_pointer_v< std::decay_t<V> >, "ValueTypedParam::operator= expressly rejects untyped 0 values and eqv. nullptr value assignments as these often are due to incorrect API use. When you want to assign a ZERO value by way of the operator= you must ensure the zero is a TYPED zero, e.g. 'int(0)' rather than just '0' which in C++ may also serve as an alternative way of saying 'nullptr' which is NOT what we widh to see around here.");
+			auto v = std::decay_t<V>(value);
+
 			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
-		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
-		//void operator=(const T *value);
+
+		//void operator=(const T &value) = delete;      //--> including this one will result in compiler errors about "operator= is ambiguous"
+		void operator=(const T *value) = delete;
+
+		// catch-all for undesired V types, quite like https://stackoverflow.com/questions/12877546/how-do-i-avoid-implicit-conversions-on-non-constructing-functions
+		template <class V>
+		void operator=(const V value) = delete;
 
 		const T operator + (void) const noexcept
 		{

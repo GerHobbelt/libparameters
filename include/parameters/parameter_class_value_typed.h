@@ -311,13 +311,26 @@ public:
 		//operator const T&() const noexcept;  //--> including this one will result in compiler errors about "ambiguous conversion"
 		//operator const T *() const;
 
-		void operator=(const T value)
+		template <class V>
+		requires same_value_type_without_implicit_conversion<T, V>
+		void operator=(const V value)
 		{
+			// we want type mismatches in type V to end up as compile time ERRORS rather than warnings, hence we DO NOT
+			// encode the restrictions in the template requirements, but rather catch offending userland code lines
+			// by way of triggered static_assert() statements in here:
+			static_assert(std::is_same_v<T, std::decay_t<V> >, "ValueTypedParam::operator= expressly expects strict matching value type: no or only very minimal 'implicit C++ type conversions' are accepted here!");
+			static_assert(!std::is_null_pointer_v< std::decay_t<V> >, "ValueTypedParam::operator= expressly rejects untyped 0 values and eqv. nullptr value assignments as these often are due to incorrect API use. When you want to assign a ZERO value by way of the operator= you must ensure the zero is a TYPED zero, e.g. 'int(0)' rather than just '0' which in C++ may also serve as an alternative way of saying 'nullptr' which is NOT what we widh to see around here.");
+
 			LIBPRMTR_DBG_HIT();
 			set_raw_value(value);
 		}
-		//void operator=(const T &value);      //--> including this one will result in compiler errors about "operator= is ambiguous"
-		//void operator=(const T *value);
+
+		//void operator=(const T &value) = delete;      //--> including this one will result in compiler errors about "operator= is ambiguous"
+		void operator=(const T *value) = delete;
+
+		// catch-all for undesired V types, quite like https://stackoverflow.com/questions/12877546/how-do-i-avoid-implicit-conversions-on-non-constructing-functions
+		template <class V>
+		void operator=(const V value) = delete;
 
 		const T operator + (void) const noexcept
 		{

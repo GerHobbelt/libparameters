@@ -456,6 +456,7 @@ public:
 		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
+#if 0
 		void operator=(const char *value)
 		{
 			LIBPRMTR_DBG_HIT();
@@ -476,6 +477,7 @@ public:
 			LIBPRMTR_DBG_HIT();
 			set_value(value);
 		}
+#endif
 
 		const std::string operator + (void) const noexcept
 		{
