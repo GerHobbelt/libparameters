@@ -348,7 +348,7 @@ public:
 		}
 
 		//void operator=(const T &value) = delete;      //--> including this one will result in compiler errors about "operator= is ambiguous"
-		void operator=(const T *value) = delete;
+		//void operator=(const T *value) = delete;
 
 		// catch-all for undesired V types, quite like https://stackoverflow.com/questions/12877546/how-do-i-avoid-implicit-conversions-on-non-constructing-functions
 		template <class V>

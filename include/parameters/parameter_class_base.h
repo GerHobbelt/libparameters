@@ -456,7 +456,7 @@ public:
 		// void set_value(const T& v);
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
-#if 0
+#if 0  //-- disabled as they are easily confused with the derived classes' operator= ; use parse_value() instead.
 		void operator=(const char *value)
 		{
 			LIBPRMTR_DBG_HIT();
@@ -478,6 +478,10 @@ public:
 			set_value(value);
 		}
 #endif
+
+		// catch-all for undesired V types, quite like https://stackoverflow.com/questions/12877546/how-do-i-avoid-implicit-conversions-on-non-constructing-functions
+		template <class V>
+		void operator=(const V value) = delete;
 
 		const std::string operator + (void) const noexcept
 		{

@@ -34,7 +34,7 @@ namespace parameters {
 	// increment value, prevent overflow, a.k.a. wrap-around, i.e. clip to maximum value
 	template <class T>
 	requires requires(T x) {
-		std::is_unsigned<T>::value;
+		requires std::is_unsigned<T>::value;
 		x++;
 		x--;
 	}
@@ -51,11 +51,11 @@ namespace parameters {
 	//
 	template <class T, class S = std::make_signed_t<T> >
 	requires requires(T x, T y, S z) {
-		std::is_unsigned<T>::value;
-		std::is_signed< std::make_signed_t<T> >::value;
-		std::is_signed< S >::value;
-		std::numeric_limits<S>::lowest;
-		std::numeric_limits<S>::max;
+		requires std::is_unsigned<T>::value;
+		requires std::is_signed< std::make_signed_t<T> >::value;
+		requires std::is_signed< S >::value;
+		requires std::numeric_limits<S>::lowest;
+		requires std::numeric_limits<S>::max;
 		y - x;
 		x - y;
 		x += z;
@@ -91,9 +91,9 @@ namespace parameters {
 	// add value to sum, prevent overflow, a.k.a. wrap-around, i.e. clip sum to maximum value
 	template <class SumT, class ValT>
 	requires requires(SumT s, ValT v) {
-		std::is_unsigned<SumT>::value;
-		std::is_unsigned<ValT>::value;
-		std::numeric_limits<SumT>::max;
+		requires std::is_unsigned<SumT>::value;
+		requires std::is_unsigned<ValT>::value;
+		requires std::numeric_limits<SumT>::max;
 		s += v;
 	}
 	static inline void safe_add(SumT &sum, const ValT value) {

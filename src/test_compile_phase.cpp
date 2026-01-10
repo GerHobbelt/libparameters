@@ -80,7 +80,7 @@ namespace parameters {
 		//flag2 = "9";
 		//flag2 = ttt;
 		flag2f = 1.0f;
-		//flag2f = 3.0;
+//		flag2f = 3.0;
 //		flag2f = 7;
 		//flag2f = true;
 		//flag2f = "13.0";
