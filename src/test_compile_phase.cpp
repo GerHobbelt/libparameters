@@ -24,6 +24,58 @@
 #include <format>
 #include <cassert>
 
+#define TEST_COMPILE_FAIL__DO(stmt)			stmt
+#if 01
+#define TEST_COMPILE_FAIL__DONT(stmt)		/**/
+#else
+#define TEST_COMPILE_FAIL__DONT(stmt)		stmt
+#endif
+
+#define TEST_COMPILE_FAIL_T_0				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_1				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_2				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_3				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_4				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_5				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_6				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_7				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_8				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_9				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_10				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_11				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_12				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_13				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_14				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_15				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_16				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_17				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_18				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_19				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_20				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_21				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_22				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_23				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_24				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_25				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_26				TEST_COMPILE_FAIL__DO
+#define TEST_COMPILE_FAIL_T_27				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_28				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_29				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_30				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_31				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_32				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_33				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_34				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_35				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_36				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_37				TEST_COMPILE_FAIL__DONT
+
+#define TEST_COMPILE_FAIL_SEL(id)			TEST_COMPILE_FAIL_T_##id
+
+#define TEST_COMPILE_FAIL_C(id, stmt)		TEST_COMPILE_FAIL_SEL(id)(stmt)
+
+#define TEST_COMPILE_FAIL(stmt)		TEST_COMPILE_FAIL_C(__COUNTER__, stmt)
+
 
 namespace parameters {
 
@@ -70,39 +122,39 @@ namespace parameters {
 
 		flag1 = true;
 		// error C2280: 'void parameters::SmallValueTypedParam<bool,parameters::BasicValueParamParseAssistant,parameters::BOOL_PARAM>::operator =<const char*>(const V)': attempting to reference a deleted function
-		//flag1 = "Y";
-		//flag1 = 1;
-		//flag1 = 1.0f;
-		//flag1 = ttt;
+		TEST_COMPILE_FAIL_C(0, flag1 = "Y");
+		TEST_COMPILE_FAIL_C(1, flag1 = 1);
+		TEST_COMPILE_FAIL_C(2, flag1 = 1.0f);
+		TEST_COMPILE_FAIL_C(3, flag1 = ttt);
 		flag2 = 7;
-		//flag2 = 8.0f;
-		//flag2 = true;
-		//flag2 = "9";
-		//flag2 = ttt;
+		TEST_COMPILE_FAIL_C(4, flag2 = 8.0f);
+		TEST_COMPILE_FAIL_C(5, flag2 = true);
+		TEST_COMPILE_FAIL_C(6, flag2 = "9");
+		TEST_COMPILE_FAIL_C(7, flag2 = ttt);
 		flag2f = 1.0f;
-//		flag2f = 3.0;
-//		flag2f = 7;
-		//flag2f = true;
-		//flag2f = "13.0";
-		//flag2f = ttt;
+		TEST_COMPILE_FAIL_C(8, flag2f = 3.0);
+		TEST_COMPILE_FAIL_C(9, flag2f = 7);
+		TEST_COMPILE_FAIL_C(10, flag2f = true);
+		TEST_COMPILE_FAIL_C(11, flag2f = "13.0");
+		TEST_COMPILE_FAIL_C(12, flag2f = ttt);
 		flag3 = "ya";
-		//flag3 = 7;
-		//flag3 = 2.1f;
-		//flag3 = true;
-		//flag3 = ttt;
+		TEST_COMPILE_FAIL_C(13, flag3 = 7);
+		TEST_COMPILE_FAIL_C(14, flag3 = 2.1f);
+		TEST_COMPILE_FAIL_C(15, flag3 = true);
+		TEST_COMPILE_FAIL_C(16, flag3 = ttt);
 
-		//flag1 = nullptr;
+		TEST_COMPILE_FAIL_C(17, flag1 = nullptr);
 		flag1 = bool(0);
-		//flag1 = 0;
-		//flag2 = nullptr;
+		TEST_COMPILE_FAIL_C(18, flag1 = 0);
+		TEST_COMPILE_FAIL_C(19, flag2 = nullptr);
 		flag2 = int(0);
 		flag2 = 0;
-		//flag2f = nullptr;
+		TEST_COMPILE_FAIL_C(20, flag2f = nullptr);
 		flag2f = float(0);
-		//flag2f = 0;
+		TEST_COMPILE_FAIL_C(21, flag2f = 0);
 		flag2f = 0.0f;
-		//flag3 = nullptr;
-		//flag3 = 0;
+		TEST_COMPILE_FAIL_C(22, flag3 = nullptr);
+		TEST_COMPILE_FAIL_C(23, flag3 = 0);
 		flag3 = "";
 		flag3 = (const char *)nullptr;
 
@@ -124,7 +176,7 @@ namespace parameters {
 		IntSetParam flag5({999, 666, 42, -555, 0, 7, 11, INT_MIN, INT_MAX, 3333}, "f2", "bla bla bla bla", ParamsManager());
 		StringSetParam flag6({"bugger", "rats", "bar", "foo", "", "millenium shrimp!"}, "f3", "bla bla bla bla", ParamsManager());
 
-		flag5.set_value("1234, 7, -55, 0, +123456789");
+		flag5.parse_value("1234, 7, -55, 0, +123456789");
 
 		flag4 = decltype(flag4.value()){true, true, true, false, false, false};
 		flag5 = decltype(flag5.value()){1234, 7, -55, 0, +123456789};
@@ -141,6 +193,82 @@ namespace parameters {
 		flag4 = BoolSetParam::initializer_list{true, true, true, false, false, false};
 		flag5 = IntSetParam::initializer_list{1234, 7, -55, 0, +123456789};
 		flag6 = StringSetParam::initializer_list{"default", "bagger", "woo", "fut"};
+
+		flag4 = {true, true, true, false, false, false};
+		flag5 = {1234, 7, -55, 0, +123456789};
+		flag6 = {"default", "bagger", "woo", "fut"};
+
+		/*
+		* As can be seen from the lines which produce compiler errors AND WHICH ONES DON'T
+		* the vector parameter types are less typesafe: initializerlists of int will be
+		* readily converted to booleans, etc. by the C++ compiler, at least in many cases.
+		*
+		* All the lines below were *supposed* to error out at compile-time, but no such luck...
+		*/
+
+		// these should produce BOTH error & warning:
+		// - error C2398: Element '1': conversion from 'int' to 'bool' requires a narrowing conversion
+		// - warning C4800: Implicit conversion from 'const char *' to bool. Possible information loss
+		TEST_COMPILE_FAIL_C(24, flag4.set_raw_value({1234, 7, -55, 0, +123456789}) );
+		TEST_COMPILE_FAIL_C(25, flag4.set_raw_value({"default", "bagger", "woo", "fut"}) );
+
+// THIS ONE PASSES:
+		TEST_COMPILE_FAIL_C(26, flag5.set_raw_value({true, true, true, false, false, false}) );
+		// error C2665: 'parameters::VectorTypedParam<int,parameters::BasicVectorParamParseAssistant,parameters::INT_SET_PARAM>::set_raw_value': no overloaded function could convert all the argument types
+		TEST_COMPILE_FAIL_C(27, flag5.set_raw_value({"default", "bagger", "woo", "fut"}) );
+
+		// error C2665: 'parameters::VectorTypedParam<std::string,parameters::BasicVectorParamParseAssistant,parameters::STRING_SET_PARAM>::set_raw_value': no overloaded function could convert all the argument types
+		//				could be 'bool parameters::VectorTypedParam<std::string,parameters::BasicVectorParamParseAssistant,parameters::STRING_SET_PARAM>::set_raw_value(const std::initializer_list<_Ty> &)'
+		//              with [ _Ty=std::string ]
+		//              'bool parameters::VectorTypedParam<std::string,parameters::BasicVectorParamParseAssistant,parameters::STRING_SET_PARAM>::set_raw_value(const std::initializer_list<_Ty> &)': cannot convert
+		//              argument 1 from 'initializer list' to 'const std::initializer_list<_Ty> &' with [ _Ty=std::string ]
+		//              Reason: cannot convert from 'initializer list' to 'const std::initializer_list<_Ty>' with [ _Ty=std::string ]
+		TEST_COMPILE_FAIL_C(28, flag6.set_raw_value({true, true, true, false, false, false}) );
+		// ditto for this one:
+		TEST_COMPILE_FAIL_C(29, flag6.set_raw_value({1234, 7, -55, 0, +123456789}) );
+
+		/* --- end of compiler errors' producing vector set up statements --- */
+
+		// use the vector parameters as if these were regular vectors?
+
+		flag4[2] = false;
+		flag5[1] = 9;
+		flag6[2] = "blub";
+
+		bool v1 = flag4[2];
+		bool v2 = flag4.at(2);
+		int v3 = flag5[1];
+		int v4 = flag5.at(1);
+		std::string v5 = flag6[2];
+		std::string v6 = flag6.at(2);
+
+		// get() is an alias for value(), and will return a const-reference to the vector stored inside the parameter:
+		const std::vector<bool>& vec4 = flag4;
+		const std::vector<int>& vec4 = flag5;
+		const std::vector<std::string>& vec4 = flag6;
+
+		const std::vector<bool>& vec4 = flag4.get();
+		const std::vector<int>& vec4 = flag5.get();
+		const std::vector<std::string>& vec4 = flag6.get();
+
+		const std::vector<bool>& vec4 = flag4.value();
+		const std::vector<int>& vec4 = flag5.value();
+		const std::vector<std::string>& vec4 = flag6.value();
+
+		// consequently, assignments to NON-CONST reference types MUST fail:
+
+		std::vector<bool>& vec4 = flag4;
+		std::vector<int>& vec4 = flag5;
+		std::vector<std::string>& vec4 = flag6;
+
+		std::vector<bool>& vec4 = flag4.get();
+		std::vector<int>& vec4 = flag5.get();
+		std::vector<std::string>& vec4 = flag6.get();
+
+		std::vector<bool>& vec4 = flag4.value();
+		std::vector<int>& vec4 = flag5.value();
+		std::vector<std::string>& vec4 = flag6.value();
+
 
 		std::cout << std::format("\n\nParameter values:\n\n  flag4 = {}\n  flag5 = {}\n  flag6 = \"{}\"\n\n", flag4.value(), flag5.value(), flag6.value());
 
