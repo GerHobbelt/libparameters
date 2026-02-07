@@ -34,6 +34,61 @@
 #include <format>
 #include <cassert>
 
+
+#define TEST_COMPILE_FAIL__DO(stmt)			stmt
+#if 01
+#define TEST_COMPILE_FAIL__DONT(stmt)		/**/
+#else
+#define TEST_COMPILE_FAIL__DONT(stmt)		stmt
+#endif
+
+#define TEST_COMPILE_FAIL_T_0				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_1				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_2				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_3				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_4				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_5				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_6				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_7				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_8				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_9				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_10				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_11				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_12				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_13				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_14				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_15				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_16				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_17				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_18				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_19				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_20				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_21				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_22				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_23				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_24				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_25				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_26				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_27				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_28				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_29				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_30				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_31				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_32				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_33				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_34				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_35				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_36				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_37				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_38				TEST_COMPILE_FAIL__DONT
+
+#define TEST_COMPILE_FAIL_SEL(id)			TEST_COMPILE_FAIL_T_##id
+
+#define TEST_COMPILE_FAIL_C(id, stmt)		TEST_COMPILE_FAIL_SEL(id)(stmt)
+
+#define TEST_COMPILE_FAIL(stmt)		TEST_COMPILE_FAIL_C(__COUNTER__, stmt)
+
+
 using namespace parameters;
 
 static ParamsVector &ParamsManager(void) {
@@ -114,8 +169,6 @@ int main(void) {
 	DoubleSetParam cflag17({}, "bla", "bla");
 	FloatSetParam cflag18({}, "bla", "bla");
 
-#if 01
-
 	// As we're also accepting a 'value string' instead of the (typed) value
 	// itself, in which case we'll be parsing this bugger into the typed value,
 	// we need to test this and make sure it travels through the `const char *`
@@ -142,7 +195,6 @@ int main(void) {
 	BoolSetParam sflag16("0", "bla", "bla");
 	DoubleSetParam sflag17("0", "bla", "bla");
 	FloatSetParam sflag18("0", "bla", "bla");
-#endif
 
 	// Not what this library was designed for (the parameter
 	// class instance SHOULD be the owner and the only one who
@@ -195,7 +247,8 @@ int main(void) {
 	std::vector<float> v18;
 	FloatSetParam vflag18(&v18, "bla", "bla");
 
-#if 01
+	// now init them using nullptr: this should be accepted
+
 	BoolParam xflag1(nullptr, "f1", "bla");
 	IntParam xflag2(nullptr, "f2", "bla");
 	StringParam xflag3(nullptr, "f3", "bla");
@@ -217,7 +270,6 @@ int main(void) {
 	BoolSetParam xflag16(nullptr, "bla", "bla");
 	DoubleSetParam xflag17(nullptr, "bla", "bla");
 	FloatSetParam xflag18(nullptr, "bla", "bla");
-#endif
 
 	// ... time to test our vector-based parameters for real, then, eh?
 	// starting with their initializerlist way of getting initialized.
@@ -227,11 +279,11 @@ int main(void) {
 	BoolSetParam qflag16({false, false, false, true, true, true, false}, "bla", "bla");
 	DoubleSetParam qflag17({1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, "bla", "bla");
 	FloatSetParam qflag18({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, "bla", "bla");
+
 	// and now with a bit of minimal variation in the type...
-#if 0       
-	StringSetParam qflag14a({u8"a", u8"b", u8"c"}, "bla", "bla");
-	StringSetParam qflag14b(std::vector<std::string>{u8"a", u8"b", u8"c"}, "bla", "bla");
-#endif
+	TEST_COMPILE_FAIL(StringSetParam qflag14a({u8"a", u8"b", u8"c"}, "bla", "bla"));
+	TEST_COMPILE_FAIL(StringSetParam qflag14b(std::vector<std::string>{u8"a", u8"b", u8"c"}, "bla", "bla"));
+
 	IntSetParam qflag15a({0u, 1u, 2u, 3u, 4u, 5u}, "bla", "bla");
 	BoolSetParam qflag16a({0, 0, 0, 1, 1, 1, 0}, "bla", "bla");
 	DoubleSetParam qflag17a({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, "bla", "bla");
@@ -273,54 +325,66 @@ int main(void) {
 	// value after parameter instantiation, e.g. used when you load
 	// new parameter setup values from elsewhere.
 	//
-	// This bugger should also be able to properly with the dreaded 0(zero).
+	// This bugger should also be able to properly deal with the dreaded 0(zero):
+	// here it's to be treated as equivalent to nullptr.
 	//
-	// DO NOTE that `.set_value()` is the PARSED setter which wishes
+	// DO NOTE that `.parse_value()` is the PARSED setter which wishes
 	// to receive a STRING. See `.set_raw_value()` further below for
 	// the direct-to-parameter TYPED write op.
 
-	flag1.set_value(0);
-	flag2.set_value(0);
-	flag3.set_value(0);
-	flag4.set_value(0);
-	flag5.set_value(0);
-	flag6.set_value(0);
-	flag7.set_value(0);
-	flag8.set_value(0);
-	flag9.set_value(0);
-	flag10.set_value(0);
-	flag11.set_value(0);
-	flag12.set_value(0);
-	flag13.set_value(0);
-	flag14.set_value(0);
-	flag15.set_value(0);
-	flag16.set_value(0);
-	flag17.set_value(0);
-	flag18.set_value(0);
+	flag1.parse_value(0);
+	flag2.parse_value(0);
+	flag3.parse_value(0);
+	flag4.parse_value(0);
+	flag5.parse_value(0);
+	flag6.parse_value(0);
+	flag7.parse_value(0);
+	flag8.parse_value(0);
+	flag9.parse_value(0);
+	flag10.parse_value(0);
+	flag11.parse_value(0);
+	flag12.parse_value(0);
+	flag13.parse_value(0);
+	flag14.parse_value(0);
+	flag15.parse_value(0);
+	flag16.parse_value(0);
+	flag17.parse_value(0);
+	flag18.parse_value(0);
 
 	// assignment operator: ditto as above, except
 	// this of course is a direct, TYPED, write.
 
-	flag1 = 0;
+	TEST_COMPILE_FAIL(flag1 = 0);
+	flag1 = !!0;
 	flag2 = 0;
-	flag3 = 0;
-	flag4 = 0;
+	TEST_COMPILE_FAIL(flag3 = 0);
+	flag3 = "";
+	TEST_COMPILE_FAIL(flag4 = 0);
+	flag4 = 0.0;
 	flag5 = 0;
-	flag6 = 0;
-	flag7 = 0;
-	flag8 = 0;
-	flag9 = 0;
-	flag10 = 0;
-	flag11 = 0;
-	flag12 = 0;
-	flag13 = 0;
-	flag14 = 0;
+	TEST_COMPILE_FAIL(flag6 = 0);
+	flag6 = 0u;
+	TEST_COMPILE_FAIL(flag7 = 0);
+	flag7 = 0i64;                        // https://stackoverflow.com/questions/33659846/microsoft-integer-literal-extensions-where-documented
+	TEST_COMPILE_FAIL(flag8 = 0);
+	flag8 = 0ui64;
+	TEST_COMPILE_FAIL(flag9 = 0);
+	flag9 = (int8_t)0;
+	TEST_COMPILE_FAIL(flag10 = 0);
+	flag10 = 0ui8;
+	TEST_COMPILE_FAIL(flag11 = 0);
+	flag11 = 0i16;
+	TEST_COMPILE_FAIL(flag12 = 0);
+	flag12 = 0ui16;
+	TEST_COMPILE_FAIL(flag13 = 0);
+	flag13 = 0.0f;
+	flag14 = 0;  // --> these are treated as if nullptr (string, vector types)
 	flag15 = 0;
 	flag16 = 0;
 	flag17 = 0;
 	flag18 = 0;
 
-	// and thenthis one (`.set_raw_value()`) is the regular
+	// and then this one (`.set_raw_value()`) is the regular
 	// TYPED parameter setter.
 	//
 	// typed or not, this one whould be able to deal properly
@@ -328,11 +392,12 @@ int main(void) {
 
 	flag1.set_raw_value(0);
 	flag2.set_raw_value(0);
-#if 0
-	flag3.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag3.set_raw_value(0));
+	TEST_COMPILE_FAIL(flag3.set_raw_value(nullptr));
+	flag3.set_raw_value({});
 	flag3.set_raw_value("0");
-#endif
+
 	flag4.set_raw_value(0);
 	flag5.set_raw_value(0);
 	flag6.set_raw_value(0);
@@ -343,31 +408,21 @@ int main(void) {
 	flag11.set_raw_value(0);
 	flag12.set_raw_value(0);
 	flag13.set_raw_value(0);
-#if 0
-	flag14.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag14.set_raw_value(0));
 	flag14.set_raw_value({});
-#endif
-#if 0
-	flag15.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag15.set_raw_value(0));
 	flag15.set_raw_value({});
-#endif
-#if 0
-	flag16.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag16.set_raw_value(0));
 	flag16.set_raw_value({});
-#endif
-#if 0
-	flag17.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag17.set_raw_value(0));
 	flag17.set_raw_value({});
-#endif
-#if 0
-	flag18.set_raw_value(0);
-#else
+
+	TEST_COMPILE_FAIL(flag18.set_raw_value(0));
 	flag18.set_raw_value({});
-#endif
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n  flag4 = {}\n\n", flag1.value(), flag2.value(), flag3.value(), flag4.value());
 
@@ -376,40 +431,40 @@ int main(void) {
 	// we're after compiler behaviour here, so we feed them the same
 	// basic C string, each and and everyone...
 
-	flag1.set_value("7");
-	flag2.set_value("7");
-	flag3.set_value("7");
-	flag4.set_value("7");
-	flag5.set_value("7");
-	flag6.set_value("7");
-	flag7.set_value("7");
-	flag8.set_value("7");
-	flag9.set_value("7");
-	flag10.set_value("7");
-	flag11.set_value("7");
-	flag12.set_value("7");
-	flag13.set_value("7");
-	flag14.set_value("7");
-	flag15.set_value("7");
-	flag16.set_value("7");
-	flag17.set_value("7");
-	flag18.set_value("7");
+	flag1.parse_value("7");
+	flag2.parse_value("7");
+	flag3.parse_value("7");
+	flag4.parse_value("7");
+	flag5.parse_value("7");
+	flag6.parse_value("7");
+	flag7.parse_value("7");
+	flag8.parse_value("7");
+	flag9.parse_value("7");
+	flag10.parse_value("7");
+	flag11.parse_value("7");
+	flag12.parse_value("7");
+	flag13.parse_value("7");
+	flag14.parse_value("7");
+	flag15.parse_value("7");
+	flag16.parse_value("7");
+	flag17.parse_value("7");
+	flag18.parse_value("7");
 
 	// testing `operator =` with some direct literal value setting...
 
 	flag1 = !!7;
 	flag2 = 7;
 	flag3 = "7";
-	flag4 = 7;
+	flag4 = 7.0;
 	flag5 = 7;
-	flag6 = 7;
-	flag7 = 7;
-	flag8 = 7;
-	flag9 = 7;
-	flag10 = 7;
-	flag11 = 7;
-	flag12 = 7;
-	flag13 = 7;
+	flag6 = 7u;
+	flag7 = 7i64;               // https://stackoverflow.com/questions/33659846/microsoft-integer-literal-extensions-where-documented
+	flag8 = 7ui64;				// ... etc.
+	flag9 = int8_t(7);          // 7i8 does not compile on MSVC2026, despite all the other suffixes being available.
+	flag10 = 7ui8;
+	flag11 = 7i16;
+	flag12 = 7ui16;
+	flag13 = 7.0f;
 	flag14 = {"7", "8"};
 	flag15 = {7, 8};
 	flag16 = {!!7, false, true};
@@ -419,13 +474,14 @@ int main(void) {
 	// ditto, but now using the `.set_raw_value()` API which is
 	// the one that is supposed to deal with this stuff from the start...
 
+	flag1.set_raw_value(7);          // compiler WARNING: int to bool. (not treated as an error by the compiler, alas)
 	flag1.set_raw_value(!!7);
+
 	flag2.set_raw_value(7);
-#if 0
-	flag3.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag3.set_raw_value(7));
 	flag3.set_raw_value("7");
-#endif
+
 	flag4.set_raw_value(7);
 	flag5.set_raw_value(7);
 	flag6.set_raw_value(7);
@@ -436,31 +492,21 @@ int main(void) {
 	flag11.set_raw_value(7);
 	flag12.set_raw_value(7);
 	flag13.set_raw_value(7);
-#if 0
-	flag14.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag14.set_raw_value(7));
 	flag14.set_raw_value({"7", "8"});
-#endif
-#if 0
-	flag15.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag15.set_raw_value(7));
 	flag15.set_raw_value({7, 8});
-#endif
-#if 0
-	flag16.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag16.set_raw_value(7));
 	flag16.set_raw_value({true, false});
-#endif
-#if 0
-	flag17.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag17.set_raw_value(7));
 	flag17.set_raw_value({7, 8, 9});
-#endif
-#if 0
-	flag18.set_raw_value(7);
-#else
+
+	TEST_COMPILE_FAIL(flag18.set_raw_value(7));
 	flag18.set_raw_value({7, 8, 1e3});
-#endif
 
 	// ... and let's see if `operator =` copying-OUT the actual parameter
 	// value into another corresponding basic C++ typed variable works.
@@ -594,26 +640,36 @@ int main(void) {
 	StringParam *srplflag3 = surplus.add("ugh", "surpplus1", "bla");
 	DoubleParam *srplflag4 = surplus.add(0.0, "surpplus1", "bla");
 
-#if 0 // we don't offer these: all are IntParam type when created dynamically.
-	Int32Param *srplflag5 = surplus.add(int32_t{1}, "surpplus1", "bla");
-	UInt32Param *srplflag6 = surplus.add(uin32_t{1}, "surpplus1", "bla");
-	Int64Param *srplflag7 = surplus.add(int64_t{1}, "surpplus1", "bla");
-	UInt64Param *srplflag8 = surplus.add(uint64_t{1}, "surpplus1", "bla");
-	Int8Param *srplflag9 = surplus.add(int8_t{1}, "surpplus1", "bla");
-	UInt8Param *srplflag10 = surplus.add(uint8_t{1}, "surpplus1", "bla");
-	Int16Param *srplflag11 = surplus.add(int16_t{1}, "surpplus1", "bla");
-	UInt16Param *srplflag12 = surplus.add(uint16_t{1}, "surpplus1", "bla");
-	// ditto for FloatParam --> DoubleParam
-	FloatParam *srplflag13 = surplus.add(1.0f, "surpplus1", "bla");
+	// we don't offer these: all are IntParam type when created dynamically.
+
+#if 01
+	Int32Param *srplflag5 = surplus.add_i(int32_t{1}, "surpplus1", "bla");
+	UInt32Param *srplflag6 = surplus.add_ui(uint32_t{1}, "surpplus1", "bla");
+	Int64Param *srplflag7 = surplus.add_i(int64_t{1}, "surpplus1", "bla");
+	UInt64Param *srplflag8 = surplus.add_ui(uint64_t{1}, "surpplus1", "bla");
+	Int8Param *srplflag9 = surplus.add_i(int8_t{1}, "surpplus1", "bla");
+	UInt8Param *srplflag10 = surplus.add_ui(uint8_t{1}, "surpplus1", "bla");
+	Int16Param *srplflag11 = surplus.add_i(int16_t{1}, "surpplus1", "bla");
+	UInt16Param *srplflag12 = surplus.add_ui(uint16_t{1}, "surpplus1", "bla");
+#else
+	IntParam *srplflag5a = surplus.add(int32_t{1}, "surpplus1", "bla");
+	IntParam *srplflag6a = surplus.add(uint32_t{1}, "surpplus1", "bla");
+	IntParam *srplflag7a = surplus.add(int64_t{1}, "surpplus1", "bla");
+	IntParam *srplflag8a = surplus.add(uint64_t{1}, "surpplus1", "bla");
+	IntParam *srplflag9a = surplus.add(int8_t{1}, "surpplus1", "bla");
+	IntParam *srplflag10a = surplus.add(uint8_t{1}, "surpplus1", "bla");
+	IntParam *srplflag11a = surplus.add(int16_t{1}, "surpplus1", "bla");
+	IntParam *srplflag12a = surplus.add(uint16_t{1}, "surpplus1", "bla");
 #endif
 
-#if 0
-	StringSetParam *srplflag14 = surplus.add({"a", "b", "?"}, "surpplus1", "bla");
-	IntSetParam *srplflag15 = surplus.add({1, 2, 7, 8, 9}, "surpplus1", "bla");
-	BoolSetParam *srplflag16 = surplus.add({false, false, true, true, true}, "surpplus1", "bla");
-	DoubleSetParam *srplflag17 = surplus.add({1.0, -2.0, 3.0}, "surpplus1", "bla");
-	FloatSetParam *srplflag18 = surplus.add({-1.0f, -10.0f, -100.0f}, "surpplus1", "bla");
-#endif
+	FloatParam *srplflag13 = surplus.add(1.0f, "surpplus1", "bla");
+
+	StringSetParam *srplflag14 = surplus.add_ss({"a", "b", "?"}, "surpplus1", "bla");
+	IntSetParam *srplflag15 = surplus.add_vs({1, 2, 7, 8, 9}, "surpplus1", "bla");
+	BoolSetParam *srplflag16 = surplus.add_vs({false, false, true, true, true}, "surpplus1", "bla");
+	DoubleSetParam *srplflag17 = surplus.add_vs({1.0, -2.0, 3.0}, "surpplus1", "bla");
+	FloatSetParam *srplflag18 = surplus.add_vs({-1.0f, -10.0f, -100.0f}, "surpplus1", "bla");
+
 	StringSetParam *srplflag14a = surplus.add(std::vector<std::string>{"a", "b", "?"}, "surpplus1", "bla");
 	IntSetParam *srplflag15a = surplus.add(std::vector<int>{1, 2, 7, 8, 9}, "surpplus1", "bla");
 	BoolSetParam *srplflag16a = surplus.add(std::vector<bool>{false, false, true, true, true}, "surpplus1", "bla");

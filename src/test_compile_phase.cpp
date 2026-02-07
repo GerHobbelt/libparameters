@@ -69,6 +69,7 @@
 #define TEST_COMPILE_FAIL_T_35				TEST_COMPILE_FAIL__DONT
 #define TEST_COMPILE_FAIL_T_36				TEST_COMPILE_FAIL__DONT
 #define TEST_COMPILE_FAIL_T_37				TEST_COMPILE_FAIL__DONT
+#define TEST_COMPILE_FAIL_T_38				TEST_COMPILE_FAIL__DONT
 
 #define TEST_COMPILE_FAIL_SEL(id)			TEST_COMPILE_FAIL_T_##id
 
@@ -229,7 +230,16 @@ namespace parameters {
 
 		/* --- end of compiler errors' producing vector set up statements --- */
 
-		// use the vector parameters as if these were regular vectors?
+		// Q: use the vector parameters as if these were regular vectors?
+		// A: see the notes and #if0..#endif decommissioned facade APIs in parameter_class_vector_base.h:
+		//    this code approach MAY LOOK NICE, but introduces a *hidden cost* of O(N) full vector copies
+		//    for the N write/assignment statements below!
+		//    Ouch! Pain!
+		//
+		//    So we suggest the 'slightly convoluted' O(1) vector copy overhead code demonstrated further
+		//    below...
+
+#if defined(STRONGLY_DISCOURAGED_PARAM_VECTOR_FACDE_CODE)
 
 		flag4[2] = false;
 		flag5[1] = 9;
@@ -242,32 +252,48 @@ namespace parameters {
 		std::string v5 = flag6[2];
 		std::string v6 = flag6.at(2);
 
+#endif
+
 		// get() is an alias for value(), and will return a const-reference to the vector stored inside the parameter:
 		const std::vector<bool>& vec4 = flag4;
-		const std::vector<int>& vec4 = flag5;
-		const std::vector<std::string>& vec4 = flag6;
+		const std::vector<int>& vec5 = flag5;
+		const std::vector<std::string>& vec6 = flag6;
 
-		const std::vector<bool>& vec4 = flag4.get();
-		const std::vector<int>& vec4 = flag5.get();
-		const std::vector<std::string>& vec4 = flag6.get();
+		const std::vector<bool>& vec7 = flag4.get();
+		const std::vector<int>& vec8 = flag5.get();
+		const std::vector<std::string>& vec9 = flag6.get();
 
-		const std::vector<bool>& vec4 = flag4.value();
-		const std::vector<int>& vec4 = flag5.value();
-		const std::vector<std::string>& vec4 = flag6.value();
+		const std::vector<bool>& vec10 = flag4.value();
+		const std::vector<int>& vec11 = flag5.value();
+		const std::vector<std::string>& vec12 = flag6.value();
 
 		// consequently, assignments to NON-CONST reference types MUST fail:
 
-		std::vector<bool>& vec4 = flag4;
-		std::vector<int>& vec4 = flag5;
-		std::vector<std::string>& vec4 = flag6;
+		TEST_COMPILE_FAIL_C(30, std::vector<bool>& vec13 = flag4);
+		TEST_COMPILE_FAIL_C(31, std::vector<int>& vec14 = flag5);
+		TEST_COMPILE_FAIL_C(32, std::vector<std::string>& vec15 = flag6);
 
-		std::vector<bool>& vec4 = flag4.get();
-		std::vector<int>& vec4 = flag5.get();
-		std::vector<std::string>& vec4 = flag6.get();
+		TEST_COMPILE_FAIL_C(33, std::vector<bool>& vec16 = flag4.get());
+		TEST_COMPILE_FAIL_C(34, std::vector<int>& vec17 = flag5.get());
+		TEST_COMPILE_FAIL_C(35, std::vector<std::string>& vec18 = flag6.get());
 
-		std::vector<bool>& vec4 = flag4.value();
-		std::vector<int>& vec4 = flag5.value();
-		std::vector<std::string>& vec4 = flag6.value();
+		TEST_COMPILE_FAIL_C(36, std::vector<bool>& vec19 = flag4.value());
+		TEST_COMPILE_FAIL_C(37, std::vector<int>& vec20 = flag5.value());
+		TEST_COMPILE_FAIL_C(38, std::vector<std::string>& vec21 = flag6.value());
+
+		// consequently, assignments to NON-CONST reference types MUST fail:
+
+		std::vector<bool> vec23 = flag4;
+		std::vector<int> vec24 = flag5;
+		std::vector<std::string> vec25 = flag6;
+
+		std::vector<bool> vec26 = flag4.get();
+		std::vector<int> vec27 = flag5.get();
+		std::vector<std::string> vec28 = flag6.get();
+
+		std::vector<bool> vec29 = flag4.value();
+		std::vector<int> vec30 = flag5.value();
+		std::vector<std::string> vec31 = flag6.value();
 
 
 		std::cout << std::format("\n\nParameter values:\n\n  flag4 = {}\n  flag5 = {}\n  flag6 = \"{}\"\n\n", flag4.value(), flag5.value(), flag6.value());

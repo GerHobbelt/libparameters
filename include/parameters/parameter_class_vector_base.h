@@ -600,6 +600,141 @@ public:
 			return value_;
 		}
 
+		const VecT &get() const noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			safe_inc(access_counts_.reading);
+			return value_;
+		}
+
+		// ------- facade: vector-type methods, mimicking std::vector<T> behaviour ??? -----------------
+
+		// Well, here's a conundrum: we want to track read & write operations to our *parameter*
+		// individually (gathering access statistics), so, while presenting a facade-like interface
+		// to the underlying std::vector here could be a readability (transparency) boon,
+		// we are *technically* better off treating our underlying vector as a sort of *atomic unit*.
+		//
+		// Ergo, we WILL NOT present a facade-like interface here to allow read (and write!) access
+		// to its *elements* here.
+		// The consequence is userland code which desires to do this anyway (i.e. edit individual elements
+		// in the vector) will be a little convoluted as there's a mandatory vector read (copy) plus
+		// re-assignment into this parameter at the end, instead.
+		// For large vectors especially this is extra copy overhead, but here's our argument to stick to
+		// our guns in this aspect:
+		// - parameters are assumed to be set up and 'assigned' (edited) 'as a single unit'.
+		// - parameters which carry large(-ish) vectors are assumed to be rare, as most application
+		//   configuration and parameterization involved single values, not vectors loaded with that stuff!
+		// - we're not aiming to become a 'instrumentation' toolkit for software engineering tasks such
+		//   as application profiling. While this library MAY be used for that and similar 'performance check'
+		//   tasks, it's design goal was to help application users to 'discover' which parameters in the
+		//   applications are actually used (and possibly where, at a large module/component abstraction
+		//   level), rather than line/function-precise profiling & reporting.
+		// - C++ operator[] and other means don't hand us an *easy* means to discern whether the current
+		//   parameter *element access* is a READ or WRITE operation:
+		//
+		//       vector_param[idx] = elem_value;	// read
+		//
+		//   and
+		//
+		//       elem_value = vector_param[idx];	// write
+		//
+		//   travel through the same `operator[]`, as does:
+		//
+		//       value2 = vector_param[idx] = elem_value;	// write & read! :: actually a write + copy.
+		//
+		// Consequently we (grudgingly) accept that we won't be providing a std::vector interface facade
+		// as part of this parameter type.
+		//
+		// The way to deal with in userland code is this (slightly convoluted in our opinion) vector-replicating code:
+		//
+		//      const VecT& v = parameter.get();		// read
+		//      foo = v[idx1];
+		//      bar = v[idx2];
+		//
+		// and
+		//
+		//      VecT v = parameter.get();				// read --> copy the vector!
+		//		// element write ops we won't be observing:
+		//      v[idx1] = foo;
+		//      v[idx2] = bar;
+		//      parameter = v;							// write --> replacing the stored vector!
+		//
+
+#if defined(STRONGLY_DISCOURAGED_PARAM_VECTOR_FACDE_CODE)
+
+		const ElementValueType& operator[](const int index) const noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			// an all-const prototype like this suggests we're only *reading* from the vector.
+			// That's nice...
+			// (It's the non-const simile that's where all the trouble gathers!...)
+			safe_inc(access_counts_.reading);
+			return value_[index];
+		}
+
+		ElementValueType& operator[](const int index) noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			// First problem with this API, or rather... its *use*:
+			// 'uncareful' userland code may cause the compiler to pick this one over the read-access-only
+			// one immediately above, while the userland code *does not assign into the element* and
+			// thus conflates a READ with an assumed-WRITE action, without any means available to us,
+			// right here, to find out this is happening.
+			// This is, in my opinion, a strong argument NOT to provide this interface, as it makes
+			// things hard and overly ambiguous, while we designed this library and spent considerable
+			// effort to ensure it does what its goals demand.
+			//
+			//     ElementValueType user_v = param[idx];
+			//     // ...
+			//     // ... using user_v, no changes to param...
+			//
+			// is sufficient to accomplish this. Another nail in the coffin of 'transparent use' of
+			// vector-based parameters, alas.
+
+			safe_inc(access_counts_.writing);
+			// oh boy! NEXT PROBLEM: we must pump this change through the change detector callback
+			// function and that one won't be able to see *anything* unless we feed it a
+			// *modified COPY* of the vector!
+			//
+			// > If we don't, our `.changed` statistic will be b0rked, at least! Plus, with custom callbacks,
+			// > you can different behaviour iff we decide not to invoke that callback here!
+			// 
+			// Hence we require a whole-vector copy for every element change done via any API
+			// like this one, which, when you take a second to think about it, is *horribly inefficient*
+			// as now you have an (facade) interface introducing O(N) vector COPIES for N element
+			// writes!
+			//
+			// See the note further above about our rationale for not providing this vector facade:
+			// now that ONE(1) VECTOR COPY per bunch-of-element-edits, resulting from the suggested
+			// 'slightly convoluted' work-around mentioned there, turns out to be rather
+			// *more efficient* as that's O(1) vector copies' overhead per bunch of element edits,
+			// rather than the O(N) overhead effected through this facade approach!
+			return value_[index];
+		}
+
+		const ElementValueType& at(const int index) const
+		{
+			LIBPRMTR_DBG_HIT();
+			// an all-const prototype like this suggests we're only *reading* from the vector.
+			// That's nice...
+			// (It's the non-const simile that's where all the trouble gathers!...)
+			safe_inc(access_counts_.reading);
+			return value_.at(index);
+		}
+
+		ElementValueType& at(const int index)
+		{
+			LIBPRMTR_DBG_HIT();
+			// all the same trouble as `operator[]` above. 'Nuf said...
+			safe_inc(access_counts_.writing);
+			// access_counts_.changed = ???
+			return value_.at(index);
+		}
+
+#endif
+
+		// -----------------------------------------------------------------------------------------
+
 		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f)
 		{
 			RTP::ParamOnModifyFunction* rv = event_.on_modify_f;

@@ -64,6 +64,11 @@ namespace parameters {
 		add(param);
 		return param;
 	}
+	FloatParam* SurplusParamsVector::add(const float value, THE_4_HANDLERS_PROTO_4_SURPLUS(FloatParam)) {
+		FloatParam *param = new FloatParam(value, name, comment, *this, state, userdef_handlers);
+		add(param);
+		return param;
+	}
 	StringParam* SurplusParamsVector::add(const std::string &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringParam)) {
 		StringParam *param = new StringParam(value, name, comment, *this, state, userdef_handlers);
 		add(param);
@@ -100,6 +105,42 @@ namespace parameters {
 		add(param);
 		return param;
 	}
+
+#if XXX_TODO_XXX
+
+#if 01
+	// if we give these the same add() interface, we'll get a confused compiler:
+	//     error C2668: 'parameters::SurplusParamsVector::add': ambiguous call to overloaded function
+	// hence we provide *specific* add_{ui}() methods instead:
+	Int8Param* add_i(const int8_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(Int8Param));
+	Int16Param* add_i(const int16_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(Int16Param));
+	Int32Param* add_i(const int32_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(Int32Param));
+	Int64Param* add_i(const int64_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(Int64Param));
+
+	UInt8Param* add_ui(const uint8_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(UInt8Param));
+	UInt16Param* add_ui(const uint16_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(UInt16Param));
+	UInt32Param* add_ui(const uint32_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(UInt32Param));
+	UInt64Param* add_ui(const uint64_t value, THE_4_HANDLERS_PROTO_4_SURPLUS(UInt64Param));
+#endif
+
+	IntSetParam* add(const std::vector<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
+	BoolSetParam* add(const std::vector<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
+	DoubleSetParam* add(const std::vector<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
+	FloatSetParam* add(const std::vector<float> value, THE_4_HANDLERS_PROTO_4_SURPLUS(FloatSetParam));
+	StringSetParam* add(const std::vector<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+	StringSetParam* add(const std::vector<const char *> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+
+#if 01
+	IntSetParam* add_vs(const std::initializer_list<int> value, THE_4_HANDLERS_PROTO_4_SURPLUS(IntSetParam));
+	BoolSetParam* add_vs(const std::initializer_list<bool> value, THE_4_HANDLERS_PROTO_4_SURPLUS(BoolSetParam));
+	DoubleSetParam* add_vs(const std::initializer_list<double> value, THE_4_HANDLERS_PROTO_4_SURPLUS(DoubleSetParam));
+	FloatSetParam* add_vs(const std::initializer_list<float> value, THE_4_HANDLERS_PROTO_4_SURPLUS(FloatSetParam));
+
+	StringSetParam* add_ss(const std::initializer_list<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+	StringSetParam* add_ss(const std::initializer_list<const char *> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
+#endif
+
+#endif
 
 	void SurplusParamsVector::add(ParamPtr param_ref) {
 		ParamsVector::add(param_ref);

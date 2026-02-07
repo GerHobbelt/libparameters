@@ -442,6 +442,12 @@ public:
 			return value_;
 		}
 
+		T get() const noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			return value();
+		}
+
 		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f)
 		{
 			RTP::ParamOnModifyFunction* rv = event_.on_modify_f;
