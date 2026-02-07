@@ -210,7 +210,7 @@ public:
 		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
-		virtual bool set_value(const char *v) override
+		virtual bool parse_value(const char *v) override
 		{
 			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
@@ -224,10 +224,10 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(string_buffer_view v) override;
-		virtual bool set_value(std::string_view v) override;
-		using ParentClassType::set_value;
-		virtual bool set_value(const std::vector<const char *> &va)
+		virtual bool parse_value(string_buffer_view v) override;
+		virtual bool parse_value(std::string_view v) override;
+		using ParentClassType::parse_value;
+		virtual bool parse_value(const std::vector<const char *> &va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -243,7 +243,7 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(const std::vector<std::string_view> &va)
+		virtual bool parse_value(const std::vector<std::string_view> &va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -259,7 +259,7 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(const std::vector<std::string> &va)
+		virtual bool parse_value(const std::vector<std::string> &va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -274,7 +274,7 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(std::initializer_list<const char *> va)
+		virtual bool parse_value(std::initializer_list<const char *> va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -291,7 +291,7 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(std::initializer_list<std::string_view> va)
+		virtual bool parse_value(std::initializer_list<std::string_view> va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -308,7 +308,7 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool set_value(std::initializer_list<std::string> va)
+		virtual bool parse_value(std::initializer_list<std::string> va)
 		{
 			LIBPRMTR_DBG_HIT();
 			VecT vv;
@@ -392,7 +392,7 @@ public:
 			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
-				// set_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
+				// parse_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
 				value_ = vv;
 				default_ = vv;
 			}
@@ -463,7 +463,7 @@ public:
 				if (res.size() < 1)
 					return false;
 				//this->reset_fault();
-				return this->set_value(res);
+				return this->parse_value(res);
 				//return !this->fault();
 			};
 		}

@@ -443,13 +443,13 @@ public:
 		string_buffer_view raw_value_type_str(string_buffer_view dst) const;
 
 		// generic:
-		virtual bool set_value(const char *v) = 0;
-		virtual bool set_value(string_buffer_view v) = 0;
-		virtual bool set_value(std::string_view v) = 0;
-		bool set_value(const std::string &v)
+		virtual bool parse_value(const char *v) = 0;
+		virtual bool parse_value(string_buffer_view v) = 0;
+		virtual bool parse_value(std::string_view v) = 0;
+		bool parse_value(const std::string &v)
 		{
 			LIBPRMTR_DBG_HIT();
-			return set_value(std::string_view{v});
+			return parse_value(std::string_view{v});
 		}
 
 		// specific:
@@ -460,22 +460,22 @@ public:
 		void operator=(const char *value)
 		{
 			LIBPRMTR_DBG_HIT();
-			set_value(value);
+			parse_value(value);
 		}
 		void operator=(const std::string &value)
 		{
 			LIBPRMTR_DBG_HIT();
-			set_value(value);
+			parse_value(value);
 		}
 		void operator=(string_buffer_view value)
 		{
 			LIBPRMTR_DBG_HIT();
-			set_value(value);
+			parse_value(value);
 		}
 		void operator=(std::string_view value)
 		{
 			LIBPRMTR_DBG_HIT();
-			set_value(value);
+			parse_value(value);
 		}
 #endif
 
