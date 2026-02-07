@@ -104,11 +104,11 @@ namespace parameters {
 		auto find(
 			const char *name
 		) const -> T::ClassPtr {
-			if constexpr (T::ClassTypeId == UNKNOWN_PARAM) {
+			if constexpr (T::TypeId == UNKNOWN_PARAM) {
 				return static_cast<ParamPtr>(find(name, ANY_TYPE_PARAM)); // Param baseclass and all derivatives
 			}
 			else {
-				return static_cast<T::ClassPtr>(find(name, T::ClassTypeId));
+				return static_cast<T::ClassPtr>(find(name, T::TypeId));
 			}
 		}
 
@@ -127,10 +127,10 @@ namespace parameters {
 		auto find_all(
 			matcher &matcher_cb
 		) const {
-			if constexpr (T::ClassTypeId == UNKNOWN_PARAM) {
+			if constexpr (T::TypeId == UNKNOWN_PARAM) {
 				return static_cast<std::vector<ParamPtr>>(find_all(matcher_cb, ANY_TYPE_PARAM)); // Param baseclass and all derivatives
 			} else {
-				return static_cast<std::vector<T::ClassPtr>>(find_all(matcher_cb, T::ClassTypeId));
+				return static_cast<std::vector<T::ClassPtr>>(find_all(matcher_cb, T::TypeId));
 			}
 		}
 
@@ -176,9 +176,37 @@ namespace parameters {
 		) const;
 
 		template <ParamDerivativeType T>
-		T *find(
+		auto find(
 			const char *name
+		) const -> T::ClassPtr {
+			if constexpr (T::TypeId == UNKNOWN_PARAM) {
+				return static_cast<ParamPtr>(find(name, ANY_TYPE_PARAM));		// Param baseclass and all derivatives
+			} else {
+				return static_cast<T::ClassPtr>(find(name, T::TypeId));
+			}
+		}
+
+		struct matcher {
+			virtual ~matcher() = default;
+
+			virtual bool match_one_f(const char *key, ParamPtr value);
+		};
+
+		std::vector<ParamPtr> find_all(
+			matcher &matcher_cb,
+			ParamType accepted_types_mask = ANY_TYPE_PARAM
 		) const;
+
+		template <ParamDerivativeType T>
+		auto find_all(
+			matcher &matcher_cb
+		) const {
+			if constexpr (T::TypeId == UNKNOWN_PARAM) {
+				return static_cast<std::vector<ParamPtr>>(find_all(matcher_cb, ANY_TYPE_PARAM)); // Param baseclass and all derivatives
+			} else {
+				return static_cast<std::vector<T::ClassPtr>>(find_all(matcher_cb, T::TypeId));
+			}
+		}
 
 		std::vector<ParamPtr> as_list(
 			ParamType accepted_types_mask = ANY_TYPE_PARAM

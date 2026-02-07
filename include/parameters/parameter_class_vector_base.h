@@ -158,14 +158,47 @@ namespace parameters {
 			ValueType value;
 		};
 
-		// Return the index to the previous state, as it was before the *push*.
+
+		// Push `title` event onto the history stack.
+		// 
+		// Return the index to the previous state, as it was before the *push*,
+		// which MAY be passed to `pop_historic_event()` at the end of the event's codde chunk.
 		virtual int push_historic_event(const std::string &title) override;
 
 		// Push `title` event onto the history stack, if `title` is not already the currently active event.
+		// 
+		// Return the index to the previous state, as it was before the *push*. This allows one to
+		// code simple push_if/pop sequences like these:
+		// 
+		//     ... // []
+		//     int a = push_historic_event("a");
+		//     ... // [a]
+		//     int b = push_historic_event_if_not_yet_current("b");
+		//     ... // [a, b]
+		//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
+		//     assert(b2 == b + 1);
+		//     ... // [a, b]
+		//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
+		//     ... // [a, b]
+		//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
+		//     ... // [a]
+		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
+		//     ... // []
+		//     
 		virtual int push_historic_event_if_not_yet_current(const std::string &title) override;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
+		//
+		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
 		virtual void pop_historic_event(int event = -1) override;
+
+#if 0
+		void rewind_history_to(int event) {
+			pop_historic_event(event);
+		}
+#else
+		using ParentClassType::rewind_history_to;
+#endif
 
 		virtual int get_current_historic_event_index() const noexcept override;
 
@@ -187,6 +220,7 @@ namespace parameters {
 		//
 		// Out of range historic event indexes are clipped to the available range.
 		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) override;
+
 		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
 
 protected:
@@ -211,7 +245,13 @@ public:
 				return std::move(rv);
 			*/
 		}
-		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
+		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override
+		{
+			LIBPRMTR_DBG_HIT();
+			std::string s = value_str(purpose);
+			// TODO
+			return dst;
+		}
 
 		// generic:
 		virtual bool parse_value(const char *v) override
