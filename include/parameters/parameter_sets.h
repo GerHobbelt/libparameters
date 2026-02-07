@@ -88,6 +88,10 @@ namespace parameters {
 		void remove(ParamRef param_ref);
 		void remove(const char *name);
 
+		void add_but_do_not_own(ParamPtr param_ref);
+		void add_but_do_not_own(ParamRef param_ref);
+		void add_but_do_not_own(std::initializer_list<ParamPtr> vecs);
+
 		const char* title() const;
 		void change_title(const char* title);
 
