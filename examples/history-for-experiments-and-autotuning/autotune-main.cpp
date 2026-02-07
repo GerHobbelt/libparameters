@@ -73,7 +73,7 @@ int main(void) {
 	StringParam flag3("bugger", "f3", "bla bla bla bla", ParamsManager());
 
 	flag1 = true;
-	flag2.set_value("1234");
+	flag2.parse_value("1234");
 	flag3 = "default";
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n\n", flag1.value(), flag2.value(), flag3.value());
