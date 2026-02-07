@@ -26,7 +26,7 @@ namespace parameters {
 			state_.debug = (strstr(name, "debug") != nullptr) || (strstr(name, "display") != nullptr);
 		}
 
-		owner.add(this);
+		owner.add_but_do_not_own(this);
 
 		name_ = safe_strdup(name);
 		info_ = safe_strdup(comment);

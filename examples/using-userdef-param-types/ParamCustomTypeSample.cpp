@@ -1,5 +1,6 @@
 
 #include <parameters/parameters.h>
+#include <parameters/helpers.h>
 
 #include "internal_helpers.hpp"
 
@@ -12,25 +13,50 @@ namespace {
 	//
 	// STAGE #1
 	// 
-	// DECLARE the custom parameter type (and its dummy fundamental referenced object + assistant object)
+	// DECLARE the custom parameter type (and it dummy fundamental referenced object + assistant object)
 	//
 
 	struct SampleObjType {
 		int a;
 		int b;
 
-#if 0
-		bool operator != (const SampleObjType & alt) {
+#if 01
+		bool operator != (const SampleObjType & alt) const noexcept {
 			// dummy code
 			return a != alt.a;
 		}
-#endif
-
-		bool is_equal(const SampleObjType & alt) {
+		bool operator == (const SampleObjType & alt) const noexcept {
 			// dummy code
 			return a == alt.a;
 		}
+#endif
+
+		bool is_not_equal(const SampleObjType & alt) const noexcept {
+			// dummy code
+			return a != alt.a;
+		}
+
+		constexpr bool empty() const noexcept {
+			return false;
+		}
+
+		std::string to_string() const
+		{
+			return std::format("(a:{}, b:{})", a, b);
+		}
 	};
+
+
+	static bool equal_to(SampleObjType &&alt1, SampleObjType &&alt2) noexcept {
+		// dummy code
+		return alt1.a == alt2.a;
+	}
+
+	static bool equal_to(const SampleObjType &alt1, const SampleObjType &alt2) noexcept {
+		// dummy code
+		return alt1.a == alt2.a;
+	}
+
 
 	struct SampleObjAssistantType {
 		void *x;
@@ -39,7 +65,8 @@ namespace {
 
 	// plus the parameter type template instantiation itself: very handy using `using`:
 
-	using SampleObjParam = RefTypedParam<SampleObjType, SampleObjAssistantType, ::parameters::CustomParamTypeId(+3)>;
+	using SampleObjParam = RefTypedParam<SampleObjType, SampleObjAssistantType, ::parameters::CustomParamTypeId(+1)>;
+
 
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
@@ -50,27 +77,23 @@ namespace {
 	// DEFINE the essential callback functions (on_modify, on_validate, on_parse, on_format handlers)
 	//
 
-	void SampleObj_ParamOnModifyCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
+	void SampleObj_ParamOnModifyFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnValidateCFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
+	void SampleObj_ParamOnValidateFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
 		// dummy
 	}
 
-	void SampleObj_ParamOnParseCFunction(SampleObjParam &target, SampleObjType &new_value, const std::string &source_value_str, unsigned int &pos) {
+	void SampleObj_ParamOnParseFunction(SampleObjParam &target, SampleObjType &new_value, const std::string &source_value_str, unsigned int &pos) {
 		// dummy
 	}
 
-	std::string SampleObj_ParamOnFormatCFunction(const SampleObjParam &source, const SampleObjType &value, const SampleObjType& default_value, ValueFetchPurpose purpose) {
+	std::string SampleObj_ParamOnFormatFunction(const SampleObjParam &source, const SampleObjType &value, const SampleObjType& default_value, ValueFetchPurpose purpose) {
 		return "dummy";
 	}
 
-
-	// plus a little hacky 'me iz empty/zero value' for use in the constructors below:
-	static const SampleObjType nil{};
-
-//}  // namespace
+}  // namespace
 
 
 
@@ -81,7 +104,7 @@ namespace {
 //
 
 
-//namespace parameters {
+namespace parameters {
 
 	////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -91,230 +114,166 @@ namespace {
 	// DEFINE all methods + constructors as part of the template instantiation
 	//
 
-	template<>
-	SampleObjParam::SampleObjParam(const char *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
-		: Param(name, comment, owner, init)
-		, on_modify_f_(on_modify_f)
-		, on_validate_f_(on_validate_f)
-		, on_parse_f_(on_parse_f)
-		, on_format_f_(on_format_f)
-		, assistant_(assist)
-	{
-		unsigned int pos = 0;
-		std::string vs(value);
-		SampleObjType vv;
-		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, PARAM_VALUE_IS_DEFAULT); // minor(=recoverable) errors shall have signalled by calling fault()
-		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-		if (!has_faulted()) {
-			// do not use `set_value()` API as that one would be overhead and possibly count this write access
-			value_ = vv;
-			default_ = vv;
-		}
+	template <>
+	const SampleObjParam::TheEventHandlers SampleObjParam::getTheDefaultEventHandlers() {
+		return {
+				.on_modify_f = SampleObj_ParamOnModifyFunction,
+				.on_validate_f = SampleObj_ParamOnValidateFunction,
+				.on_parse_f = SampleObj_ParamOnParseFunction,
+				.on_format_f = SampleObj_ParamOnFormatFunction
+		};
 	}
 
-	template<>
-	SampleObjParam::SampleObjParam(const SampleObjType &value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
-		: Param(name, comment, owner, init)
-		, on_modify_f_(on_modify_f)
-		, on_validate_f_(on_validate_f)
-		, on_parse_f_(on_parse_f)
-		, on_format_f_(on_format_f)
-		, assistant_(assist)
-		, value_(value)
-		, default_(value)
-	{}
+	// the global 'Param<T>::Assistant' instance provider
+	static SampleObjAssistantType smpobj_assistant{};
 
-	template<>
-	SampleObjParam::SampleObjParam(const SampleObjType *value, const SampleObjAssistantType &assist, const char *name, const char *comment, ParamsVector &owner, bool init, SampleObjParam::ParamOnModifyFunction on_modify_f, SampleObjParam::ParamOnValidateFunction on_validate_f, SampleObjParam::ParamOnParseFunction on_parse_f, SampleObjParam::ParamOnFormatFunction on_format_f)
-		: Param(name, comment, owner, init)
-		, on_modify_f_(on_modify_f)
-		, on_validate_f_(on_validate_f)
-		, on_parse_f_(on_parse_f)
-		, on_format_f_(on_format_f)
-		, assistant_(assist)
-		, value_(value != nullptr ? *value : nil)
-		, default_(value != nullptr ? *value : nil)
-	{}
-
-
-	template<>
-	SampleObjParam::~SampleObjParam() = default;
-
-	//operator T() const;
-	template<>
-	SampleObjParam::operator const SampleObjType&() const {
-		return value();
-	}
-	template<>
-	SampleObjParam::operator const SampleObjType *() const {
-		return &value();
-	}
-	//void operator=(T value);
-	template<>
-	void SampleObjParam::operator=(const SampleObjType &value) {
-		set_value(value, Utilities::get_current_application_default_param_source_type());
-	}
-	template<>
-	void SampleObjParam::operator=(const SampleObjType *value) {
-		const SampleObjType &v = (value != nullptr ? *value : nil);
-		set_value(v, Utilities::get_current_application_default_param_source_type());
-	}
-
-	// Produce a reference to the parameter-internal assistant instance.
-	// 
-	// Used, for example, by the parse handler, to obtain info about delimiters, etc., necessary to successfully parse a string value into a T object.
-	template<>
+	template <>
 	SampleObjAssistantType &SampleObjParam::get_assistant() {
-		return assistant_;
-	}
-	template<>
-	const SampleObjAssistantType &SampleObjParam::get_assistant() const {
-		return assistant_;
+		return smpobj_assistant;
 	}
 
-	template<>
-	SampleObjParam::operator const std::string &() {
-		return "dummy";
-	}
-	template<>
-	const char* SampleObjParam::c_str() const {
-		return "dummy";
+	template <>
+	const SampleObjAssistantType &SampleObjParam::cget_assistant() {
+		return smpobj_assistant;
 	}
 
-	template<>
-	bool SampleObjParam::empty() const noexcept {
+	// ----------------------------------------------------------------------------------
+
+	template <>
+	int SampleObjParam::push_historic_event(const std::string &title) {
+		// TODO
+		return 0;
+	}
+
+	// Push `title` event onto the history stack, if `title` is not already the currently active event.
+	// 
+	// Return the index to the previous state, as it was before the *push*. This allows one to
+	// code simple push_if/pop sequences like these:
+	// 
+	//     ... // []
+	//     int a = push_historic_event("a");
+	//     ... // [a]
+	//     int b = push_historic_event_if_not_yet_current("b");
+	//     ... // [a, b]
+	//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
+	//     assert(b2 == b + 1);
+	//     ... // [a, b]
+	//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
+	//     ... // [a, b]
+	//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
+	//     ... // [a]
+	//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
+	//     ... // []
+	//     
+	template <>
+	int SampleObjParam::push_historic_event_if_not_yet_current(const std::string &title) {
+		// TODO
+		return 0;
+	}
+
+	// Pop one historic event. When the history stack is empty, the operation is a no-op.
+	//
+	// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
+	template <>
+	void SampleObjParam::pop_historic_event(int event) {
+		// TODO
+	}
+
+	template <>
+	int SampleObjParam::get_current_historic_event_index() const noexcept {
+		// TODO
+		return 0;
+	}
+
+	template <>
+	const SampleObjParam::HistoryRecordBase & SampleObjParam::get_current_basic_historic_event(int event) {
+		// TODO
+		return get_current_historic_event(event);
+	}
+
+	template <>
+	const SampleObjParam::HistoryRecord & SampleObjParam::get_current_historic_event(unsigned int event) {
+		// TODO
+		return {};
+	}
+
+	// Produce the individual statistics of the history states in the given range.
+	// 
+	// This is a useful utility when you wish to know/report the usage statistics of the historic events
+	// you're about to pop:
+	//
+	//     auto records = get_historic_statistics(index);
+	//     rewind_history_to(index);
+	//     report_on_experiment_XYZ(records, ...);
+	//
+	// The `end_index` historic event is excluded for the reported range: this is congruent with
+	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
+	//
+	// Out of range historic event indexes are clipped to the available range.
+	template <>
+	std::vector<SampleObjParam::HistoryRecordBase> SampleObjParam::get_basic_historic_statistics(int start_index, int end_index) {
+		// TODO
+		get_historic_statistics(start_index, end_index);
+		return {};
+	}
+
+	template <>
+	std::vector<SampleObjParam::HistoryRecord> SampleObjParam::get_historic_statistics(int start_index, int end_index) {
+		// TODO
+		return {};
+	}
+
+	template <>
+	void SampleObjParam::clear_history() {
+		// TODO
+	}
+
+	// ===========================================================================================
+
+	template <>
+	Param::string_buffer_view SampleObjParam::value_str(Param::string_buffer_view dst, ValueFetchPurpose purpose) const {
+		// TODO
+		switch (purpose) {
+			case VALSTR_PURPOSE_DATA_4_USE:
+				value_str(VALSTR_PURPOSE_DATA_4_USE);
+
+			case VALSTR_PURPOSE_RAW_DATA_4_INSPECT:
+				raw_value_str();
+
+			case VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY:
+				formatted_value_str();
+
+			case VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT:
+				// TODO
+
+			case VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY:
+				formatted_default_value_str();
+
+			case VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
+				raw_value_type_str();
+
+			case VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
+				value_type_str();
+
+			default:
+				assert(!"Should never get here!");
+		}
+		return {};
+	}
+
+	template <>
+	bool SampleObjParam::parse_value(Param::string_buffer_view v) {
+		// TODO
 		return false;
 	}
 
-	template<>
-	void SampleObjParam::set_value(const char *v) {
-		unsigned int pos = 0;
-		std::string vs(v);
-		SampleObjType vv;
-		reset_fault();
-		on_parse_f_(*this, vv, vs, pos, PARAM_VALUE_IS_DEFAULT); // minor(=recoverable) errors shall have signalled by calling fault()
-		// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-		if (!has_faulted()) {
-			set_value(vv, source_type, source);
-		}
-	}
-	template<>
-	void SampleObjParam::set_value(const SampleObjType &val) {
-		safe_inc(access_counts_.writing);
-		// ^^^^^^^ --
-		// Our 'writing' statistic counts write ATTEMPTS, in reailty.
-		// Any real change is tracked by the 'changing' statistic (see further below)!
-
-		SampleObjType value(val);
-		reset_fault();
-		// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
-		// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
-		// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-		on_validate_f_(*this, value_, value, default_);
-		if (!has_faulted()) {
-			// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-			// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-
-			set_ = (source_type > PARAM_VALUE_IS_RESET);
-			set_to_non_default_value_ = !value.is_equal(default_);
-
-			if (!value.is_equal(value_)) {
-				on_modify_f_(*this, value_, value, default_, source_type, source);
-				if (!has_faulted() && !value.is_equal(value_)) {
-					safe_inc(access_counts_.changing);
-					value_ = value;
-				}
-			}
-		}
-		// any signaled fault will be visible outside...
+	template <>
+	bool SampleObjParam::parse_value(std::string_view v) {
+		// TODO
+		return false;
 	}
 
-	template<>
-	const SampleObjType &SampleObjParam::value() const noexcept {
-		safe_inc(access_counts_.reading);
-		return value_;
-	}
-
-	// Optionally the `source_vec` can be used to source the value to reset the parameter to.
-	// When no source vector is specified, or when the source vector does not specify this
-	// particular parameter, then its value is reset to the default value which was
-	// specified earlier in its constructor.
-	template<>
-	void SampleObjParam::ResetToDefault(const ParamsVectorSet *source_vec) {
-		if (source_vec != nullptr) {
-			StringParam *source = source_vec->find<StringParam>(name_str());
-			if (source != nullptr) {
-				set_value(source->value(), PARAM_VALUE_IS_RESET, source);
-				return;
-			}
-		}
-		set_value(default_, PARAM_VALUE_IS_RESET, nullptr);
-	}
-
-	template<>
-	std::string SampleObjParam::value_str(ValueFetchPurpose purpose) const {
-		if (purpose == VALSTR_PURPOSE_DATA_4_USE)
-			safe_inc(access_counts_.reading);
-		return on_format_f_(*this, value_, default_, purpose);
-	}
-
-	template<>
-	SampleObjParam::ParamOnModifyFunction SampleObjParam::set_on_modify_handler(ParamOnModifyFunction on_modify_f) {
-		auto rv = on_modify_f_;
-		if (!on_modify_f)
-			on_modify_f = SampleObj_ParamOnModifyCFunction;
-		on_modify_f_ = on_modify_f;
-		return rv;
-	}
-	template<>
-	void SampleObjParam::clear_on_modify_handler() {
-		on_modify_f_ = SampleObj_ParamOnModifyCFunction;
-	}
-	template<>
-	SampleObjParam::ParamOnValidateFunction SampleObjParam::set_on_validate_handler(ParamOnValidateFunction on_validate_f) {
-		auto rv = on_validate_f_;
-		if (!on_validate_f)
-			on_validate_f = SampleObj_ParamOnValidateCFunction;
-		on_validate_f_ = on_validate_f;
-		return rv;
-	}
-	template<>
-	void SampleObjParam::clear_on_validate_handler() {
-		on_validate_f_ = SampleObj_ParamOnValidateCFunction;
-	}
-	template<>
-	SampleObjParam::ParamOnParseFunction SampleObjParam::set_on_parse_handler(ParamOnParseFunction on_parse_f) {
-		auto rv = on_parse_f_;
-		if (!on_parse_f)
-			on_parse_f = SampleObj_ParamOnParseCFunction;
-		on_parse_f_ = on_parse_f;
-		return rv;
-	}
-	template<>
-	void SampleObjParam::clear_on_parse_handler() {
-		on_parse_f_ = SampleObj_ParamOnParseCFunction;
-	}
-	template<>
-	SampleObjParam::ParamOnFormatFunction SampleObjParam::set_on_format_handler(ParamOnFormatFunction on_format_f) {
-		auto rv = on_format_f_;
-		if (!on_format_f)
-			on_format_f = SampleObj_ParamOnFormatCFunction;
-		on_format_f_ = on_format_f;
-		return rv;
-	}
-	template<>
-	void SampleObjParam::clear_on_format_handler() {
-		on_format_f_ = SampleObj_ParamOnFormatCFunction;
-	}
-
-
-
-
-	////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-//}  // namespace parameters
+}  // namespace parameters
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -325,11 +284,11 @@ namespace {
 // back in our own anonymous namespace, *use* this new parameter type...
 //
 
-//namespace {
+namespace {
 
 	// declare a parameter instance (variable) and hook it up to the global set:
-	SampleObjParam bugger1("", SampleObjAssistantType(), "bugger_it_millenium_hand_and_shrimp", "bla bla bla bla", GlobalParams());
-	SampleObjParam bugger2("", SampleObjAssistantType(), "zero_man", "yak yak yak", GlobalParams());
+	SampleObjParam bugger1(SampleObjType{}, "bugger_it_millenium_hand_and_shrimp", "bla bla bla bla", GlobalParams());
+	SampleObjParam bugger2(SampleObjType{}, "zero_man", "yak yak yak", GlobalParams());
 
 	void using_it() {
 		SampleObjType dddemo;
@@ -338,7 +297,7 @@ namespace {
 		bugger1 = dddemo;		// set parameter; *implicit* copy of the object.
 
 		dddemo.a = 666;
-		bool is_eq = dddemo.is_equal(bugger1);
+		bool is_eq = equal_to(dddemo, bugger1);
 		LIBASSERT_ASSERT(is_eq == false);
 
 		dddemo = bugger1;
@@ -354,7 +313,7 @@ namespace {
 		copy.a = 13;
 		bugger2 = copy;
 		dddemo.a = 13;
-		is_eq = dddemo.is_equal(bugger2);
+		is_eq = equal_to(dddemo, bugger2);
 #endif
 		LIBASSERT_ASSERT(is_eq == true);
 	}

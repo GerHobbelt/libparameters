@@ -54,7 +54,7 @@ namespace {
 
 	// helper type
 
-#if 01
+#if 0
 	using SampleObjVecType = std::vector<SampleObjType>;
 #else
 	using SampleObjVecType = SampleObjSetParam::ValueType;
