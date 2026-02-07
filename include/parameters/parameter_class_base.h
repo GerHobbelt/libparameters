@@ -519,6 +519,14 @@ public:
 
 #if defined(CLI11_VERSION)
 		virtual CLI::callback_t as_CLI11_lambda() noexcept = 0;
+
+		using CLI11_function = std::function<void (std::int64_t)>;
+
+		virtual CLI11_function as_CLI11_func() = 0;
+
+#if 0
+		virtual CLI::Option as_CLI11_Option(CLI::App *parent) = 0;
+#endif
 #endif
 
 		//virtual const char* c_str() const = 0;

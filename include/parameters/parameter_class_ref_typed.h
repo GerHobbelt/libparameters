@@ -49,6 +49,10 @@ namespace parameters {
 		// forward declaration for use by the protected constructor, et al.
 		struct TheEventHandlers;
 
+		using ClassPtr = RTP *;
+
+		static constexpr const ParamType TypeId = ClassTypeId;
+
 	protected:
 		RefTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
@@ -339,6 +343,20 @@ public:
 				return this->parse_value(res[0]);
 			};
 		}
+
+		virtual CLI11_function as_CLI11_func() override {
+			LIBPRMTR_DBG_HIT();
+			assert(!"as_CLI11_func() method is not supported for ObjectReference-type Parameters.");
+			throw std::invalid_argument("as_CLI11_func() method is not supported for ObjectReference-type Parameters.");
+		}
+
+#if 0
+		virtual CLI::Option as_CLI11_Option(CLI::App *parent) override {
+			LIBPRMTR_DBG_HIT();
+
+			return CLI::Option(std::format("--{}", this->name_str()), this->info_str(), this->as_CLI11_lambda(), parent);
+		}
+#endif
 #endif
 
 		// Produce a reference to the parameter-internal assistant instance.

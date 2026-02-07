@@ -390,6 +390,32 @@ public:
 #endif
 			};
 		}
+
+		virtual CLI11_function as_CLI11_func() override {
+			LIBPRMTR_DBG_HIT();
+			return [this](int64_t v) -> void {
+				LIBPRMTR_DBG_HIT();
+				constexpr const T llim = std::numeric_limits<T>::min();
+				constexpr const T ulim = std::numeric_limits<T>::max();
+				T rv;
+				if (v <= int64_t(llim))
+					rv = llim;
+				else if (v >= int64_t(ulim))
+					rv = ulim;
+				else
+					rv = static_cast<T>(v);
+
+				this->set_raw_value(rv);
+			};
+		}
+
+#if 0
+		virtual CLI::Option as_CLI11_Option(CLI::App *parent) override {
+			LIBPRMTR_DBG_HIT();
+
+			return CLI::Option(std::format("--{}", this->name_str()), this->info_str(), this->as_CLI11_lambda(), parent);
+		}
+#endif
 #endif
 
 		// Produce a reference to the parameter-internal assistant instance.

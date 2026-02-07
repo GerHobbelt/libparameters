@@ -45,7 +45,7 @@ int main(int argc, const char **argv) {
 			flag1 = true;
 			continue;
 		case 'b':
-			flag2.set_value(optarg);
+			flag2.parse_value(optarg);
 			continue;
 		case 'c':
 			if (optarg != nullptr) {

@@ -43,7 +43,7 @@ int main(int argc, const char **argv) {
 #endif
 
 	//bool flag_bool;
-	app.add_flag("--bool,-b", flag1, "This is a bool flag");
+	app.add_flag("--bool,-b", flag1.as_CLI11_func(), "This is a bool flag");
 
 	//int flag_int;
 	app.add_flag("-i,--int", flag2, "This is an int flag");

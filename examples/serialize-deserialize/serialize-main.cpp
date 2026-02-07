@@ -43,7 +43,11 @@ int main(int argc, const char **argv) {
 #endif
 
 	//bool flag_bool;
-	app.add_flag("--bool,-b", flag1, "This is a bool flag");
+#if 0
+	app.add_flag("--bool,-b", flag1, "This is a bool flag");  // --> error C2338: static assertion failed: 'option object type must have a lexical cast overload or streaming input operator(>>) defined, if it is convertible from another type use the add_option<T, XC>(...) with XC being the known type'
+#else
+	app.add_flag("--bool,-b", flag1.as_CLI11_func(), "This is a bool flag");
+#endif
 
 	//int flag_int;
 	app.add_flag("-i,--int", flag2, "This is an int flag");

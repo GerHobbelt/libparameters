@@ -511,6 +511,20 @@ public:
 				//return !this->fault();
 			};
 		}
+
+		virtual CLI11_function as_CLI11_func() override {
+			LIBPRMTR_DBG_HIT();
+			assert(!"as_CLI11_func() method is not supported for Vector-type Parameters.");
+			throw std::invalid_argument("as_CLI11_func() method is not supported for Vector-type Parameters.");
+		}
+
+#if 0
+		virtual CLI::Option as_CLI11_Option(CLI::App *parent) override {
+			LIBPRMTR_DBG_HIT();
+
+			return CLI::Option(std::format("--{}", this->name_str()), this->info_str(), this->as_CLI11_lambda(), parent);
+		}
+#endif
 #endif
 
 		// Produce a reference to the parameter-internal assistant instance.
