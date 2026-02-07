@@ -28,6 +28,8 @@
 
 #define DOUBLE_VAR_H(name) ::parameters::DoubleParam name
 
+#define PAGE_SEG_VAR_H(name)  PageSegModeParam name
+
 
 #define INT_VAR(name, val, comment) \
   ::parameters::IntParam name(val, #name, comment, ::parameters::GlobalParams())
@@ -41,6 +43,10 @@
 #define DOUBLE_VAR(name, val, comment) \
   ::parameters::DoubleParam name(val, #name, comment, ::parameters::GlobalParams())
 
+#define PAGE_SEG_VAR(name, val, comment) \
+  PageSegModeParam name(val, #name, comment, ::parameters::GlobalParams())
+
+
 #define vINT_VAR(name, val, comment, ...) \
   ::parameters::IntParam name(val, #name, comment, ::parameters::GlobalParams(), __VA_ARGS__)
 
@@ -53,6 +59,10 @@
 #define vDOUBLE_VAR(name, val, comment, ...) \
   ::parameters::DoubleParam name(val, #name, comment, ::parameters::GlobalParams(), __VA_ARGS__)
 
+#define vPAGE_SEG_VAR(name, val, comment, ...) \
+  ::parameters::PageSegModeParam name(val, #name, comment, ::parameters::GlobalParams(), __VA_ARGS__)
+
+
 #define INT_MEMBER(name, val, comment, vec) name(val, #name, comment, vec)
 
 #define BOOL_MEMBER(name, val, comment, vec) name(val, #name, comment, vec)
@@ -61,6 +71,9 @@
 
 #define DOUBLE_MEMBER(name, val, comment, vec) name(val, #name, comment, vec)
 
+#define PAGE_SEG_MEMBER(name, val, comment, vec) name(val, #name, comment, vec)
+
+
 #define vINT_MEMBER(name, val, comment, vec, ...) name(val, #name, comment, vec, __VA_ARGS__)
 
 #define vBOOL_MEMBER(name, val, comment, vec, ...) name(val, #name, comment, vec, __VA_ARGS__)
@@ -68,6 +81,8 @@
 #define vSTRING_MEMBER(name, val, comment, vec, ...) name(val, #name, comment, vec, __VA_ARGS__)
 
 #define vDOUBLE_MEMBER(name, val, comment, vec, ...) name(val, #name, comment, vec, __VA_ARGS__)
+
+#define vPAGE_SEG_MEMBER(name, val, comment, vec, ...) name(val, #name, comment, vec, __VA_ARGS__)
 
 
 #endif
