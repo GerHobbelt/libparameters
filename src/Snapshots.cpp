@@ -150,7 +150,7 @@ namespace parameters {
 
 			default: {
 				datum.param_ref = p;
-				p->set_value(std::get<std::string>(datum.value));
+				p->parse_value(std::get<std::string>(datum.value));
 			} break;
 			}
 		}

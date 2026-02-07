@@ -26,15 +26,15 @@ int main(void) {
 	IntParam flag2(999, "f2", "bla bla bla bla", ParamsManager());
 	StringParam flag3("bugger", "f3", "bla bla bla bla", ParamsManager());
 
-	flag1.set_value("Yes");
-	flag1.set_value("True");
-	flag1.set_value("1");
+	flag1.parse_value("Yes");
+	flag1.parse_value("True");
+	flag1.parse_value("1");
 
-	flag2.set_value("1234");
-	flag2.set_value("-55");
-	flag2.set_value("+123456789");
+	flag2.parse_value("1234");
+	flag2.parse_value("-55");
+	flag2.parse_value("+123456789");
 
-	flag3.set_value("fut");
+	flag3.parse_value("fut");
 
 	flag1 = true;
 	flag2 = 1234;

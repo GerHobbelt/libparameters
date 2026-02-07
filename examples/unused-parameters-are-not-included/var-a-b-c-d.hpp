@@ -14,8 +14,16 @@ struct UserDefArg {
 	int y;
 
 	// fix error C2676: binary '!=': 'T' does not define this operator or a conversion to a type acceptable to the predefined operator
-	bool operator ==(struct UserDefArg v2) {
+	constexpr bool operator ==(struct UserDefArg v2) const noexcept {
 		return x == v2.x && y == v2.y;
+	}
+
+	constexpr bool empty() const noexcept {
+		return false;
+	}
+
+	std::string to_string() const noexcept {
+		return std::format("(x:{}, y:{})", x, y);
 	}
 };
 

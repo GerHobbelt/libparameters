@@ -169,13 +169,13 @@ app.exe  sibds hello 42 Y 3.1415 "world! (A longer message will follow maybe lat
 		for (auto v : non_owning_vec.as_list()) {
 			std::string val = v->raw_value_str();
 			val += "7";
-			v->set_value(val);
+			v->parse_value(val);
 		}
 
 		for (auto v : vecA.as_list()) {
 			std::string val = v->raw_value_str();
 			val += "7";
-			v->set_value(val);
+			v->parse_value(val);
 		}
 
 		for (auto v : list) {

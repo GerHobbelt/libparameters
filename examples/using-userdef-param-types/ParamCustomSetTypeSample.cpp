@@ -40,7 +40,7 @@ namespace {
 
 	// plus the parameter type template instantiation itself: very handy using `using`:
 
-	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType, ParamType::CUSTOM_SET_PARAM + 1>;
+	using SampleObjSetParam = VectorTypedParam<SampleObjType, SampleObjAssistantType, ParamType(ParamType::CUSTOM_SET_PARAM_1 + 1) /* fix error C2440: 'specialization': cannot convert from 'int' to 'parameters::ParamType' */>;
 
 	// helper type
 

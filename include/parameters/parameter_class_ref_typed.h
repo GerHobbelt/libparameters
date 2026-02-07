@@ -351,7 +351,7 @@ public:
 		virtual std::string str() const override
 		{
 			LIBPRMTR_DBG_HIT();
-			return value();
+			return value().to_string();
 		}
 
 		virtual bool empty() const noexcept override

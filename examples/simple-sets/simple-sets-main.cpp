@@ -26,9 +26,9 @@ int main(void) {
 	IntSetParam flag2({999, 666, 42, -555, 0, 7, 11, INT_MIN, INT_MAX, 3333}, "f2", "bla bla bla bla", ParamsManager());
 	StringSetParam flag3({"bugger", "rats", "bar", "foo", "", "millenium shrimp!"}, "f3", "bla bla bla bla", ParamsManager());
 
-	flag1.set_value("Yes, True, 1, False, No, 0");
-	flag2.set_value("1234, 7, -55, 0, +123456789");
-	flag3.set_value("default;bagger;woo;fut");
+	flag1.parse_value("Yes, True, 1, False, No, 0");
+	flag2.parse_value("1234, 7, -55, 0, +123456789");
+	flag3.parse_value("default;bagger;woo;fut");
 
 	flag1 = decltype(flag1.value()){true, true, true, false, false, false};
 	flag2 = decltype(flag2.value()){1234, 7, -55, 0, +123456789};
