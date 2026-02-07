@@ -167,7 +167,7 @@ namespace parameters {
 		else if (const std::string* val = std::get_if<std::string>(&v))
 			return set_value(*val);
 		else
-			throw new std::logic_error(fmt::format("{} param '{}' error: failed to get value from variant input arg", ParamUtils::GetApplicationName(), name_));
+			throw std::logic_error(fmt::format("{} param '{}' error: failed to get value from variant input arg", ParamUtils::GetApplicationName(), name_));
 	}
 #endif
 

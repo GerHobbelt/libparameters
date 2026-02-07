@@ -47,6 +47,10 @@ namespace parameters {
 		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
 
 	public:
+		using ClassPtr = Param *;
+
+		static constexpr const ParamType TypeId = UNKNOWN_PARAM;
+
 		virtual ~Param();
 
 		const char *name_str() const noexcept;

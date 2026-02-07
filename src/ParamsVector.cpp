@@ -10,14 +10,14 @@ namespace parameters {
 	static inline void check_and_report_name_collisions(const char *name, const ParamsHashTableType &table) {
 		if (table.contains(name)) {
 			std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
-			throw new std::logic_error(s);
+			throw std::logic_error(s);
 		}
 	}
 	static inline void check_and_report_name_collisions(const char *name, std::vector<ParamPtr> &table) {
 		for (Param *p : table) {
 			if (ParamHash()(p->name_str(), name)) {
 				std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
-				throw new std::logic_error(s);
+				throw std::logic_error(s);
 			}
 		}
 	}
@@ -106,35 +106,6 @@ namespace parameters {
 		return nullptr;
 	}
 
-
-	template <>
-	IntParam *ParamsVector::find<IntParam>(
-		const char *name
-	) const {
-		return static_cast<IntParam *>(find(name, INT_PARAM));
-	}
-
-	template <>
-	BoolParam *ParamsVector::find<BoolParam>(
-		const char *name
-	) const {
-		return static_cast<BoolParam *>(find(name, BOOL_PARAM));
-	}
-
-	template <>
-	DoubleParam *ParamsVector::find<DoubleParam>(
-		const char *name
-	) const {
-		return static_cast<DoubleParam *>(find(name, DOUBLE_PARAM));
-	}
-
-	template <>
-	StringParam *ParamsVector::find<StringParam>(
-		const char *name
-	) const {
-		return static_cast<StringParam *>(find(name, STRING_PARAM));
-	}
-
 	template <>
 	Param* ParamsVector::find<Param>(
 		const char* name
@@ -142,6 +113,21 @@ namespace parameters {
 		return find(name, ANY_TYPE_PARAM);
 	}
 
+	std::vector<ParamPtr> ParamsVector::find_all(
+		ParamsVector::matcher &matcher,
+		ParamType accepted_types_mask
+	) const {
+		std::vector<ParamPtr> lst;
+		for (auto i : params_) {
+			ParamPtr p = i.second;
+			if ((p->type() & accepted_types_mask) != 0) {
+				if (matcher.match_one_f(i.first, p)) {
+					lst.push_back(p);
+				}
+			}
+		}
+		return lst;
+	}
 
 	std::vector<ParamPtr> ParamsVector::as_list(
 		ParamType accepted_types_mask

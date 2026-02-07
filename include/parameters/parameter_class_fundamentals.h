@@ -202,43 +202,98 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
+	// strdup() et al similes for C++: using new/delete and throws on allocation failure. Also handles NULL input safely: treated as equivalent to empty string.
+
+	static char *dup(const char *str) {
+		if (!str)
+			str = "";
+		size_t l = strlen(str) + 1;
+		char *p = new char[](l);
+		memcpy(p, str, l);
+		return p;
+	}
+
+	static char *dup(const char *str, size_t len) {
+		if (!str) {
+			str = "";
+			len = 0;
+		}
+		char *p = new char[](len + 1);
+		if (len > 0)
+			memcpy(p, str, len);
+		p[len] = 0;
+		return p;
+	}
+
+	static char *dup(const std::string_view str) {
+		const char *s = str.data();
+		if (!s)
+			s = "";
+		size_t l = str.size();
+		char *p = new char[](l + 1);
+		if (l > 0)
+			memcpy(p, s, l);
+		p[l] = 0;
+		return p;
+	}
+
+	static char *dup(const std::string &str) {
+		const char *s = str.data();
+		if (!s)
+			s = "";
+		size_t l = str.size();
+		char *p = new char[](l + 1);
+		if (l > 0)
+			memcpy(p, s, l);
+		p[l] = 0;
+		return p;
+	}
+
+	// -------------------------------------------------------------------------------------------
+
 	template <typename T>
 	struct Result {
-		T *variable_ptr				{nullptr};
 	protected:
+		T *variable_ptr				{nullptr};
 		const char *error_str		{nullptr};
 		bool error_allocated        {false};
 
 		static constexpr const char *generic_error_message(void) {
-			return "unidentified/generic failure in parameter Result<T> response.";
+			return "unidentified/generic failure in parameter Result<T> response: parameter instance does not exist or could not be created.";
 		}
 
 		Result() = delete;
 
 	public:
-		Result(T *v) :
+		Result(T *v) noexcept :
 			variable_ptr(v),
 			error_str(nullptr),
 			error_allocated(false)
 		{}
 		Result(const char *error) :
-			error_str(error != nullptr ? strdup(error) : generic_error_message()),
+			error_str(error != nullptr ? dup(error) : nullptr),
 			error_allocated(error != nullptr),
 			variable_ptr(nullptr)
 		{}
 		Result(const std::string &error) :
-			error_str(!error.empty() ? strdup(error.c_str()) : generic_error_message()),
+			error_str(!error.empty() ? dup(error) : nullptr),
 			error_allocated(!error.empty()),
 			variable_ptr(nullptr)
 		{}
+		Result(const std::string_view error):
+			error_str(!error.empty() ? dup(error) : nullptr),
+			error_allocated(!error.empty()),
+			variable_ptr(nullptr)
+		{
+		}
 
 		~Result() {
 			if (error_allocated) {
-				free((void *)error_str);
+				delete[] error_str;
 			}
 		}
 
-		std::string error_msg(void) const {
+		const char * error_msg(void) const {
 			if (variable_ptr != nullptr) {
 				return ""; // success!
 			}
@@ -254,11 +309,15 @@ namespace parameters {
 			}
 		}
 
-		T* value_or_throw_on_error(void) const {
+		T& value_or_throw_on_error(void) const {
 			if (variable_ptr != nullptr) {
-				return variable_ptr;
+				return *variable_ptr;
 			}
 			throw std::invalid_argument(error_msg());
+		}
+
+		T* get(void) const noexcept {
+			return variable_ptr;
 		}
 	};
 

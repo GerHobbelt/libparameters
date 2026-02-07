@@ -57,6 +57,10 @@ namespace parameters {
 		// forward declaration for use by the protected constructor, et al.
 		struct TheEventHandlers;
 
+		using ClassPtr = RTP *;
+
+		static constexpr const ParamType TypeId = ClassTypeId;
+
 	protected:
 		SmallValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
