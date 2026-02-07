@@ -55,13 +55,17 @@ namespace parameters {
 		UINT32_PARAM =      0x0007 | INT_CATEGORY_PARAM,
 		INT64_PARAM =       0x0008 | INT_CATEGORY_PARAM,
 		UINT64_PARAM =      0x0009 | INT_CATEGORY_PARAM,
+		CUSTOM_INT_PARAM_1 = 0x000A | INT_CATEGORY_PARAM,
 
 		FLOAT_PARAM =       0x0001 | IEEE754_FP_CATEGORY_PARAM,
 		DOUBLE_PARAM =      0x0002 | IEEE754_FP_CATEGORY_PARAM,
+		CUSTOM_FLOAT_PARAM_1 = 0x0003 | IEEE754_FP_CATEGORY_PARAM,
 
 		BOOL_PARAM =        0x0001 | BOOL_CATEGORY_PARAM,
 
 		STRING_PARAM =      0x0001 | STRING_CATEGORY_PARAM,
+		WSTRING_PARAM =     0x0002 | STRING_CATEGORY_PARAM,
+		CUSTOM_STRING_PARAM_1 = 0x0003 | STRING_CATEGORY_PARAM,
 
 		// the *first* custom type parameter your userland code might wish to introduce. Count up from here, or better yet: use the `CustomParamTypeId(offset)` API provided below.
 		CUSTOM_PARAM_1 =    0x0001 | CUSTOM_CATEGORY_PARAM,

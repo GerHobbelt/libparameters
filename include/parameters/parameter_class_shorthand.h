@@ -47,6 +47,7 @@ namespace parameters {
 	using FloatParam = ValueTypedParam<float, BasicValueParamParseAssistant, FLOAT_PARAM>;
 
 	using StringParam = StringTypedParam<std::string, BasicStringParamParseAssistant, STRING_PARAM>;
+	using WStringParam = StringTypedParam<std::wstring, BasicStringParamParseAssistant, WSTRING_PARAM>;
 
 	// --------------------------------------------------------------------------------------------------
 
