@@ -6,6 +6,7 @@
 // independent objects/particles for the linker
 // to include or discard in the final application.
 
+#if !(defined(BUILD_MONOLITHIC) && defined(BUILDING_LIBPARAMETER_EXAMPLES))	// only compile this one in its own test build to prevent duplication at link time.
 
 #include "a.cpp"
 
@@ -24,3 +25,4 @@
 #define SINGLE_SOURCE_DEMO 1
 #include "upani-main.cpp"
 
+#endif
