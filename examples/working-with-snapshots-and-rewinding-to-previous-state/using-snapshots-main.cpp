@@ -1,8 +1,9 @@
 
-// showcase using the snapshot functionality, creating a history (= stack) of parameter values
-// and rewinding to any previous values (= popping the history stack).
+// showcase using the snapshot functionality, creating a historic sanple of parameter values
+// and rewinding to any previous snapshot in order to rewind the parameters' values to
+// the value ( & state ?! ) they were in at the time.
 //
-// This demo also showcases [difference/dhange] reporting by comparing snapshots:
+// This demo also showcases [difference/change] reporting by comparing snapshots:
 // e.g. what has been altered since the last we looked at the set of parameters?
 
 #ifdef CLI11_SINGLE_FILE
@@ -32,7 +33,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_snapshots_use_compare_report_example_main
 #endif
 
 extern "C"
