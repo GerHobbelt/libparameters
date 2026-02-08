@@ -1,5 +1,8 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
+// showcase resetting your parameters to 'factory defaults' on every round;
+// it's like you're doing a restart of the application, i.e. starting afresh
+// for every iteration, thus permitting bespoke parameter adjustments per
+// processed item (= per iteration of the process)...
 
 #ifdef CLI11_SINGLE_FILE
 #include "CLI11.hpp"
@@ -28,7 +31,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_reset_on_each_round_example_main
 #endif
 
 extern "C"

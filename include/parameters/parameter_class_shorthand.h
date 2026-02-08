@@ -60,6 +60,7 @@ namespace parameters {
 	// ==================================================================================================
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(IntParam);
+
 	DECL_FMT_FORMAT_PARAMOBJTYPE(Int8Param);
 	DECL_FMT_FORMAT_PARAMOBJTYPE(Int16Param);
 	DECL_FMT_FORMAT_PARAMOBJTYPE(Int32Param);
@@ -76,6 +77,7 @@ namespace parameters {
 	DECL_FMT_FORMAT_PARAMOBJTYPE(BoolParam);
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(StringParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(WStringParam);
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(StringSetParam);
 	DECL_FMT_FORMAT_PARAMOBJTYPE(BoolSetParam);

@@ -1,5 +1,6 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
+// showcase userdef snapshots use: as snapshot references can be obtained, these can also
+// be compared, reported on, reset to, etc.
 
 #ifdef CLI11_SINGLE_FILE
 #include "CLI11.hpp"
@@ -28,7 +29,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_working_with_userdef_snapshots_example_main
 #endif
 
 extern "C"

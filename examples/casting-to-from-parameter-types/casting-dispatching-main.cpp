@@ -380,7 +380,7 @@ namespace {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_casting_dispatching_example_main
 #endif
 
 extern "C"

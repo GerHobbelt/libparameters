@@ -105,7 +105,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_history_dealing_with_multi_entry_points_example_main
 #endif
 
 extern "C"

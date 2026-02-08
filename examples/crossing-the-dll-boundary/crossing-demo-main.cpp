@@ -1,5 +1,6 @@
 
-// showcase using libparameters in conjunction with the std::format and fmt::format libraries.
+// showcase using libparameters in a DLL+EXE environment, i.e. where some parameters are defined both
+// in the DLL and EXE & all these parameters are used and reported on in the EXE.
 
 #include <parameters/parameters.h>
 
@@ -49,7 +50,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_crossing_dll_boundary_example_main
 #endif
 
 extern "C"

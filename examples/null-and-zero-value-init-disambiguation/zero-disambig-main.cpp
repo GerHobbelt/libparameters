@@ -98,7 +98,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_null_and_zero_disambiguation_example_main
 #endif
 
 extern "C"

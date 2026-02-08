@@ -49,7 +49,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_display_fmt_example_main
 #endif
 
 extern "C"

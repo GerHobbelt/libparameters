@@ -37,7 +37,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_history_for_batched_runs_example_main
 #endif
 
 extern "C"

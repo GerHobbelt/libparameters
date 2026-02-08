@@ -1,5 +1,6 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
+// showcase 'live querying' parameters; in practice, this may occur in a REPL
+// or similar 'dynamic environment'.
 
 #ifdef CLI11_SINGLE_FILE
 #include "CLI11.hpp"
@@ -28,7 +29,7 @@ namespace {
 } // namespace 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_live_query_example_main
 #endif
 
 extern "C"

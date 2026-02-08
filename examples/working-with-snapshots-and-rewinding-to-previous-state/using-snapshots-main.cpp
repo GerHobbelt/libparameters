@@ -1,5 +1,9 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
+// showcase using the snapshot functionality, creating a history (= stack) of parameter values
+// and rewinding to any previous values (= popping the history stack).
+//
+// This demo also showcases [difference/dhange] reporting by comparing snapshots:
+// e.g. what has been altered since the last we looked at the set of parameters?
 
 #ifdef CLI11_SINGLE_FILE
 #include "CLI11.hpp"

@@ -44,7 +44,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_sectioned_tracking_and_reporting_example_main
 #endif
 
 extern "C"

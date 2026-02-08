@@ -1,5 +1,6 @@
 
-// showcase using libparameters in conjunction with the std::format and fmt::format libraries.
+// showcase using libparameters in a DLL+EXE environment, i.e. where some parameters are defined both
+// in the DLL and EXE & all these parameters are used and reported on in the EXE.
 
 #include <parameters/parameters.h>
 
@@ -48,16 +49,8 @@ namespace {
 
 } // namespace 
 
-#if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
-#endif
-
 extern "C"
-int main(int argc, const char **argv) {
-	for (int i = 1; i < argc; i++) {
-		const char *arg = argv[i];
-		//var101.append_raw_value(arg);
-	}
+int function_exported_from_dll(void) {
 
 	display(var1);
 	display(var2);
@@ -82,4 +75,37 @@ int main(int argc, const char **argv) {
 	display(var105);
 
 	return 0;
+}
+
+
+
+#include <windows.h>
+
+extern "C"
+BOOL WINAPI DllMain (
+	HINSTANCE const instance,  // handle to DLL module
+	DWORD     const reason,    // reason for calling function
+	LPVOID    const reserved)  // reserved
+{
+	// Perform actions based on the reason for calling.
+	switch (reason)
+	{
+	case DLL_PROCESS_ATTACH:
+		// Initialize once for each new process.
+		// Return FALSE to fail DLL load.
+		break;
+
+	case DLL_THREAD_ATTACH:
+		// Do thread-specific initialization.
+		break;
+
+	case DLL_THREAD_DETACH:
+		// Do thread-specific cleanup.
+		break;
+
+	case DLL_PROCESS_DETACH:
+		// Perform any necessary cleanup.
+		break;
+	}
+	return TRUE;  // Successful DLL_PROCESS_ATTACH.
 }

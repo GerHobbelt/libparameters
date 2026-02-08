@@ -1,5 +1,7 @@
 
-// showcase using libparameters in conjunction with the CLI11 command line parsing library.
+// showcase using parameters which are generated dynamically at runtime: these may be local
+// (rather than global) parameters which consequently have shorter lifespan than their
+// global brethren.
 
 #ifdef CLI11_SINGLE_FILE
 #include "CLI11.hpp"
@@ -24,7 +26,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_use_with_cli11_example_main
+#define main param_dynamic_runtime_generated_example_main
 #endif
 
 extern "C"

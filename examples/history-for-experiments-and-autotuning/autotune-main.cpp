@@ -1,3 +1,4 @@
+
 // showcase using the libparameters history stack with scenarios like the one,
 // where a component B in a larger application (A+B+C) goes through a "trial",
 // "experiment" or "(auto)tuning" phase in order to possibly obtain parameter
@@ -63,7 +64,7 @@ static ParamsVector &ParamsManager(void) {
 
 
 #if defined(BUILD_MONOLITHIC)
-#define main param_simple_example_main
+#define main param_history_for_experiments_and_autotuning_example_main
 #endif
 
 extern "C"
