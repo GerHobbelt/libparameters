@@ -140,53 +140,7 @@ namespace parameters {
 	// ----------------------------------------------------------------------------------
 
 	template <>
-	int SampleObjParam::push_historic_event(const std::string &title) {
-		// TODO
-		return 0;
-	}
-
-	// Push `title` event onto the history stack, if `title` is not already the currently active event.
-	// 
-	// Return the index to the previous state, as it was before the *push*. This allows one to
-	// code simple push_if/pop sequences like these:
-	// 
-	//     ... // []
-	//     int a = push_historic_event("a");
-	//     ... // [a]
-	//     int b = push_historic_event_if_not_yet_current("b");
-	//     ... // [a, b]
-	//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
-	//     assert(b2 == b + 1);
-	//     ... // [a, b]
-	//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
-	//     ... // [a, b]
-	//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
-	//     ... // [a]
-	//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
-	//     ... // []
-	//     
-	template <>
-	int SampleObjParam::push_historic_event_if_not_yet_current(const std::string &title) {
-		// TODO
-		return 0;
-	}
-
-	// Pop one historic event. When the history stack is empty, the operation is a no-op.
-	//
-	// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-	template <>
-	void SampleObjParam::pop_historic_event(int event) {
-		// TODO
-	}
-
-	template <>
-	int SampleObjParam::get_current_historic_event_index() const noexcept {
-		// TODO
-		return 0;
-	}
-
-	template <>
-	const SampleObjParam::HistoryRecordBase & SampleObjParam::get_current_basic_historic_event(int event) {
+	const SampleObjParam::HistoryRecord SampleObjParam::get_current_basic_historic_event(int event) {
 		// TODO
 		return get_current_historic_event(event);
 	}
@@ -221,11 +175,6 @@ namespace parameters {
 	std::vector<SampleObjParam::HistoryRecord> SampleObjParam::get_historic_statistics(int start_index, int end_index) {
 		// TODO
 		return {};
-	}
-
-	template <>
-	void SampleObjParam::clear_history() {
-		// TODO
 	}
 
 	// ===========================================================================================

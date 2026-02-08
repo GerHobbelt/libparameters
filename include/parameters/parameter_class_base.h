@@ -186,10 +186,43 @@ namespace parameters {
 		// *push* action.
 		//
 
-		struct HistoryRecordBase {
-			std::string title;
-			std::string value_info;
+		// virtual base base serving as the base to derive from in any derived parameter type.
+		// Used for storing/recovering any parameter's actual and default values, as they were at the time of
+		// the snapshot...
+		class HistoryRecordValueSnapshotBase {
+		public:
+			HistoryRecordValueSnapshotBase() = default;
+			virtual ~HistoryRecordValueSnapshotBase() = default;
+
+		protected:
+			// actual_value
+			// default_value
+		};
+
+		class HistoryRecord final {
+		public:
+			// `title` is an optional bit of info: when no title (or empty title) was provided when the historic snapshot
+			// was created, then that implies we DO NOT have a specific title in mind and merely wish to refer to the
+			// historic snapshot by way of its associated numeric index value.
+			//
+			// Wrapping it inside a std::unique_ptr communicates both the ownership of said string and its optionality:
+			// a std::unique_ptr CAN be NULL! This takes much less storage than an std::optional at 48 bytes vs. 8 bytes
+			// for the std::unique_ptr.
+			std::unique_ptr<std::string> title;
+
 			access_counts_t access_counts;
+
+			// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
+			// value size & storage requirements.
+			//
+			// The extra indirection through the std::unique_ptr adds a run-time costs to accessing those stored values,
+			// but also, **and more importantly**, allows us to collect these HistoryRecordBase instances in any
+			// std::vector, std::stack or similar collector serving as the history stack/storage du jour!
+			// 
+			// This is why we defined a HistoryRecordValueSnapshotBase virtual base class above: every parameter
+			// type will have derive its own dedicated subclass and fill/restore from it by way of the virtual
+			// methods provided further below.
+			std::unique_ptr<HistoryRecordValueSnapshotBase> value_snapshot;
 		};
 
 		// This one helps to manage/rewind the history stack to the indicated slot: once you PUSH an event onto
@@ -211,7 +244,7 @@ namespace parameters {
 		// implementations have been provided alongside to prevent all-too-probable programmer mistakes!
 		class ParameterHistoryStackMarker final {
 			Param *param_{nullptr};
-			int index_{-1};				// any NEGAYIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
+			int index_{-1};				// any NEGATIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
 
 		public:
 			ParameterHistoryStackMarker()
@@ -317,7 +350,7 @@ namespace parameters {
 		// 
 		// Return the index to the previous state, as it was before the *push*,
 		// which MAY be passed to `pop_historic_event()` at the end of the event's codde chunk.
-		virtual int push_historic_event(const std::string &title) = 0;
+		int push_historic_event(const std::string &title);
 
 		// Push `title` event onto the history stack, if `title` is not already the currently active event.
 		// 
@@ -339,22 +372,25 @@ namespace parameters {
 		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // []
 		//     
-		virtual int push_historic_event_if_not_yet_current(const std::string &title) = 0;
+		int push_historic_event_if_not_yet_current(const std::string &title);
+
+		int push_historic_event_if_value_has_changed_since();
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		//
 		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-		virtual void pop_historic_event(int event = -1) = 0;
+		void pop_historic_event(int event = -1);
 
 		void rewind_history_to(int event) {
 			pop_historic_event(event);
 		}
 
-		virtual int get_current_historic_event_index() const noexcept = 0;
+		int get_current_historic_event_index() const noexcept;
 
-		virtual const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX) = 0;
+		const HistoryRecord &get_current_historic_event(int event = INT_MAX);
 
-		//const HistoryRecord & get_current_historic_event(unsigned int event);
+		virtual HistoryRecord get_snapshot(void) = 0;
+		virtual bool reset_to_snapshot(const HistoryRecord &data) = 0;
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -369,11 +405,10 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
-		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) = 0;
-		//std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
+		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
 
 protected:
-		virtual void clear_history() = 0;
+		void clear_history();
 
 public:
 		// -----------------------------------------------------------------------------------------
@@ -627,11 +662,6 @@ public:
 } // namespace 
 
 // --------------------------------------------------------------------------------------------------
-
-// remove the macros to help set up the member prototypes
-#ifdef PARAM_TEMPLATES_IMPLEMENTATION
-#include <parameters/impl/parameter_class_base_impl.h>
-#endif
 
 #include <parameters/sourceref_defend.h>
 

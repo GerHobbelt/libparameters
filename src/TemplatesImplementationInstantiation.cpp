@@ -10,9 +10,6 @@
 
 #include <parameters/impl/internal_helpers.h>
 
-//#include <parameters/impl/parameter_class_2nd_wave_impl_genx.h>
-//#include <parameters/impl/parameter_class_2nd_wave_impl.h>
-
 
 namespace parameters {
 

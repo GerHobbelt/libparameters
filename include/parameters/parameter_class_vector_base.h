@@ -154,77 +154,12 @@ namespace parameters {
 		// *push* action.
 		//
 
-		struct HistoryRecord : public HistoryRecordBase {
+		struct HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
 			ValueType value;
 		};
 
-
-		// Push `title` event onto the history stack.
-		// 
-		// Return the index to the previous state, as it was before the *push*,
-		// which MAY be passed to `pop_historic_event()` at the end of the event's codde chunk.
-		virtual int push_historic_event(const std::string &title) override;
-
-		// Push `title` event onto the history stack, if `title` is not already the currently active event.
-		// 
-		// Return the index to the previous state, as it was before the *push*. This allows one to
-		// code simple push_if/pop sequences like these:
-		// 
-		//     ... // []
-		//     int a = push_historic_event("a");
-		//     ... // [a]
-		//     int b = push_historic_event_if_not_yet_current("b");
-		//     ... // [a, b]
-		//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
-		//     assert(b2 == b + 1);
-		//     ... // [a, b]
-		//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
-		//     ... // [a, b]
-		//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
-		//     ... // [a]
-		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
-		//     ... // []
-		//     
-		virtual int push_historic_event_if_not_yet_current(const std::string &title) override;
-
-		// Pop one historic event. When the history stack is empty, the operation is a no-op.
-		//
-		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-		virtual void pop_historic_event(int event = -1) override;
-
-#if 0
-		void rewind_history_to(int event) {
-			pop_historic_event(event);
-		}
-#else
-		using ParentClassType::rewind_history_to;
-#endif
-
-		virtual int get_current_historic_event_index() const noexcept override;
-
-		virtual const HistoryRecordBase & get_current_basic_historic_event(int event = INT_MAX) override;
-
-		const HistoryRecord & get_current_historic_event(unsigned int event);
-
-		// Produce the individual statistics of the history states in the given range.
-		// 
-		// This is a useful utility when you wish to know/report the usage statistics of the historic events
-		// you're about to pop:
-		//
-		//     auto records = get_historic_statistics(index);
-		//     rewind_history_to(index);
-		//     report_on_experiment_XYZ(records, ...);
-		//
-		// The `end_index` historic event is excluded for the reported range: this is congruent with
-		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
-		//
-		// Out of range historic event indexes are clipped to the available range.
-		virtual std::vector<HistoryRecordBase> get_basic_historic_statistics(int start_index = 0, int end_index = INT_MAX) override;
-
-		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
-
-protected:
-		virtual void clear_history() override;
+		virtual HistoryRecord get_snapshot(void) override;
+		virtual bool reset_to_snapshot(const HistoryRecord &data) override;
 
 public:
 		// -----------------------------------------------------------------------------------------
@@ -870,11 +805,6 @@ public:
 } // namespace 
 
 // --------------------------------------------------------------------------------------------------
-
-// remove the macros to help set up the member prototypes
-#ifdef PARAM_TEMPLATES_IMPLEMENTATION
-#include <parameters/impl/parameter_class_vector_base_impl.h>
-#endif
 
 #include <parameters/sourceref_defend.h>
 

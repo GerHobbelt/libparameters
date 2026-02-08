@@ -28,12 +28,6 @@ namespace parameters {
 
 // --------------------------------------------------------------------------------------------------
 
-// remove the macros to help set up the member prototypes
-
-#ifdef PARAM_TEMPLATES_IMPLEMENTATION
-#include <parameters/impl/parameter_class_userdef_impl.h>
-#endif
-
 #include <parameters/sourceref_defend.h>
 
 #endif
