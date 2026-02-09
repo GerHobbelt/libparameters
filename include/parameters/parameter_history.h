@@ -7,8 +7,11 @@
 #ifndef _LIB_PARAMS_HISTORY_H_
 #define _LIB_PARAMS_HISTORY_H_
 
+#include <parameters/parameter_class_fundamentals.h>
+
 #include <cstdint>
 #include <memory>
+#include <concepts>
 
 namespace parameters {
 
@@ -68,6 +71,8 @@ namespace parameters {
 	template<typename T>
 	class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
 	public:
+		using ValueType = T;
+
 		HistoryRecordValueSnapshot(const T &v): value(v) {}
 		// ...
 		T value;
@@ -77,7 +82,20 @@ namespace parameters {
 	class HistoryRecordValueSnapshot;
 #endif
 
+	// This base class provides all the interfacing you need, using function templates, etc.
+	// We use template specializations of the derived type (TypedParamValueSnapshotStore) to
+	// provide a type-restricted, limited implementation per type.
+	// 
+	// All the bit-fiddling nastiness for 'minimal storage cost' is hence kept in this base class
+	// and made avalailable to all.
+	//
+	// KEY OBSERVATION: the derived type specializations MUST NOT add storage cost to the base class:
+	// our 'history stack' uses a std::vector of these ParamValueSnapshotStore buggers and reckons
+	// there's only some run-time indirection cost for larger/non-native types which do not match
+	// the is_smaller_than_C_pointer_type<T> concept!
+	//
 	class ParamValueSnapshotStore {
+		//
 		// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
 		// value size & storage requirements.
 		//
@@ -124,6 +142,7 @@ namespace parameters {
 			}
 		}
 	protected:
+		// storage cost: never more than a single pointer.
 		union ValueSnapshotVar {
 			uint64_t bare_int_value;
 			const HistoryRecordValueSnapshotBase* snapshot_ref;		// can't use std::unique_ptr here, so a raw direct reference it is...
@@ -134,7 +153,7 @@ namespace parameters {
 
 		// for bool, small integers and float:
 		template <typename T>
-			requires (is_smaller_than_C_pointer_type<T> && !std::is_same_v<T, float>)
+			requires (is_smaller_than_C_pointer_type<T> && !std::floating_point<T>)
 		void set_value(const T val) {
 			uint64_t v = static_cast<uint64_t>(val);
 			v <<= 1;
@@ -142,7 +161,7 @@ namespace parameters {
 			_value.bare_int_value = v;
 		}
 		template <typename T>
-			requires (is_smaller_than_C_pointer_type<T> && std::is_same_v<T, float>)
+			requires (is_smaller_than_C_pointer_type<T> && std::floating_point<T>)
 		void set_value(const T val) {
 			union {
 				float f;
@@ -207,12 +226,30 @@ namespace parameters {
 		ParamValueSnapshotStore& operator =(const ParamValueSnapshotStore &src) = delete;
 	};
 
+
+
+	// primary template
+	template<typename T>
+	class TypedParamValueSnapshotStore // : public ParamValueSnapshotStore {}
+		;
+	// ^^^^^ done as a forward declaration here as all we want to see are specializations, so any code that
+	// resolves down to this one should, at the very least, b0rk at linker time!
+	//
+	// NOTES: without this one, the next two buggers are NOT recognized as template specializations,
+	// so we **need** this one too!
+	//
+	// - https://www.reddit.com/r/cpp_questions/comments/q52pvj/partial_template_specialization_for_all_primitive/#t1_nn49b39-comment-rtjson-content
+	// - https://en.cppreference.com/w/cpp/language/partial_specialization.html
+	// - https://en.cppreference.com/w/cpp/language/template_specialization.html
+	//
+
+	// specialization for all small native types
 	template<typename T>
 		requires is_smaller_than_C_pointer_type<T>
-	class TypedParamSmallValueSnapshotStore: public ParamValueSnapshotStore {
+	class TypedParamValueSnapshotStore<T>: public ParamValueSnapshotStore {
 	public:
-		TypedParamSmallValueSnapshotStore(): ParamValueSnapshotStore() {}
-		TypedParamSmallValueSnapshotStore(const T val): ParamValueSnapshotStore(val) {}
+		TypedParamValueSnapshotStore(): ParamValueSnapshotStore() {}
+		TypedParamValueSnapshotStore(const T val): ParamValueSnapshotStore(val) {}
 
 	public:
 		void set_value(const T val) {
@@ -223,9 +260,10 @@ namespace parameters {
 		};
 	};
 
+	// specialization for all the other (larger, non-native) types
 	template<typename T>
 		requires (!is_smaller_than_C_pointer_type<T>)
-	class TypedParamValueSnapshotStore: public ParamValueSnapshotStore {
+	class TypedParamValueSnapshotStore<T>: public ParamValueSnapshotStore {
 	public:
 		TypedParamValueSnapshotStore(): ParamValueSnapshotStore() {}
 		TypedParamValueSnapshotStore(const HistoryRecordValueSnapshot<T> *val): ParamValueSnapshotStore(val) {}
@@ -238,6 +276,7 @@ namespace parameters {
 			return ParamValueSnapshotStore::value<T>();
 		};
 	};
+
 
 
 	class HistoryRecord;

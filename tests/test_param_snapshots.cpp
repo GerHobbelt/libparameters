@@ -12,7 +12,7 @@
 
 TEST(SnapshotStoreBasicOps, BasicBooleanTypeValue) {
 	bool v1{true};
-	parameters::TypedParamSmallValueSnapshotStore s1{v1};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{v1};
 
 	auto v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a)>);
@@ -21,7 +21,7 @@ TEST(SnapshotStoreBasicOps, BasicBooleanTypeValue) {
 
 TEST(SnapshotStoreBasicOps, BasicSmallInt8TypeValue) {
 	int8_t v1{42};
-	parameters::TypedParamSmallValueSnapshotStore s1{v1};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{v1};
 
 	auto v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a)>);
@@ -31,7 +31,7 @@ TEST(SnapshotStoreBasicOps, BasicSmallInt8TypeValue) {
 TEST(SnapshotStoreBasicOps, BasicInt32TypeValue) {
 	constexpr const auto testval = std::numeric_limits<int32_t>::max();
 	int32_t v1{testval};
-	parameters::TypedParamSmallValueSnapshotStore s1{v1};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{v1};
 
 	auto v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a)>);
@@ -45,7 +45,7 @@ TEST(SnapshotStoreBasicOps, BasicInt32TypeValue) {
 TEST(SnapshotStoreBasicOps, BasicFloatTypeValue) {
 	constexpr const float testval = M_PI;
 	float v1{testval};
-	parameters::TypedParamSmallValueSnapshotStore s1{v1};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{v1};
 
 	auto v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a)>);
@@ -58,7 +58,7 @@ TEST(SnapshotStoreBasicOps, BasicDoubleTypeValue) {
 	constexpr const double testval = M_PI;
 	double v1{testval};
 	auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
-	parameters::TypedParamValueSnapshotStore s1{snap};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{snap};
 
 	auto* v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a->value)>);
@@ -69,7 +69,7 @@ TEST(SnapshotStoreBasicOps, BasicStringTypeValue) {
 	const std::string testval{"hello world!"};
 	std::string v1{testval};
 	auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
-	parameters::TypedParamValueSnapshotStore s1{snap};
+	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{snap};
 
 	auto* v1a = s1.value();
 	static_assert(std::is_same_v<decltype(v1), decltype(v1a->value)>);
@@ -101,7 +101,7 @@ TEST(SnapshotStoreBasicOps, ValueSnapshotTypeDestructorWillBeInvokedByStoreInsta
 			CustomValueType v1{testval};
 			auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
 			EXPECT_EQ(counter, 0);								// ^^^ the `HistoryRecordValueSnapshot(T v)` constructor should not produce any implicit copy op!
-			parameters::TypedParamValueSnapshotStore s1{snap};
+			parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{snap};
 
 			auto* v1a = s1.value();
 			static_assert(std::is_same_v<decltype(v1), decltype(v1a->value)>);
