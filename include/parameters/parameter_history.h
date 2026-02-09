@@ -68,7 +68,7 @@ namespace parameters {
 	template<typename T>
 	class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
 	public:
-		HistoryRecordValueSnapshot(T v): value(v) {}
+		HistoryRecordValueSnapshot(const T &v): value(v) {}
 		// ...
 		T value;
 	};
