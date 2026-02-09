@@ -81,12 +81,7 @@ namespace parameters {
 		return 0;
 	}
 
-	const Param::HistoryRecordBase & Param::get_current_basic_historic_event(int event) {
-		// TODO
-		return get_current_historic_event(event);
-	}
-
-	const Param::HistoryRecord & Param::get_current_historic_event(unsigned int event) {
+	const Param::HistoryRecord Param::get_current_historic_event(unsigned int event) {
 		// TODO
 		return {};
 	}
@@ -104,12 +99,6 @@ namespace parameters {
 	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 	//
 	// Out of range historic event indexes are clipped to the available range.
-	std::vector<Param::HistoryRecordBase> Param::get_basic_historic_statistics(int start_index, int end_index) {
-		// TODO
-		get_historic_statistics(start_index, end_index);
-		return {};
-	}
-
 	std::vector<Param::HistoryRecord> Param::get_historic_statistics(int start_index, int end_index) {
 		// TODO
 		return {};

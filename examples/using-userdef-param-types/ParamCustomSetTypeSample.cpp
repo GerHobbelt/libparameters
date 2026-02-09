@@ -134,13 +134,7 @@ namespace parameters {
 	// ----------------------------------------------------------------------------------
 
 	template <>
-	const SampleObjSetParam::HistoryRecord SampleObjSetParam::get_current_basic_historic_event(int event) {
-		// TODO
-		return get_current_historic_event(event);
-	}
-
-	template <>
-	const SampleObjSetParam::HistoryRecord & SampleObjSetParam::get_current_historic_event(unsigned int event) {
+	const SampleObjSetParam::HistoryRecord SampleObjSetParam::get_current_historic_event(unsigned int event) {
 		// TODO
 		return {};
 	}

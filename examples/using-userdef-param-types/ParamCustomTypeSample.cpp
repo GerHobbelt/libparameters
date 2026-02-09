@@ -140,13 +140,7 @@ namespace parameters {
 	// ----------------------------------------------------------------------------------
 
 	template <>
-	const SampleObjParam::HistoryRecord SampleObjParam::get_current_basic_historic_event(int event) {
-		// TODO
-		return get_current_historic_event(event);
-	}
-
-	template <>
-	const SampleObjParam::HistoryRecord & SampleObjParam::get_current_historic_event(unsigned int event) {
+	const SampleObjParam::HistoryRecord SampleObjParam::get_current_historic_event(unsigned int event) {
 		// TODO
 		return {};
 	}
@@ -164,13 +158,6 @@ namespace parameters {
 	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 	//
 	// Out of range historic event indexes are clipped to the available range.
-	template <>
-	std::vector<SampleObjParam::HistoryRecordBase> SampleObjParam::get_basic_historic_statistics(int start_index, int end_index) {
-		// TODO
-		get_historic_statistics(start_index, end_index);
-		return {};
-	}
-
 	template <>
 	std::vector<SampleObjParam::HistoryRecord> SampleObjParam::get_historic_statistics(int start_index, int end_index) {
 		// TODO
