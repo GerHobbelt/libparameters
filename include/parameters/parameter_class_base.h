@@ -12,6 +12,7 @@
 #include <parameters/parameter_globals.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
+#include <parameters/impl/internal_cstring.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
 #include <string>
@@ -45,6 +46,8 @@ namespace parameters {
 	class Param {
 	protected:
 		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
+
+		using cstring = internal::cstring;
 
 	public:
 		using ClassPtr = Param *;
@@ -413,7 +416,27 @@ protected:
 public:
 		// -----------------------------------------------------------------------------------------
 
-		using string_buffer_view = std::span<char>;
+		// `string_buffer_view` is intended for use with fast `Param` class methods which 'serialize'
+		// the selected parameter data into a byte buffer as part of a larger operation (concatenation).
+		//
+		// It is NOT intended for use with Param class methods which are expected to use std::format
+		// under the hood, such as human-readable 'printed' output, as those functions are std::string
+		// based and are not available in an API form where they can write into a pre-existing buffer:
+		// consequently those std::format-based methods will always incur std::string copying overhead,
+		// while `string_buffer_view` is aimed at *minimal-or-zero-copying* cost member functions.
+		//
+		// Note that this is a `char` based type, rather than `char8_t` as one would theoretically
+		// expect for a 'byte buffer' destination: `char` is ubiquitous out there, so the type and
+		// interface should easily mesh with exisiting and new userland code, while I find `char8_t`
+		// is cute but a type-conversion hassle in any old/new codebase. I know I should communicate
+		// *intent* by making it `std::span<char8_t>` but that makes it pretty useless for code
+		// cleanliness and readability out there, in my experience. So `std::span<char>` it is.
+		//
+		// EDIT: on second thought: f*ck it, let's make this `uint8_t` or `char8_t` based anyway!
+		// We also want to communicate that we expect the output to be UTF8? Then it's `char8_t`;
+		// when we intend to write *bytes*, it's gonna be `uint8_t`...
+		//
+		using string_buffer_view = std::span<uint8_t>;
 
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
