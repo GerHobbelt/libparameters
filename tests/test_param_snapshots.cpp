@@ -29,7 +29,7 @@ TEST(SnapshotStoreBasicOps, BasicSmallInt8TypeValue) {
 }
 
 TEST(SnapshotStoreBasicOps, BasicInt32TypeValue) {
-	constexpr auto testval = std::numeric_limits<int32_t>::max();
+	constexpr const auto testval = std::numeric_limits<int32_t>::max();
 	int32_t v1{testval};
 	parameters::TypedParamSmallValueSnapshotStore s1{v1};
 
@@ -43,7 +43,7 @@ TEST(SnapshotStoreBasicOps, BasicInt32TypeValue) {
 //
 // NOTE that our templated methods have a special 'float handling' variation: see class ParamValueSnapshotStore definition!
 TEST(SnapshotStoreBasicOps, BasicFloatTypeValue) {
-	constexpr float testval = M_PI;
+	constexpr const float testval = M_PI;
 	float v1{testval};
 	parameters::TypedParamSmallValueSnapshotStore s1{v1};
 
@@ -55,7 +55,7 @@ TEST(SnapshotStoreBasicOps, BasicFloatTypeValue) {
 // ----------------------------- not 'small types' for the purpose of snapshotting:
 
 TEST(SnapshotStoreBasicOps, BasicDoubleTypeValue) {
-	constexpr double testval = M_PI;
+	constexpr const double testval = M_PI;
 	double v1{testval};
 	auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
 	parameters::TypedParamValueSnapshotStore s1{snap};
@@ -65,3 +65,50 @@ TEST(SnapshotStoreBasicOps, BasicDoubleTypeValue) {
 	EXPECT_EQ(v1a->value, testval);
 }
 
+TEST(SnapshotStoreBasicOps, BasicStringTypeValue) {
+	const std::string testval{"hello world!"};
+	std::string v1{testval};
+	auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
+	parameters::TypedParamValueSnapshotStore s1{snap};
+
+	auto* v1a = s1.value();
+	static_assert(std::is_same_v<decltype(v1), decltype(v1a->value)>);
+	EXPECT_EQ(v1a->value, testval);
+}
+
+// custom type handling, other specials:
+
+TEST(SnapshotStoreBasicOps, ValueSnapshotTypeDestructorWillBeInvokedByStoreInstance) {
+	static int counter = 0;
+
+	struct CustomValueType {
+		int a, b;
+
+		~CustomValueType() {
+			counter++;
+		}
+
+		// https://en.cppreference.com/w/cpp/language/default_comparisons.html#Comparison_result
+		auto operator<=>(const CustomValueType&) const = default;
+	};
+
+	// start an inner scope:
+	{
+		const CustomValueType testval{.a = 1, .b = 3456};
+
+		// start an inner scope:
+		{
+			CustomValueType v1{testval};
+			auto *snap = new parameters::HistoryRecordValueSnapshot{v1};
+			EXPECT_EQ(counter, 1);					// ^^^ the implicit temporary copy in the `HistoryRecordValueSnapshot(T v)` constructor
+			parameters::TypedParamValueSnapshotStore s1{snap};
+
+			auto* v1a = s1.value();
+			static_assert(std::is_same_v<decltype(v1), decltype(v1a->value)>);
+			EXPECT_EQ(&v1a->value, snap);		// pointer comparison
+			EXPECT_EQ(v1a->value, testval);		// value comparison: did anything damage the snapshot in the meantime?
+		}
+		EXPECT_EQ(counter, 1 + 1 + 1);  // destruct: snap + v1
+	}
+	EXPECT_EQ(counter, 1 + 3); // destruct: testval
+}
