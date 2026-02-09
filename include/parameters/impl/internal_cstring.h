@@ -14,9 +14,8 @@ namespace parameters {
 		// used internally. basically a std::string without the space cost of SSO (Small String Optimization).
 		// `cstring` is more akin to C `const char *` / `char *` with the addition of having auto-cleanup via
 		// C++ destructor, so "no worries, mate!"  :-)
-		//
 		class cstring final {
-		private:
+		public:
 			cstring() : _data(nullptr) {};
 		public:
 			cstring(const char *s) {
@@ -60,13 +59,25 @@ namespace parameters {
 			}
 
 			const char *get() const noexcept {
+				if (!_data)
+					return "";
 				return _data;
 			}
 			const char *c_str() const noexcept {
+				if (!_data)
+					return "";
 				return _data;
 			}
+			std::string_view view() const noexcept {
+				if (!_data)
+					return {""};
+				return {_data, length()};
+			}
 
-			char *data() noexcept {
+			char *data() {
+				if (_data == nullptr) {
+					throw std::logic_error("param::cstring::data(): attempt to use NULL string for write-access: forbidden/crash prevention.");
+				}
 				return _data;
 			}
 
@@ -102,7 +113,7 @@ namespace parameters {
 			}
 
 		private:
-			char *_data;		
+			char *_data;
 		};
 
 #if 0

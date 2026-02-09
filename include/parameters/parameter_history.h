@@ -64,7 +64,7 @@ namespace parameters {
 		// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
 		// value size & storage requirements.
 		//
-		// The extra indirection through the std::unique_ptr adds a run-time costs to accessing those stored values,
+		// The extra indirection through the deref=pointer adds a run-time costs to accessing those stored values,
 		// but also, **and more importantly**, allows us to collect these HistoryRecordBase instances in any
 		// std::vector, std::stack or similar collector serving as the history stack/storage du jour!
 		// 
@@ -73,7 +73,7 @@ namespace parameters {
 		// methods provided further below.
 		//
 		// EDIT: there's some additional Smart Alec-ing going on here, and it goes something like this:
-		// 1. the overhead cost of the std::unique_ptr + virtual class is at least 2 pointers: 1 unique_ptr + 1 virtual_table (vfptr)
+		// 1. the overhead cost of the deref=pointer + virtual class is at least 2 pointers: 1 unique_ptr + 1 virtual_table (vfptr)
 		// 2. what about those parame types that don't consume a lot for their own internal type?
 		//    Can't those be 'fit' into the spot otherwise taken up by the std::unqiue_ptr in here
 		//    and spare us the hassle of the additional indirect at the same time? --> YES.
@@ -86,24 +86,27 @@ namespace parameters {
 		// bit fiddling sauce plus value-setting interface, to alwyas know what we're storing in here,
 		// at no extra storage cost!
 	public:
+		ParamValueSnapshotStore() {
+			_value.bare_int_value = 0x0001;
+		}
 		~ParamValueSnapshotStore() {
 			uint64_t v = (intptr_t)_value.bare_int_value;
-			if (v & 0x0001 == 0) {
-				_value.snapshot_ref.reset(nullptr);
+			if ((v & 0x0001) == 0) {
+				delete _value.snapshot_ref;
+				_value.bare_int_value = 0x0001;
 			}
 		}
 	private:
 		union ValueSnapshotVar {
 			uint64_t bare_int_value;
-			std::unique_ptr<HistoryRecordValueSnapshotBase> snapshot_ref;
+			HistoryRecordValueSnapshotBase* snapshot_ref;		// can't use std::unique_ptr here, so a raw direct reference it is...
 		} _value;
 	protected:
 		friend class Param;		// only Param and derivs may write-access this data, so they're friends!
 
+		// for bool, small integers and float:
 		template <typename T>
-			requires requires(T x) {
-			new int[(int)sizeof(std::unique_ptr<char>) - 1 - (int)sizeof(T)];	// fails for any type that costs the same or more than a std::unique pointer
-		}
+			requires is_smaller_than_C_pointer_type<T>
 		void set_value(const T val) {
 			uint64_t v = static_cast<uint64_t>(val);
 			v <<= 1;
@@ -113,13 +116,11 @@ namespace parameters {
 		void set_value(HistoryRecordValueSnapshotBase *val) {
 			uint64_t v = (intptr_t)val;
 			assert((v & 0x0001) == 0);
-			_value.snapshot_ref.reset(val);
+			_value.snapshot_ref = val;
 		}
 
 		template <typename T>
-			requires requires(T x) {
-			new int[(int)sizeof(std::unique_ptr<char>) - 1 - (int)sizeof(T)];	// fails for any type that costs the same or more than a std::unique pointer
-		}
+			requires is_smaller_than_C_pointer_type<T>
 		T value(void) const {
 			uint64_t v = _value.bare_int_value;
 			assert(v & 0x0001);
@@ -127,36 +128,34 @@ namespace parameters {
 			return static_cast<T>(v);
 		}
 		HistoryRecordValueSnapshotBase &value(void) const {
-			return *(_value.snapshot_ref.get());
+			return *_value.snapshot_ref;
 		}
 	};
 
-	void set_snapshot_value(bool v)
 
 	class HistoryRecord;
-
 	using HistoryRecordPtr = HistoryRecord *;
 
 	class HistoryRecord final {
-	private:
+	protected:
 		using cstring = internal::cstring;
 
 		// `title` is an optional bit of info: when no title (or empty title) was provided when the historic snapshot
 		// was created, then that implies we DO NOT have a specific title in mind and merely wish to refer to the
 		// historic snapshot by way of its associated numeric index value.
-		cstring _title;
+		cstring _title{};
 
 	public:
 		std::string_view title(void) const noexcept {
 			return _title.view();
 		}
 
-		access_counts_t access_counts;
+		access_counts_t access_counts{};
 
 		// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
 		// value size & storage requirements.
 		//
-		// The extra indirection through the std::unique_ptr adds a run-time costs to accessing those stored values,
+		// The extra indirection through the deref=pointer adds a run-time costs to accessing those stored values,
 		// but also, **and more importantly**, allows us to collect these HistoryRecordBase instances in any
 		// std::vector, std::stack or similar collector serving as the history stack/storage du jour!
 		// 
@@ -165,7 +164,7 @@ namespace parameters {
 		// methods provided further below.
 		//
 		// EDIT: there's some additional Smart Alec-ing going on here, and it goes something like this:
-		// 1. the overhead cost of the std::unique_ptr + virtual class is at least 2 pointers: 1 unique_ptr + 1 virtual_table (vfptr)
+		// 1. the overhead cost of the deref=pointer + virtual class is at least 2 pointers: 1 unique_ptr + 1 virtual_table (vfptr)
 		// 2. what about those parame types that don't consume a lot for their own internal type?
 		//    Can't those be 'fit' into the spot otherwise taken up by the std::unqiue_ptr in here
 		//    and spare us the hassle of the additional indirect at the same time? --> YES.
@@ -177,7 +176,7 @@ namespace parameters {
 		// Ergo: the base union wrapper below! (It is sufficient, together with the special destructor
 		// bit fiddling sauce plus value-setting interface, to alwyas know what we're storing in here,
 		// at no extra storage cost!
-		ParamValueSnapshotStore value;
+		ParamValueSnapshotStore value{};
 	};
 
 	// This one helps to manage/rewind the history stack to the indicated slot: once you PUSH an event onto
@@ -185,7 +184,7 @@ namespace parameters {
 	// history state *as it was just before you pushed the event*.
 	//
 	// This class "owns" that history state and will REWIND to it once it goes out of scope: this is akin to
-	// std::unique_ptr for pointer management and has the same intent: even when exceptions are used and
+	// deref=pointer for pointer management and has the same intent: even when exceptions are used and
 	// thrown, the C++ stack unwinding mechanism, combined with the proper use of your ParameterHistoryStackMarker
 	// instances, will ensure that the parameter history stack is properly managed and unwound in all
 	// run-time circumstances, whether exceptions were involved or not.
@@ -199,7 +198,7 @@ namespace parameters {
 	// implementations have been provided alongside to prevent all-too-probable programmer mistakes!
 	class ParameterHistoryStackMarker final {
 		Param *param_{nullptr};
-		int index_{-1};				// any NEGATIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
+		int index_{-1};				// any NEGATIVE index signals "do not rewind!", akin to any nullptr for deref=pointer.
 
 	public:
 		ParameterHistoryStackMarker()
