@@ -85,7 +85,7 @@ namespace parameters {
 		owner_.remove(this);
 	}
 
-	const Param::access_counts_t &Param::access_counts() const noexcept {
+	const access_counts_t &Param::access_counts() const noexcept {
 		return access_counts_;
 	}
 
@@ -116,30 +116,6 @@ namespace parameters {
 		return value_str(VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 	}
 
-	Param::string_buffer_view Param::formatted_value_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
-	}
-
-	Param::string_buffer_view Param::raw_value_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_RAW_DATA_4_INSPECT);
-	}
-
-	Param::string_buffer_view Param::formatted_default_value_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY);
-	}
-
-	Param::string_buffer_view Param::raw_default_value_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT);
-	}
-
-	Param::string_buffer_view Param::value_type_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY);
-	}
-
-	Param::string_buffer_view Param::raw_value_type_str(Param::string_buffer_view dst) const {
-		return value_str(dst, VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
-	}
-
 #if 0
 	void Param::operator=(const char *value) {
 		set_value(value);
@@ -148,9 +124,6 @@ namespace parameters {
 		set_value(value);
 	}
 
-	void Param::operator=(string_buffer_view value) {
-		set_value(value);
-	}
 	void Param::operator=(std::string_view value) {
 		set_value(value);
 	}

@@ -331,6 +331,8 @@ namespace parameters {
 
 	using statistics_uint_t = uint16_t;
 
+	using historic_snapshot_index_t = uint_fast16_t;   // we consider a history stack depth of 60K+ *plenty* overkill already. ;-)
+
 	struct ParamArbitraryOtherType {
 		void *data_ptr;
 		size_t data_size;
@@ -415,9 +417,7 @@ namespace parameters {
 
 #else
 
-#define ParamAcceptableValueType   class
-
-#define ParamDerivativeType   typename
+#error "libparameters requires concepts support (C++/20) to operate properly, as designed."
 
 #endif
 
@@ -447,6 +447,14 @@ namespace parameters {
 	template<class T>
 	struct is_parameter_type<T, T>: parameter_type<T> {};
 
+	template <typename T>
+	concept is_smaller_than_C_pointer_type = requires(T x, uint64_t y) {
+		new int[(int)sizeof(void *) - 1 - (int)sizeof(T)];	// fails for any type that costs the *same* or *more* than a standard C pointer
+
+		y = static_cast<uint64_t>(x);		// T must also be castable to/from uint64_t
+		x = static_cast<T>(y);		        // T must also be castable to/from uint64_t
+	};
+
 	// --- END of section setting up various C++ template constraint helpers ---
 
 
@@ -460,6 +468,28 @@ namespace parameters {
 
 	// an (ad-hoc?) collection of ParamsVector instances.
 	class ParamsVectorSet;
+
+	// --------------------------------------------------------------------------------------------------
+
+	// RTTI detection
+#ifndef LIBPARAM_RTTI_ENABLED
+#if defined(__clang__)
+#if __has_feature(cxx_rtti)
+#define LIBPARAM_RTTI_ENABLED 1
+#endif
+#elif defined(__GNUG__)
+#if defined(__GXX_RTTI)
+#define LIBPARAM_RTTI_ENABLED 1
+#endif
+#elif defined(_MSC_VER)
+#if defined(_CPPRTTI)
+#define LIBPARAM_RTTI_ENABLED 1
+#endif
+#endif
+#endif
+#ifndef LIBPARAM_RTTI_ENABLED
+#define LIBPARAM_RTTI_ENABLED 0
+#endif
 
 } // namespace 
 

@@ -140,68 +140,18 @@ namespace parameters {
 	// ----------------------------------------------------------------------------------
 
 	template <>
-	const SampleObjParam::HistoryRecord SampleObjParam::get_current_historic_event(unsigned int event) {
+	HistoryRecord SampleObjParam::get_snapshot(void) const {
 		// TODO
 		return {};
 	}
 
-	// Produce the individual statistics of the history states in the given range.
-	// 
-	// This is a useful utility when you wish to know/report the usage statistics of the historic events
-	// you're about to pop:
-	//
-	//     auto records = get_historic_statistics(index);
-	//     rewind_history_to(index);
-	//     report_on_experiment_XYZ(records, ...);
-	//
-	// The `end_index` historic event is excluded for the reported range: this is congruent with
-	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
-	//
-	// Out of range historic event indexes are clipped to the available range.
 	template <>
-	std::vector<SampleObjParam::HistoryRecord> SampleObjParam::get_historic_statistics(int start_index, int end_index) {
-		// TODO
-		return {};
-	}
-
-	// ===========================================================================================
-
-	template <>
-	Param::string_buffer_view SampleObjParam::value_str(Param::string_buffer_view dst, ValueFetchPurpose purpose) const {
-		// TODO
-		switch (purpose) {
-			case VALSTR_PURPOSE_DATA_4_USE:
-				value_str(VALSTR_PURPOSE_DATA_4_USE);
-
-			case VALSTR_PURPOSE_RAW_DATA_4_INSPECT:
-				raw_value_str();
-
-			case VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY:
-				formatted_value_str();
-
-			case VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT:
-				// TODO
-
-			case VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY:
-				formatted_default_value_str();
-
-			case VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-				raw_value_type_str();
-
-			case VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-				value_type_str();
-
-			default:
-				assert(!"Should never get here!");
-		}
-		return {};
-	}
-
-	template <>
-	bool SampleObjParam::parse_value(Param::string_buffer_view v) {
+	bool SampleObjParam::reset_to_snapshot(const HistoryRecord &data) {
 		// TODO
 		return false;
 	}
+
+	// ===========================================================================================
 
 	template <>
 	bool SampleObjParam::parse_value(std::string_view v) {

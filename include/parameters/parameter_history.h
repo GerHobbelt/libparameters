@@ -60,6 +60,23 @@ namespace parameters {
 		// actual_value
 	};
 
+	// declared and defined elsewhere:
+	//
+	// DESIGN TODO: move this into the Param derivatives: each type should provide its own snapshot derivative!
+	// --> Param<T>::HistoryRecordValueSnapshot
+#if 01
+	template<typename T>
+	class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
+	public:
+		HistoryRecordValueSnapshot(T v): value(v) {}
+		// ...
+		T value;
+	};
+#else
+	template<typename T>
+	class HistoryRecordValueSnapshot;
+#endif
+
 	class ParamValueSnapshotStore {
 		// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
 		// value size & storage requirements.
@@ -89,6 +106,16 @@ namespace parameters {
 		ParamValueSnapshotStore() {
 			_value.bare_int_value = 0x0001;
 		}
+		template <typename T>
+			requires is_smaller_than_C_pointer_type<T>
+		ParamValueSnapshotStore(const T val) {
+			set_value<T>(val);
+		}
+
+		ParamValueSnapshotStore(const HistoryRecordValueSnapshotBase *val) {
+			set_value(val);
+		}
+
 		~ParamValueSnapshotStore() {
 			uint64_t v = (intptr_t)_value.bare_int_value;
 			if ((v & 0x0001) == 0) {
@@ -96,40 +123,120 @@ namespace parameters {
 				_value.bare_int_value = 0x0001;
 			}
 		}
-	private:
+	protected:
 		union ValueSnapshotVar {
 			uint64_t bare_int_value;
-			HistoryRecordValueSnapshotBase* snapshot_ref;		// can't use std::unique_ptr here, so a raw direct reference it is...
+			const HistoryRecordValueSnapshotBase* snapshot_ref;		// can't use std::unique_ptr here, so a raw direct reference it is...
 		} _value;
 	protected:
+	public:
 		friend class Param;		// only Param and derivs may write-access this data, so they're friends!
 
 		// for bool, small integers and float:
 		template <typename T>
-			requires is_smaller_than_C_pointer_type<T>
+			requires (is_smaller_than_C_pointer_type<T> && !std::is_same_v<T, float>)
 		void set_value(const T val) {
 			uint64_t v = static_cast<uint64_t>(val);
 			v <<= 1;
 			v |= 0x0001;
 			_value.bare_int_value = v;
 		}
-		void set_value(HistoryRecordValueSnapshotBase *val) {
+		template <typename T>
+			requires (is_smaller_than_C_pointer_type<T> && std::is_same_v<T, float>)
+		void set_value(const T val) {
+			union {
+				float f;
+				uint32_t i;
+			} t;
+			t.f = val;
+			uint64_t v = t.i;
+			v <<= 1;
+			v |= 0x0001;
+			_value.bare_int_value = v;
+		}
+
+		void set_value(const HistoryRecordValueSnapshotBase *val) {
 			uint64_t v = (intptr_t)val;
 			assert((v & 0x0001) == 0);
 			_value.snapshot_ref = val;
 		}
+		template<typename T>
+			requires (!is_smaller_than_C_pointer_type<T>)
+		void set_value(const HistoryRecordValueSnapshot<T> *val) {
+			set_value(reinterpret_cast<const HistoryRecordValueSnapshotBase *>(val));
+		}
 
 		template <typename T>
-			requires is_smaller_than_C_pointer_type<T>
+			requires (is_smaller_than_C_pointer_type<T> && !std::is_same_v<T, float>)
 		T value(void) const {
 			uint64_t v = _value.bare_int_value;
 			assert(v & 0x0001);
 			v >>= 1;
 			return static_cast<T>(v);
 		}
-		HistoryRecordValueSnapshotBase &value(void) const {
+		template <typename T>
+			requires (is_smaller_than_C_pointer_type<T> && std::is_same_v<T, float>)
+		T value(void) const {
+			uint64_t v = _value.bare_int_value;
+			assert(v & 0x0001);
+			v >>= 1;
+			union {
+				float f;
+				uint32_t i;
+			} t;
+			t.i = v;
+			return t.f;
+		}
+
+		const HistoryRecordValueSnapshotBase &value(void) const {
 			return *_value.snapshot_ref;
 		}
+		template<typename T>
+			requires (!is_smaller_than_C_pointer_type<T>)
+		const HistoryRecordValueSnapshot<T> *value(void) const {
+#if LIBPARAM_RTTI_ENABLED
+			return dynamic_cast<const HistoryRecordValueSnapshot<T> *>(_value.snapshot_ref);
+#else
+			return (const HistoryRecordValueSnapshot<T> *)(_value.snapshot_ref);
+#endif
+		}
+
+	public:
+		// copying this instance is not safe; moving however is A-okay.
+		ParamValueSnapshotStore(const ParamValueSnapshotStore &src) = delete;
+		ParamValueSnapshotStore& operator =(const ParamValueSnapshotStore &src) = delete;
+	};
+
+	template<typename T>
+		requires is_smaller_than_C_pointer_type<T>
+	class TypedParamSmallValueSnapshotStore: public ParamValueSnapshotStore {
+	public:
+		TypedParamSmallValueSnapshotStore(): ParamValueSnapshotStore() {}
+		TypedParamSmallValueSnapshotStore(const T val): ParamValueSnapshotStore(val) {}
+
+	public:
+		void set_value(const T val) {
+			ParamValueSnapshotStore::set_value<T>(val);
+		}
+		T value(void) const {
+			return ParamValueSnapshotStore::value<T>();
+		};
+	};
+
+	template<typename T>
+		requires (!is_smaller_than_C_pointer_type<T>)
+	class TypedParamValueSnapshotStore: public ParamValueSnapshotStore {
+	public:
+		TypedParamValueSnapshotStore(): ParamValueSnapshotStore() {}
+		TypedParamValueSnapshotStore(const HistoryRecordValueSnapshot<T> *val): ParamValueSnapshotStore(val) {}
+
+	public:
+		void set_value(const HistoryRecordValueSnapshot<T> *val) {
+			ParamValueSnapshotStore::set_value<T>(val);
+		}
+		const HistoryRecordValueSnapshot<T> *value(void) const {
+			return ParamValueSnapshotStore::value<T>();
+		};
 	};
 
 
@@ -163,19 +270,8 @@ namespace parameters {
 		// type will have derive its own dedicated subclass and fill/restore from it by way of the virtual
 		// methods provided further below.
 		//
-		// EDIT: there's some additional Smart Alec-ing going on here, and it goes something like this:
-		// 1. the overhead cost of the deref=pointer + virtual class is at least 2 pointers: 1 unique_ptr + 1 virtual_table (vfptr)
-		// 2. what about those parame types that don't consume a lot for their own internal type?
-		//    Can't those be 'fit' into the spot otherwise taken up by the std::unqiue_ptr in here
-		//    and spare us the hassle of the additional indirect at the same time? --> YES.
-		// 3. Oh-kay... given the virtualbase-ness of HistoryRecordValueSnapshotBase, it means we can
-		//    safely assume that class instance will always be pointer-aligned, i.e. 64-bit aligned!
-		//    This hands us the LSBits to fiddle with, so we don't need a 'small-numbers' boolean
-		//    taking up extra space to always be able to decode what's going on in here.
-		// 
-		// Ergo: the base union wrapper below! (It is sufficient, together with the special destructor
-		// bit fiddling sauce plus value-setting interface, to alwyas know what we're storing in here,
-		// at no extra storage cost!
+		// EDIT: there's some additional Smart Alec-ing going on here, see ParamValueSnapshotStore
+		// for more info.
 		ParamValueSnapshotStore value{};
 	};
 
@@ -301,21 +397,6 @@ namespace parameters {
 			reset();
 		}
 	};
-
-	// Push `title` event onto the history stack.
-	// 
-	// Return the index to the previous state, as it was before the *push*,
-	// which MAY be passed to `pop_historic_event()` at the end of the event's codde chunk.
-	int push_historic_event(const std::string &title);
-
-	// Pop one historic event. When the history stack is empty, the operation is a no-op.
-	//
-	// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-	void pop_historic_event(int event = -1);
-
-	void rewind_history_to(int event) {
-		pop_historic_event(event);
-	}
 
 	// -----------------------------------------------------------------------------------------
 

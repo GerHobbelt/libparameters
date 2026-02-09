@@ -11,6 +11,7 @@
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_globals.h>
+#include <parameters/parameter_history.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/fmt-support.h>
@@ -78,7 +79,6 @@ namespace parameters {
 		using ValueType = T;
 
 		//using ParentClassType::Param;
-		using ParentClassType::string_buffer_view;
 		using ParentClassType::formatted_value_str;
 		using ParentClassType::raw_value_str;
 		using ParentClassType::formatted_default_value_str;
@@ -162,7 +162,7 @@ namespace parameters {
 			ValueType value;
 		};
 
-		virtual HistoryRecord get_snapshot(void) override;
+		virtual HistoryRecord get_snapshot(void) const override;
 		virtual bool reset_to_snapshot(const HistoryRecord &data) override;
 
 public:
@@ -178,7 +178,6 @@ public:
 				safe_inc(access_counts_.reading);
 			return event_.on_format_f(*this, T(b_value_), T(b_default_), purpose);
 		}
-		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const override;
 
 		// generic:
 		virtual bool parse_value(const char *v) override
@@ -195,7 +194,6 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool parse_value(string_buffer_view v) override;
 		virtual bool parse_value(std::string_view v) override;
 		using ParentClassType::parse_value;
 

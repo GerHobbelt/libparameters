@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 #include <functional>
-#include <climits>
+#include <limits>
 #include <any>
 #include <span>
 #include <cassert>
@@ -29,6 +29,9 @@
 namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
+
+	class HistoryRecord;
+	using HistoryRecordPtr = HistoryRecord *;
 
 	// Definition of various parameter types.
 
@@ -125,19 +128,6 @@ namespace parameters {
 		// This breaks the reference cycle and is part of the Param cleanup phase when end-of-life has been reached.
 		void release_from_owner();
 
-		// We track Param/Variable setup/changes/usage through this administrative struct.
-		// It helps us to diagnose and report which tesseract Params (Variables) are actually
-		// USED in which program section and in the program as a whole, while we can also 
-		// diagnose which variables have been set up during this session, and by *whom*, as
-		// some Params will have been modified due to others having been set, e.g. `debug_all`.
-		typedef struct access_counts {
-			// the current section's counts
-			statistics_uint_t reading{};
-			statistics_uint_t writing{};   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
-			statistics_uint_t changing{};  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
-			statistics_uint_t faulting{};  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
-		} access_counts_t;
-
 		const access_counts_t &access_counts() const noexcept;
 
 		// Reset the access count statistics in preparation for the next run.
@@ -189,211 +179,42 @@ namespace parameters {
 		// *push* action.
 		//
 
-		// virtual base base serving as the base to derive from in any derived parameter type.
-		// Used for storing/recovering any parameter's actual and default values, as they were at the time of
-		// the snapshot...
-		class HistoryRecordValueSnapshotBase {
-		public:
-			HistoryRecordValueSnapshotBase() = default;
-			virtual ~HistoryRecordValueSnapshotBase() = default;
-
-		protected:
-			// actual_value
-			// default_value
-		};
-
-		class HistoryRecord final {
-		public:
-			// `title` is an optional bit of info: when no title (or empty title) was provided when the historic snapshot
-			// was created, then that implies we DO NOT have a specific title in mind and merely wish to refer to the
-			// historic snapshot by way of its associated numeric index value.
-			//
-			// Wrapping it inside a std::unique_ptr communicates both the ownership of said string and its optionality:
-			// a std::unique_ptr CAN be NULL! This takes much less storage than an std::optional at 48 bytes vs. 8 bytes
-			// for the std::unique_ptr.
-			std::unique_ptr<std::string> title;
-
-			access_counts_t access_counts;
-
-			// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
-			// value size & storage requirements.
-			//
-			// The extra indirection through the std::unique_ptr adds a run-time costs to accessing those stored values,
-			// but also, **and more importantly**, allows us to collect these HistoryRecordBase instances in any
-			// std::vector, std::stack or similar collector serving as the history stack/storage du jour!
-			// 
-			// This is why we defined a HistoryRecordValueSnapshotBase virtual base class above: every parameter
-			// type will have derive its own dedicated subclass and fill/restore from it by way of the virtual
-			// methods provided further below.
-			std::unique_ptr<HistoryRecordValueSnapshotBase> value_snapshot;
-		};
-
-		// This one helps to manage/rewind the history stack to the indicated slot: once you PUSH an event onto
-		// the history stack, you will obtain one ParameterHistoryStackMarker instance, which identifies the
-		// history state *as it was just before you pushed the event*.
-		//
-		// This class "owns" that history state and will REWIND to it once it goes out of scope: this is akin to
-		// std::unique_ptr for pointer management and has the same intent: even when exceptions are used and
-		// thrown, the C++ stack unwinding mechanism, combined with the proper use of your ParameterHistoryStackMarker
-		// instances, will ensure that the parameter history stack is properly managed and unwound in all
-		// run-time circumstances, whether exceptions were involved or not.
-		//
-		// NOTE: since the scope where a parameter history event was PUSHED is not *necessarily* the same scope
-		// where said event will have ultimately *completed* later on, we MUST and DO provide (move-operator based)
-		// means of transferring ownership of the given parameter stack index/marker and its rewind responsibilty.
-		//
-		// Consquently, special care has been taken to provide move operator and ~ constructor implementations,
-		// but this is known as a tough part of C++ programming, so dedicated *copy* operator and ~ constructor
-		// implementations have been provided alongside to prevent all-too-probable programmer mistakes!
-		class ParameterHistoryStackMarker final {
-			Param *param_{nullptr};
-			int index_{-1};				// any NEGATIVE index signals "do not rewind!", akin to any nullptr for std::unique_ptr.
-
-		public:
-			ParameterHistoryStackMarker()
-			{}
-			ParameterHistoryStackMarker(Param &stack, int index) : param_(&stack), index_(index)
-			{}
-
-			~ParameterHistoryStackMarker()
-			{
-				unwind();
-			}
-
-			// copying a marker is prohibited for reasons of single ownership of the marker/index:
-			ParameterHistoryStackMarker &operator =(const ParameterHistoryStackMarker &t) = delete;
-			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &t) = delete;
-			ParameterHistoryStackMarker(const ParameterHistoryStackMarker &t) = delete;
-			ParameterHistoryStackMarker(ParameterHistoryStackMarker &t) = delete;
-
-			// MOVING a marker is allowed and signifies transfer of single ownership of the marker/index:
-			ParameterHistoryStackMarker &operator =(ParameterHistoryStackMarker &&t)
-			{
-				if (this != &t) {
-					assert(param_ == nullptr);
-					assert(index_ < 0);
-					param_ = t.param_;
-					index_ = t.index_;
-					t.param_ = nullptr;
-					t.index_ = -1;
-				}
-				return *this;
-			}
-			ParameterHistoryStackMarker(ParameterHistoryStackMarker &&t)
-			{
-				assert(param_ == nullptr);
-				assert(index_ < 0);
-				param_ = t.param_;
-				index_ = t.index_;
-				t.param_ = nullptr;
-				t.index_ = -1;
-			}
-
-			int get_index() const noexcept
-			{
-				return index_;
-			}
-
-			Param &get_param() const
-			{
-				assert(param_ != nullptr);
-				return *param_;
-			}
-
-			template <class T>
-			auto get_param() const
-				// class T MUST have member functions type() and is_type_of(), or it'll be rejected.
-				// 
-				// SFINAE as per https://stackoverflow.com/questions/257288/how-can-you-check-whether-a-templated-class-has-a-member-function
-				// https://www.geeksforgeeks.org/cpp/check-if-template-class-has-given-member-function-in-cpp/
-				// and https://en.cppreference.com/w/cpp/language/decltype.html
-				-> std::optional<decltype(T().type(), T().is_type_of(T().type()), void(), T()) &>
-			{
-				assert(param_ != nullptr);
-				Param &p = get_param();
-				if (!param_->is_type_of(T().type())) {
-					// we choose NOT to throw an exception when the cast fails at run-time.
-					// This (1) forces us to return a `T*` instead of a `T&` (using a std::optional<T&>
-					// would be a modern option... *consider it done*)
-					return std::nullopt;
-				}
-				auto* t = *reinterpret_cast<T*>(param_);
-				return *t;
-			}
-
-			bool is_param_type(ParamType t) const noexcept
-			{
-				if (param_ != nullptr) {
-					return param_->type() == t;
-				}
-				return false; // ParamType::UNKNOWN_PARAM won't even match itself if passed as an argument (t).;
-			}
-			ParamType get_param_type() const noexcept
-			{
-				if (param_ != nullptr) {
-					return param_->type();
-				}
-				return ParamType::UNKNOWN_PARAM;
-			}
-
-			void reset()
-			{
-				param_ = nullptr;
-				index_ = -1;
-			}
-
-			void unwind()
-			{
-				get_param().rewind_history_to(index_);
-				reset();
-			}
-		};
-
 		// Push `title` event onto the history stack.
 		// 
 		// Return the index to the previous state, as it was before the *push*,
-		// which MAY be passed to `pop_historic_event()` at the end of the event's codde chunk.
-		int push_historic_event(const std::string &title);
-
-		// Push `title` event onto the history stack, if `title` is not already the currently active event.
-		// 
-		// Return the index to the previous state, as it was before the *push*. This allows one to
-		// code simple push_if/pop sequences like these:
+		// which MAY be passed to `pop_historic_event()` at the end of the event's code chunk.
+		//
+		// > NOTE that the returned event index is always larger than zero: a 'zero' history index signifies
+		// > "no history snapshot available" in our API.
+		//
+		// This allows one to code simple push/pop sequences like these:
 		// 
 		//     ... // []
 		//     int a = push_historic_event("a");
 		//     ... // [a]
-		//     int b = push_historic_event_if_not_yet_current("b");
-		//     ... // [a, b]
-		//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
-		//     assert(b2 == b + 1);
-		//     ... // [a, b]
-		//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
+		//     int b = push_historic_event("b");
 		//     ... // [a, b]
 		//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // [a]
 		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // []
 		//     
-		int push_historic_event_if_not_yet_current(const std::string &title);
-
-		int push_historic_event_if_value_has_changed_since();
+		historic_snapshot_index_t push_historic_event(std::string_view title);
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		//
 		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-		void pop_historic_event(int event = -1);
+		void pop_historic_event(historic_snapshot_index_t event = 0);
 
-		void rewind_history_to(int event) {
+		void rewind_history_to(historic_snapshot_index_t event) {
 			pop_historic_event(event);
 		}
 
-		int get_current_historic_event_index() const noexcept;
+		// NOTE: produces the index of the last available historic snapshot.
+		// Returns 0 when there's no history available.
+		historic_snapshot_index_t get_current_historic_event_index(void) const noexcept;
 
-		const HistoryRecord &get_current_historic_event(int event = INT_MAX);
-
-		virtual HistoryRecord get_snapshot(void) = 0;
-		virtual bool reset_to_snapshot(const HistoryRecord &data) = 0;
+		const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const;
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -408,41 +229,21 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
-		std::vector<HistoryRecord> get_historic_statistics(int start_index = 0, int end_index = INT_MAX);
+		std::vector<HistoryRecordPtr> get_historic_statistics(historic_snapshot_index_t start_index = 1, historic_snapshot_index_t end_index = std::numeric_limits<historic_snapshot_index_t>::max());
 
-protected:
-		void clear_history();
+		void clear_history(void);
 
-public:
 		// -----------------------------------------------------------------------------------------
 
-		// `string_buffer_view` is intended for use with fast `Param` class methods which 'serialize'
-		// the selected parameter data into a byte buffer as part of a larger operation (concatenation).
-		//
-		// It is NOT intended for use with Param class methods which are expected to use std::format
-		// under the hood, such as human-readable 'printed' output, as those functions are std::string
-		// based and are not available in an API form where they can write into a pre-existing buffer:
-		// consequently those std::format-based methods will always incur std::string copying overhead,
-		// while `string_buffer_view` is aimed at *minimal-or-zero-copying* cost member functions.
-		//
-		// Note that this is a `char` based type, rather than `char8_t` as one would theoretically
-		// expect for a 'byte buffer' destination: `char` is ubiquitous out there, so the type and
-		// interface should easily mesh with exisiting and new userland code, while I find `char8_t`
-		// is cute but a type-conversion hassle in any old/new codebase. I know I should communicate
-		// *intent* by making it `std::span<char8_t>` but that makes it pretty useless for code
-		// cleanliness and readability out there, in my experience. So `std::span<char>` it is.
-		//
-		// EDIT: on second thought: f*ck it, let's make this `uint8_t` or `char8_t` based anyway!
-		// We also want to communicate that we expect the output to be UTF8? Then it's `char8_t`;
-		// when we intend to write *bytes*, it's gonna be `uint8_t`...
-		//
-		using string_buffer_view = std::span<uint8_t>;
+		virtual HistoryRecord get_snapshot(void) const = 0;
+		virtual bool reset_to_snapshot(const HistoryRecord &data) = 0;
+
+		// -----------------------------------------------------------------------------------------
 
 		// Fetches the (possibly formatted) value of the param as a string; see the ValueFetchPurpose
 		// enum documentation for detailed info which purposes are counted in the access statistics
 		// and which aren't.
 		virtual std::string value_str(ValueFetchPurpose purpose) const = 0;
-		virtual string_buffer_view value_str(string_buffer_view dst, ValueFetchPurpose purpose) const = 0;
 
 		// Fetches the (formatted for print/display) value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -453,7 +254,6 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string formatted_value_str() const;
-		string_buffer_view formatted_value_str(string_buffer_view dst) const;
 
 		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -464,7 +264,6 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string raw_value_str() const;
-		string_buffer_view raw_value_str(string_buffer_view dst) const;
 
 		// Fetches the (formatted for print/display) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -475,7 +274,6 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string formatted_default_value_str() const;
-		string_buffer_view formatted_default_value_str(string_buffer_view dst) const;
 
 		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -486,7 +284,6 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string raw_default_value_str() const;
-		string_buffer_view raw_default_value_str(string_buffer_view dst) const;
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
@@ -494,7 +291,6 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string value_type_str() const;
-		string_buffer_view value_type_str(string_buffer_view dst) const;
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
@@ -502,11 +298,9 @@ public:
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
 		std::string raw_value_type_str() const;
-		string_buffer_view raw_value_type_str(string_buffer_view dst) const;
 
 		// generic:
 		virtual bool parse_value(const char *v) = 0;
-		virtual bool parse_value(string_buffer_view v) = 0;
 		virtual bool parse_value(std::string_view v) = 0;
 		bool parse_value(const std::string &v)
 		{
@@ -525,11 +319,6 @@ public:
 			parse_value(value);
 		}
 		void operator=(const std::string &value)
-		{
-			LIBPRMTR_DBG_HIT();
-			parse_value(value);
-		}
-		void operator=(string_buffer_view value)
 		{
 			LIBPRMTR_DBG_HIT();
 			parse_value(value);
@@ -679,8 +468,6 @@ public:
 		ConcreteParamType::ParamValueContainer value_;
 		ConcreteParamType::ParamValueContainer default_;
 	};
-
-	using ParameterHistoryStackMarker = Param::ParameterHistoryStackMarker;
 
 } // namespace 
 

@@ -39,51 +39,24 @@ namespace parameters {
 
 	// ----------------------------------------------------------------------------------
 
-	int Param::push_historic_event(const std::string &title) {
+	historic_snapshot_index_t Param::push_historic_event(std::string_view title) {
 		// TODO
 		return 0;
 	}
 
-	// Push `title` event onto the history stack, if `title` is not already the currently active event.
-	// 
-	// Return the index to the previous state, as it was before the *push*. This allows one to
-	// code simple push_if/pop sequences like these:
-	// 
-	//     ... // []
-	//     int a = push_historic_event("a");
-	//     ... // [a]
-	//     int b = push_historic_event_if_not_yet_current("b");
-	//     ... // [a, b]
-	//     int b2 = push_historic_event_if_not_yet_current("b"); // will not push another 'b' event!
-	//     assert(b2 == b + 1);
-	//     ... // [a, b]
-	//     pop_historic_event(b2); // does not pop an event as we are already/still at level b2.
-	//     ... // [a, b]
-	//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
-	//     ... // [a]
-	//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
-	//     ... // []
-	//     
-	int Param::push_historic_event_if_not_yet_current(const std::string &title) {
+	void Param::pop_historic_event(historic_snapshot_index_t event) {
+		// TODO
+	}
+
+	historic_snapshot_index_t Param::get_current_historic_event_index(void) const noexcept {
 		// TODO
 		return 0;
 	}
 
-	// Pop one historic event. When the history stack is empty, the operation is a no-op.
-	//
-	// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-	void Param::pop_historic_event(int event) {
+	const HistoryRecord &Param::get_historic_event(historic_snapshot_index_t event) const {
 		// TODO
-	}
-
-	int Param::get_current_historic_event_index() const noexcept {
-		// TODO
-		return 0;
-	}
-
-	const Param::HistoryRecord Param::get_current_historic_event(unsigned int event) {
-		// TODO
-		return {};
+		static HistoryRecord rec{};
+		return rec;
 	}
 
 	// Produce the individual statistics of the history states in the given range.
@@ -99,12 +72,12 @@ namespace parameters {
 	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 	//
 	// Out of range historic event indexes are clipped to the available range.
-	std::vector<Param::HistoryRecord> Param::get_historic_statistics(int start_index, int end_index) {
+	std::vector<HistoryRecordPtr> Param::get_historic_statistics(historic_snapshot_index_t start_index, historic_snapshot_index_t end_index) {
 		// TODO
 		return {};
 	}
 
-	void Param::clear_history() {
+	void Param::clear_history(void) {
 		// TODO
 	}
 

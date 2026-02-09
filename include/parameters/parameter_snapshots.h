@@ -2,6 +2,8 @@
 #ifndef _LIB_PARAMS_SNAPSHOTS_H_
 #define _LIB_PARAMS_SNAPSHOTS_H_
 
+#include <parameters/parameter_class_fundamentals.h>
+
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -34,7 +36,7 @@ namespace parameters {
 		struct datums {
 			Param *param_ref;
 			std::variant<int32_t, bool, double, std::string> value;
-			Param::access_counts_t stats;
+			access_counts_t stats;
 		};
 
 		std::vector<datums> data;
