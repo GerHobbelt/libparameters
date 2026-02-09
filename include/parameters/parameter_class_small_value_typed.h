@@ -158,8 +158,21 @@ namespace parameters {
 		// *push* action.
 		//
 
-		struct HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
-			ValueType value;
+		class TypedParamValueSnapshotStore: public ParamValueSnapshotStore {
+		public:
+			TypedParamValueSnapshotStore() = delete;
+			TypedParamValueSnapshotStore(const ValueType val): ParamValueSnapshotStore(val) {}
+
+			friend class RTP;
+
+		protected:
+			void set_value(const ValueType val) {
+				ParamValueSnapshotStore::set_value<ValueType>(val);
+			}
+		public:
+			ValueType value(void) const {
+				return ParamValueSnapshotStore::value<ValueType>();
+			};
 		};
 
 		virtual HistoryRecord get_snapshot(void) const override;

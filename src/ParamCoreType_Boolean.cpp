@@ -194,6 +194,32 @@ namespace parameters {
 		};
 	}
 
+	// ----------------------------------------------------------------------------------
+
+	template <>
+	HistoryRecord BoolParam::get_snapshot(void) const {
+		return {nullptr, access_counts(), TypedParamValueSnapshotStore(ValueType(b_value_))};
+	}
+
+	template <>
+	bool BoolParam::reset_to_snapshot(const HistoryRecord &data) {
+		// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
+		(void)data.access_counts;
+
+		auto& dv = data.value;
+		const TypedParamValueSnapshotStore &src = static_cast<const TypedParamValueSnapshotStore &>(data.value);
+#if 0
+		set_raw_value(src.value);
+#else
+		LIBPRMTR_DBG_HIT();
+		reset_fault();
+
+		ValueType v = src.value();
+		b_value_ = v;
+#endif
+		return true;
+	}
+
 
 
 #include <parameters/sourceref_defend.h>

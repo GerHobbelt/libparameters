@@ -222,7 +222,7 @@ namespace parameters {
 
 	public:
 		// copying this instance is not safe; moving however is A-okay.
-		ParamValueSnapshotStore(const ParamValueSnapshotStore &src) = delete;
+		//ParamValueSnapshotStore(const ParamValueSnapshotStore &src) = delete;
 		ParamValueSnapshotStore& operator =(const ParamValueSnapshotStore &src) = delete;
 	};
 
@@ -292,6 +292,14 @@ namespace parameters {
 		cstring _title{};
 
 	public:
+		HistoryRecord() = default;
+		HistoryRecord(std::string_view title_arg, access_counts_t access_counts_arg, const ParamValueSnapshotStore &value_arg)
+			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
+		{}
+		HistoryRecord(const char *title_arg, access_counts_t access_counts_arg, const ParamValueSnapshotStore &value_arg)
+			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
+		{}
+
 		std::string_view title(void) const noexcept {
 			return _title.view();
 		}
