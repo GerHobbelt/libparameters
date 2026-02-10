@@ -39,7 +39,7 @@ All in all, think of it, maybe, as ([Abseil](https://abseil.io/docs/cpp/guides/f
 
 ## Design goals
 
-- should act like the 'native C++ types' themselves, as much as possible. E.g. an 'int' type parameter should behave like it's just an `int parameter;` in your code. Which means we want them to be kind of 'invisble' where used as part of the software codebase.
+- should act like the 'native C++ types' themselves, as much as possible. E.g. an 'int' type parameter should behave like it's just an `int parameter;` in your code. Which means we want them to be kind of 'invisble' where used as part of your software codebase.
   - this also aids when *retrofitting* `libparameters` into an existing codebase; `tesseract` being a prime example of that.
 - READ access should be as fast as possible, mimicking the 'native C++ type' it encapsulates as much as possible.
 - while a *parameter* may come with quite a bit of metadata attached, strive to have the core encapsulation type have *low storage overhead costs* so that multiple parameters, bunched together somewhere in your codebase, are still mostly *CPU cache friendly* as much as the 'native types' they encapsulate.
@@ -55,6 +55,7 @@ All in all, think of it, maybe, as ([Abseil](https://abseil.io/docs/cpp/guides/f
   - `std::vector` of *all the above*.
 	- aye, we don't do `std::list` or the other STL nephews: `std::vector` is the ubiquitous one for keeping *series* around and if your idea of a *parameter* is a *series*, well, it's bound to be a `std::vector` some day!
 - just because we happen to *like* that one: add some [CLI11](https://github.com/CLIUtils/CLI11) facilities, so we can quickly and easily add a bunch of declared parameters to any of our CLI. Plus maybe a classic UNIX `getopt` demo, perhaps, for old times' sake?
+- provide extensive [`std::format`](https://en.cppreference.com/w/cpp/utility/format/format.html) / {fmt} parameter value & metadata formatting support: each application & software base will have their specific formatting and serialization needs, after all.
 - as mentioned above but to emphasize:
   + minimal byte size cost around the 'ecapsulated native type', at least where READ ACCESS is involved: we expect multiple parameters to be declared together and *used* together in system components, so this is our attempt to not throw CPU L1 cache out the window by obliterating it through having large parameter object instances: get the least-frequently and/or *class-generic* metadata out of the way so we have *lean parameter objects*.[^2]
   + allow for *augmentation* of any and all WRITE ACCESS operations[^3]; consequently this requires providing a few 'handlers' as part of the parameter metadata and having decided to mostly store that *out of the weay*, we're facing a one or two additional indirections per access, making WRITE ACCESS a bit slower than you'd expect from the encapsulated native type itself. *Alas.*
