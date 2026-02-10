@@ -206,10 +206,9 @@ namespace parameters {
 		// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
 		(void)data.access_counts;
 
-		auto& dv = data.value;
 		const TypedParamValueSnapshotStore &src = static_cast<const TypedParamValueSnapshotStore &>(data.value);
 #if 0
-		set_raw_value(src.value);
+		set_raw_value(src.value());
 #else
 		LIBPRMTR_DBG_HIT();
 		reset_fault();
@@ -220,6 +219,7 @@ namespace parameters {
 		return true;
 	}
 
+	// ----------------------------------------------------------------------------------
 
 
 #include <parameters/sourceref_defend.h>
