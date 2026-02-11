@@ -16,7 +16,8 @@
 #include <parameters/parameter_class_assistant.h>
 #include <parameters/parameter_surplus_sets.h>
 #include <parameters/parameter_set_instances.h>
-#include <parameters/parameter_history.h>
+#include <parameters/parameter_history_record.h>
+#include <parameters/parameter_history_store.h>
 #include <parameters/utilities.h>
 #include <parameters/configreader.h>
 #include <parameters/reportwriter.h>

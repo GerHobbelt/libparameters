@@ -183,6 +183,7 @@ namespace parameters {
 		return {
 				.on_modify_f = StringSetParam_ParamOnModifyFunction,
 				.on_parse_f = StringSetParam_ParamOnParseFunction,
+				// TODO: .on_vec_parse_f
 				.on_format_f = StringSetParam_ParamOnFormatFunction
 		};
 	}

@@ -10,7 +10,8 @@
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_globals.h>
-#include <parameters/parameter_history.h>
+#include <parameters/parameter_history_record.h>
+#include <parameters/parameter_access_metrics.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/impl/internal_cstring.h>
@@ -248,7 +249,6 @@ namespace parameters {
 
 		void clear_history(void) {
 			// TODO
-			return {};
 		}
 
 		// -----------------------------------------------------------------------------------------

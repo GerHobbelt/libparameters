@@ -1,7 +1,7 @@
 
 #pragma once
 
-#if !defined(BUILD_MONOLITHIC)
+#if !defined(BUILD_MONOLITHIC) || 01
 
 #include <fmt/format.h>       // for fmt
 

@@ -106,6 +106,7 @@ namespace parameters {
 		return param;
 	}
 
+
 #if 01
 	// if we give these the same add() interface, we'll get a confused compiler:
 	//     error C2668: 'parameters::SurplusParamsVector::add': ambiguous call to overloaded function
@@ -182,7 +183,12 @@ namespace parameters {
 	}
 #endif
 
-
+	Result<Param> SurplusParamsVector::add(ParamType type, const std::string &value, std::string_view name, std::string_view comment, ParamState state) {
+		throw std::exception("not supported");
+	}
+	Result<Param> SurplusParamsVector::add(ParamType type, const char *value, std::string_view name, std::string_view comment, ParamState state) {
+		throw std::exception("not supported");
+	}
 
 	void SurplusParamsVector::add(ParamPtr param_ref) {
 		ParamsVector::add(param_ref);

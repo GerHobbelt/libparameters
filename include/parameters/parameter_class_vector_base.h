@@ -49,6 +49,7 @@ namespace parameters {
 	public:
 		// forward declaration for use by the protected constructor, et al.
 		struct TheEventHandlers;
+		using AssistantType = Assistant;
 
 		using ClassPtr = RTP *;
 

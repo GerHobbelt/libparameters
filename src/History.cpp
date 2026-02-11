@@ -39,6 +39,8 @@ namespace parameters {
 
 	// ----------------------------------------------------------------------------------
 
+#if 0
+
 	historic_snapshot_index_t Param::push_historic_event(std::string_view title) {
 		// TODO
 		return 0;
@@ -81,10 +83,9 @@ namespace parameters {
 		// TODO
 	}
 
+#endif
+
 	// ===========================================================================================
-
-
-
 
 } // namespace tesseract
 

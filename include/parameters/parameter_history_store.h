@@ -4,18 +4,21 @@
  * UTF8 detect helper statement: «bloody MSVC»
 */
 
-#ifndef _LIB_PARAMS_HISTORY_H_
-#define _LIB_PARAMS_HISTORY_H_
+#ifndef _LIB_PARAMS_HISTORY_STORE_H_
+#define _LIB_PARAMS_HISTORY_STORE_H_
 
 #include <parameters/parameter_class_fundamentals.h>
+#include <parameters/parameter_history_record.h>
+#include <parameters/parameter_access_metrics.h>
+#include <parameters/parameter_class_base.h>
 
 #include <cstdint>
 #include <memory>
 #include <concepts>
+#include <any>
 
 namespace parameters {
 
-	class Param;
 	class ParamsVector;
 
 	// History
@@ -50,37 +53,6 @@ namespace parameters {
 	// recorded by the caller and used later on for rewinding to the Param state as it was just before the
 	// *push* action.
 	//
-
-	// virtual base base serving as the base to derive from in any derived parameter type.
-	// Used for storing/recovering any parameter's actual and default values, as they were at the time of
-	// the snapshot...
-	class HistoryRecordValueSnapshotBase {
-	public:
-		HistoryRecordValueSnapshotBase() = default;
-		virtual ~HistoryRecordValueSnapshotBase() = default;
-
-	protected:
-		// actual_value
-	};
-
-	// declared and defined elsewhere:
-	//
-	// DESIGN TODO: move this into the Param derivatives: each type should provide its own snapshot derivative!
-	// --> Param<T>::HistoryRecordValueSnapshot
-#if 01
-	template<typename T>
-	class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
-	public:
-		using ValueType = T;
-
-		HistoryRecordValueSnapshot(const T &v): value(v) {}
-		// ...
-		T value;
-	};
-#else
-	template<typename T>
-	class HistoryRecordValueSnapshot;
-#endif
 
 	// This base class provides all the interfacing you need, using function templates, etc.
 	// We use template specializations of the derived type (TypedParamValueSnapshotStore) to
@@ -278,49 +250,6 @@ namespace parameters {
 	};
 
 
-
-	class HistoryRecord;
-	using HistoryRecordPtr = HistoryRecord *;
-
-	class HistoryRecord final {
-	protected:
-		using cstring = internal::cstring;
-
-		// `title` is an optional bit of info: when no title (or empty title) was provided when the historic snapshot
-		// was created, then that implies we DO NOT have a specific title in mind and merely wish to refer to the
-		// historic snapshot by way of its associated numeric index value.
-		cstring _title{};
-
-	public:
-		HistoryRecord() = default;
-		HistoryRecord(std::string_view title_arg, access_counts_t access_counts_arg, const ParamValueSnapshotStore &value_arg)
-			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
-		{}
-		HistoryRecord(const char *title_arg, access_counts_t access_counts_arg, const ParamValueSnapshotStore &value_arg)
-			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
-		{}
-
-		std::string_view title(void) const noexcept {
-			return _title.view();
-		}
-
-		access_counts_t access_counts{};
-
-		// This is the bit that's highly dependent on the actual parameter TYPE: each type will have its own
-		// value size & storage requirements.
-		//
-		// The extra indirection through the deref=pointer adds a run-time costs to accessing those stored values,
-		// but also, **and more importantly**, allows us to collect these HistoryRecordBase instances in any
-		// std::vector, std::stack or similar collector serving as the history stack/storage du jour!
-		// 
-		// This is why we defined a HistoryRecordValueSnapshotBase virtual base class above: every parameter
-		// type will have derive its own dedicated subclass and fill/restore from it by way of the virtual
-		// methods provided further below.
-		//
-		// EDIT: there's some additional Smart Alec-ing going on here, see ParamValueSnapshotStore
-		// for more info.
-		ParamValueSnapshotStore value{};
-	};
 
 	// This one helps to manage/rewind the history stack to the indicated slot: once you PUSH an event onto
 	// the history stack, you will obtain one ParameterHistoryStackMarker instance, which identifies the

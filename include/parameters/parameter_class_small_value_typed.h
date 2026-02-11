@@ -11,7 +11,9 @@
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
 #include <parameters/parameter_globals.h>
-#include <parameters/parameter_history.h>
+#include <parameters/parameter_history_record.h>
+#include <parameters/parameter_history_store.h>
+#include <parameters/parameter_access_metrics.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/impl/internal_cstring.h>
@@ -184,7 +186,7 @@ namespace parameters {
 			// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
 			(void)data.access_counts;
 
-			const TypedParamValueSnapshotStore &src = static_cast<const TypedParamValueSnapshotStore &>(data.value);
+			const TypedParamValueSnapshotStore &src = std::any_cast<const TypedParamValueSnapshotStore &>(data.value);
 #if 0
 			set_raw_value(src.value());
 #else
@@ -559,7 +561,7 @@ public:
 		//using value_ = Param::b_value_;
 		//using default_ = Param::b_default_;
 
-		std::unqiue_ptr<std::vector<HistoryRecord>> history_;
+		std::unique_ptr<std::vector<HistoryRecord>> history_;
 
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};

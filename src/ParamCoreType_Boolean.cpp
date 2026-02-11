@@ -190,6 +190,25 @@ namespace parameters {
 
 	// ----------------------------------------------------------------------------------
 
+#if 0
+
+	// the global 'Param<T>::Assistant' instance provider
+	static BoolParam::AssistantType boolobj_assistant{};
+
+	template <>
+	BoolParam::AssistantType &BoolParam::get_assistant() {
+		return boolobj_assistant;
+	}
+
+	template <>
+	const BoolParam::AssistantType &BoolParam::cget_assistant() {
+		return boolobj_assistant;
+	}
+
+#endif
+
+	// ----------------------------------------------------------------------------------
+
 #include <parameters/sourceref_defend.h>
 
 } // namespace tesseract
