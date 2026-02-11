@@ -11,8 +11,10 @@
 #include <functional>
 #include <format>
 
+// do we use {fmt} library?
+#if defined(FMT_VERSION)
 
-#define DECL_FMT_FORMAT_PARAMENUMTYPE(Type)                                                  \
+#define DECL_FMT_FORMAT_PARAMENUMTYPE_4_FMT(Type)                                            \
                                                                                              \
 } /* close current namespace parameters */                                                   \
                                                                                              \
@@ -22,18 +24,19 @@ namespace fmt {                                                                 
   struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
     /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
-    auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out());       \
-  };                                                                                         \
+	using formatter<std::string_view>::format;												 \
+																							 \
+    auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out()) {      \
+		auto out = ctx.out();                                                                \
+		out = std::format_to(out, "[");                                                      \
+		ctx.advance_to(out);                                                                 \
                                                                                              \
-}                                                                                            \
+		auto c_as_str = parameters::format_as(c);											 \
+		out = format(c_as_str, ctx);			                              		         \
+		ctx.advance_to(out);                                                                 \
                                                                                              \
-namespace std {                                                                              \
-                                                                                             \
-  template <>                                                                                \
-  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
-    /* parse is inherited from formatter<string_view>. */                                    \
-                                                                                             \
-    auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out());       \
+		return std::format_to(out, "]");                                                     \
+	}																						 \
   };                                                                                         \
                                                                                              \
 }                                                                                            \
@@ -41,35 +44,121 @@ namespace std {                                                                 
 namespace parameters {                                                                       \
   /* re-open namepsace parameters */
 
+#else
+
+#define DECL_FMT_FORMAT_PARAMENUMTYPE_4_FMT(Type)               /**/
+
+#endif
+
+// and the one for std::format
+#define DECL_FMT_FORMAT_PARAMENUMTYPE_4_STD_FORMAT(Type)                                     \
+                                                                                             \
+} /* close current namespace parameters */                                                   \
+                                                                                             \
+namespace std {                                                                              \
+                                                                                             \
+  template <>                                                                                \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
+    /* parse is inherited from formatter<string_view>. */                                    \
+                                                                                             \
+	using formatter<std::string_view>::format;												 \
+																							 \
+    auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out()) {      \
+		auto out = ctx.out();                                                                \
+		out = std::format_to(out, "[");                                                      \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		auto c_as_str = parameters::format_as(c);											 \
+		out = format(c_as_str, ctx);			                              		         \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		return std::format_to(out, "]");                                                     \
+	}                                                                                        \
+  };                                                                                         \
+                                                                                             \
+}                                                                                            \
+                                                                                             \
+namespace parameters {                                                                       \
+  /* re-open namepsace parameters */
+
+#define DECL_FMT_FORMAT_PARAMENUMTYPE(Type)													 \
+	DECL_FMT_FORMAT_PARAMENUMTYPE_4_STD_FORMAT(Type)	                                     \
+	DECL_FMT_FORMAT_PARAMENUMTYPE_4_FMT(Type)
+
+
+
+// do we use {fmt} library?
+#if defined(FMT_VERSION)
+
+#define DECL_FMT_FORMAT_PARAMOBJTYPE_4_FMT(Type)                                             \
+                                                                                             \
+} /* close current namespace parameters */                                                   \
+                                                                                             \
+namespace fmt {                                                                              \
+                                                                                             \
+  template <>                                                                                \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
+    /* parse is inherited from formatter<string_view>. */                                    \
+                                                                                             \
+	using formatter<std::string_view>::format;												 \
+																							 \
+    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out()) {        \
+		auto out = ctx.out();                                                                \
+		out = std::format_to(out, "[");                                                      \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		auto c_as_str = c.format_param_as();	       										 \
+		out = format(c_as_str, ctx);			                              		         \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		return std::format_to(out, "]");                                                     \
+    }                                                                                        \
+  };                                                                                         \
+                                                                                             \
+}                                                                                            \
+                                                                                             \
+namespace parameters {                                                                       \
+  /* re-open namepsace parameters */
+
+#else
+
+#define DECL_FMT_FORMAT_PARAMOBJTYPE_4_FMT(Type)                                                 /**/
+                                                                                             
+#endif
+
+#define DECL_FMT_FORMAT_PARAMOBJTYPE_4_STD_FORMAT(Type)                                      \
+                                                                                             \
+} /* close current namespace parameters */                                                   \
+                                                                                             \
+namespace std {                                                                              \
+                                                                                             \
+  template <>                                                                                \
+  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
+    /* parse is inherited from formatter<string_view>. */                                    \
+                                                                                             \
+	using formatter<std::string_view>::format;												 \
+																							 \
+    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out()) {        \
+		auto out = ctx.out();                                                                \
+		out = std::format_to(out, "[");                                                      \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		auto c_as_str = c.format_param_as();	       										 \
+		out = format(c_as_str, ctx);			                              		         \
+		ctx.advance_to(out);                                                                 \
+                                                                                             \
+		return std::format_to(out, "]");                                                     \
+    }                                                                                        \
+  };                                                                                         \
+                                                                                             \
+}                                                                                            \
+                                                                                             \
+namespace parameters {                                                                       \
+  /* re-open namepsace parameters */
 
 #define DECL_FMT_FORMAT_PARAMOBJTYPE(Type)                                                   \
-                                                                                             \
-} /* close current namespace parameters */                                                   \
-                                                                                             \
-namespace fmt {                                                                              \
-                                                                                             \
-  template <>                                                                                \
-  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
-    /* parse is inherited from formatter<string_view>. */                                    \
-                                                                                             \
-    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out());        \
-  };                                                                                         \
-                                                                                             \
-}                                                                                            \
-                                                                                             \
-namespace std {                                                                              \
-                                                                                             \
-  template <>                                                                                \
-  struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
-    /* parse is inherited from formatter<string_view>. */                                    \
-                                                                                             \
-    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out());        \
-  };                                                                                         \
-                                                                                             \
-}                                                                                            \
-                                                                                             \
-namespace parameters {                                                                       \
-  /* re-open namepsace parameters */
+	DECL_FMT_FORMAT_PARAMOBJTYPE_4_STD_FORMAT(Type)                                          \
+	DECL_FMT_FORMAT_PARAMOBJTYPE_4_FMT(Type)
 
 
 #endif 

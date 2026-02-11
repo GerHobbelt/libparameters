@@ -22,11 +22,6 @@ namespace parameters {
 		return;
 	}
 
-	void StringSetParam_ParamOnValidateFunction(StringSetParam &target, const std::vector<std::string> &old_value, std::vector<std::string> &new_value, const std::vector<std::string> &default_value) {
-		// nothing to do
-		return;
-	}
-
 	void StringSetParam_ParamOnParseFunction(StringSetParam &target, std::vector<std::string> &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const BasicVectorParamParseAssistant &assistant = target.get_assistant();
 
@@ -187,7 +182,6 @@ namespace parameters {
 	const StringSetParam::TheEventHandlers StringSetParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = StringSetParam_ParamOnModifyFunction,
-				.on_validate_f = StringSetParam_ParamOnValidateFunction,
 				.on_parse_f = StringSetParam_ParamOnParseFunction,
 				.on_format_f = StringSetParam_ParamOnFormatFunction
 		};

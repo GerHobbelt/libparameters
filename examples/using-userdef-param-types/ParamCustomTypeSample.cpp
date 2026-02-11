@@ -81,10 +81,6 @@ namespace {
 		// dummy
 	}
 
-	void SampleObj_ParamOnValidateFunction(SampleObjParam &target, const SampleObjType &old_value, SampleObjType &new_value, const SampleObjType &default_value) {
-		// dummy
-	}
-
 	void SampleObj_ParamOnParseFunction(SampleObjParam &target, SampleObjType &new_value, const std::string &source_value_str, unsigned int &pos) {
 		// dummy
 	}
@@ -118,7 +114,6 @@ namespace parameters {
 	const SampleObjParam::TheEventHandlers SampleObjParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = SampleObj_ParamOnModifyFunction,
-				.on_validate_f = SampleObj_ParamOnValidateFunction,
 				.on_parse_f = SampleObj_ParamOnParseFunction,
 				.on_format_f = SampleObj_ParamOnFormatFunction
 		};

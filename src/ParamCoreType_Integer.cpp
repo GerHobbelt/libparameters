@@ -34,16 +34,6 @@ namespace parameters {
 		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
 		typename = std::enable_if_t<std::is_integral_v<VT>>
 	>
-	void IntParam_ParamOnValidateFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
-		// nothing to do
-		return;
-	}
-
-	template <typename T,
-		typename VT = T::ValueType,
-		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
-		typename = std::enable_if_t<std::is_integral_v<VT>>
-	>
 	void IntParam_ParamOnParseFunction(T &target, VT &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const char *vs = source_value_str.c_str();
 		char *endptr = nullptr;
@@ -221,7 +211,6 @@ namespace parameters {
 	const IntParam::TheEventHandlers IntParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<IntParam>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<IntParam>,
 				.on_parse_f = IntParam_ParamOnParseFunction<IntParam>,
 				.on_format_f = IntParam_ParamOnFormatFunction<IntParam>
 		};
@@ -231,7 +220,6 @@ namespace parameters {
 	const Int8Param::TheEventHandlers Int8Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<Int8Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<Int8Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<Int8Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<Int8Param>
 		};
@@ -241,7 +229,6 @@ namespace parameters {
 	const Int16Param::TheEventHandlers Int16Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<Int16Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<Int16Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<Int16Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<Int16Param>
 		};
@@ -251,7 +238,6 @@ namespace parameters {
 	const Int32Param::TheEventHandlers Int32Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<Int32Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<Int32Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<Int32Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<Int32Param>
 		};
@@ -261,7 +247,6 @@ namespace parameters {
 	const Int64Param::TheEventHandlers Int64Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<Int64Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<Int64Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<Int64Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<Int64Param>
 		};
@@ -271,7 +256,6 @@ namespace parameters {
 	const UInt8Param::TheEventHandlers UInt8Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<UInt8Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<UInt8Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<UInt8Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<UInt8Param>
 		};
@@ -281,7 +265,6 @@ namespace parameters {
 	const UInt16Param::TheEventHandlers UInt16Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<UInt16Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<UInt16Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<UInt16Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<UInt16Param>
 		};
@@ -291,7 +274,6 @@ namespace parameters {
 	const UInt32Param::TheEventHandlers UInt32Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<UInt32Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<UInt32Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<UInt32Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<UInt32Param>
 		};
@@ -301,7 +283,6 @@ namespace parameters {
 	const UInt64Param::TheEventHandlers UInt64Param::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntParam_ParamOnModifyFunction<UInt64Param>,
-				.on_validate_f = IntParam_ParamOnValidateFunction<UInt64Param>,
 				.on_parse_f = IntParam_ParamOnParseFunction<UInt64Param>,
 				.on_format_f = IntParam_ParamOnFormatFunction<UInt64Param>
 		};

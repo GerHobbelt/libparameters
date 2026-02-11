@@ -55,7 +55,7 @@ namespace parameters {
 		static constexpr const ParamType TypeId = ClassTypeId;
 
 	protected:
-		VectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
+		VectorTypedParam(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
@@ -82,14 +82,17 @@ namespace parameters {
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
 
-		// Return when validation action passed and modify/write may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this validation handler. The validation handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnValidateCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
-
 		// Return when the parse action (parsing `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
 		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content.
 		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
 		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnParseCFunction(RTP &target, VecT &new_value, const std::string &source_value_str, unsigned int &pos);
+
+		// Return when the parse action (parsing every `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
+		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content of item `idx`.
+		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
+		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
+		typedef void ParamOnVectorParseCFunction(RTP &target, VecT &new_value, const std::vector<std::string_view> &source_value_str, unsigned int &pos, unsigned int &idx);
 
 		// Return the formatted string value, depending on the formatting purpose. The format handler is not supposed to modify any read/write/modify access accounting data.
 		// This formatting action is supposed to always succeed or fail fatally (e.g. out of heap memory) by throwing an exception.
@@ -97,14 +100,14 @@ namespace parameters {
 		typedef std::string ParamOnFormatCFunction(const RTP &source, const VecT &value, const VecT& default_value, ValueFetchPurpose purpose);
 
 		using ParamOnModifyFunction = ParamOnModifyCFunction;
-		using ParamOnValidateFunction = ParamOnValidateCFunction;
 		using ParamOnParseFunction = ParamOnParseCFunction;
+		using ParamOnVectorParseFunction = ParamOnVectorParseCFunction;
 		using ParamOnFormatFunction = ParamOnFormatCFunction;
 
 		struct TheEventHandlers {
 			ParamOnModifyFunction* on_modify_f{nullptr};
-			ParamOnValidateFunction* on_validate_f{nullptr};
 			ParamOnParseFunction* on_parse_f{nullptr};
+			ParamOnVectorParseFunction* on_vec_parse_f{nullptr};
 			ParamOnFormatFunction* on_format_f{nullptr};
 		};
 
@@ -157,8 +160,16 @@ namespace parameters {
 			ValueType value;
 		};
 
-		virtual HistoryRecord get_snapshot(void) const override;
-		virtual bool reset_to_snapshot(const HistoryRecord &data) override;
+		// -----------------------------------------------------------------------------------------
+
+		virtual HistoryRecord get_snapshot(void) const override {
+			// TODO
+			return {};
+		}
+		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
+			// TODO
+			return false;
+		}
 
 public:
 		// -----------------------------------------------------------------------------------------
@@ -181,11 +192,11 @@ public:
 		}
 
 		// generic:
-		virtual bool parse_value(const char *v) override
+		virtual bool parse_value(std::string_view v) override
 		{
 			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
-			std::string vs(v == nullptr ? "" : v);
+			std::string vs(v);
 			VecT vv;
 			reset_fault();
 			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
@@ -195,99 +206,15 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool parse_value(std::string_view v) override;
 		using ParentClassType::parse_value;
-		virtual bool parse_value(const std::vector<const char *> &va)
+		virtual bool parse_vec_value(const std::vector<std::string_view> &vs)
 		{
 			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				auto v = va[pos];
-				std::string vs(v == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(const std::vector<std::string_view> &va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				auto v = va[pos];
-				std::string vs(v.data() == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(const std::vector<std::string> &va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				std::string vs = va[pos];
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<const char *> va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
+			unsigned int idx = 0;
 			unsigned int pos = 0;
-			for (const char * v : va) {
-				std::string vs(v == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<std::string_view> va)
-		{
-			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
-			unsigned int pos = 0;
-			for (std::string_view v : va) {
-				std::string vs(v.data() == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<std::string> va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			unsigned int pos = 0;
-			for (std::string vs : va) {
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
+			event_.on_vec_parse_f(*this, vv, vs, pos, idx); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				return set_raw_value(vv);
@@ -327,28 +254,28 @@ public:
 		MK_CONSTRUCTORS(VectorTypedParam, template<bool dummy = true>, const char *)
 		MK_CONSTRUCTORS(VectorTypedParam, template<bool dummy = true>, VecT *)
 
-		VectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		VectorTypedParam(const initializer_list &value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
 			value_ = VecT(value);
 			default_ = value_;
 		}
-		VectorTypedParam(nullptr_t, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		VectorTypedParam(nullptr_t, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
 			value_ = {};
 			default_ = {};
 		}
-		VectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		VectorTypedParam(const VecT &value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
 			value_ = value;
 			default_ = value;
 		}
-		VectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		VectorTypedParam(const char *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -367,7 +294,7 @@ public:
 				default_ = vv;
 			}
 		}
-		VectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		VectorTypedParam(VecT *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: VectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -433,7 +360,13 @@ public:
 				if (res.size() < 1)
 					return false;
 				//this->reset_fault();
-				return this->parse_value(res);
+				size_t len = res.size();
+				// convert vector<string> to vector<string_view>:
+				std::vector<std::string_view> vs(len);
+				for (const auto& elem : res) {
+					vs.push_back(elem);
+				}
+				return this->parse_vec_value(vs);
 				//return !this->fault();
 			};
 		}
@@ -487,22 +420,17 @@ public:
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-			event_.on_validate_f(*this, value_, value, default_);
-			if (!has_faulted()) {
-				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-				if (value != value_) {
-					event_.on_modify_f(*this, value_, value, default_);
-					if (!has_faulted()) {
-						if (value != value_) {
-							safe_inc(access_counts_.changing);
-							value_ = value;
+			if (value != value_) {
+				event_.on_modify_f(*this, value_, value, default_);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
 
-							state_.set_to_non_default_value = (value != default_);
-						}
-
-						state_.set = true;
+						state_.set_to_non_default_value = (value != default_);
 					}
+
+					state_.set = true;
 				}
 			}
 			// any signaled fault will be visible outside...
@@ -523,22 +451,17 @@ public:
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-			event_.on_validate_f(*this, value_, value, default_);
-			if (!has_faulted()) {
-				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-				if (value != value_) {
-					event_.on_modify_f(*this, value_, value, default_);
-					if (!has_faulted()) {
-						if (value != value_) {
-							safe_inc(access_counts_.changing);
-							value_ = value;
+			if (value != value_) {
+				event_.on_modify_f(*this, value_, value, default_);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
 
-							state_.set_to_non_default_value = (value != default_);
-						}
-
-						state_.set = true;
+						state_.set_to_non_default_value = (value != default_);
 					}
+
+					state_.set = true;
 				}
 			}
 			// any signaled fault will be visible outside...
@@ -730,18 +653,6 @@ public:
 		void clear_on_modify_handler()
 		{
 			event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
-		}
-		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f)
-		{
-			RTP::ParamOnValidateFunction* rv = event_.on_validate_f;
-			if (!on_validate_f)
-				on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-			event_.on_validate_f = on_validate_f;
-			return rv;
-		}
-		void clear_on_validate_handler()
-		{
-			event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 		}
 		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f)
 		{

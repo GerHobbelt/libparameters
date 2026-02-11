@@ -24,5 +24,4 @@
 #include <parameters/parameter_class_assistant.h>
 
 #include <parameters/parameter_class_shorthand.h>
-#include <parameters/parameter_class_shorthand_fmt_helpers.h>
 

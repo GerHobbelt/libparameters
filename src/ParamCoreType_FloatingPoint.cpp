@@ -34,16 +34,6 @@ namespace parameters {
 		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
 		typename = std::enable_if_t<std::is_floating_point_v<VT>>
 	>
-	void DoubleParam_ParamOnValidateFunction(T &target, const VT old_value, VT &new_value, const VT default_value) {
-		// nothing to do
-		return;
-	}
-
-	template <typename T,
-		typename VT = T::ValueType,
-		typename = std::enable_if_t<std::is_base_of<Param, T>::value>,
-		typename = std::enable_if_t<std::is_floating_point_v<VT>>
-	>
 	void DoubleParam_ParamOnParseFunction(T &target, VT &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const char *vs = source_value_str.c_str();
 		char *endptr = nullptr;
@@ -192,7 +182,6 @@ namespace parameters {
 	const FloatParam::TheEventHandlers FloatParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = DoubleParam_ParamOnModifyFunction<FloatParam>,
-				.on_validate_f = DoubleParam_ParamOnValidateFunction<FloatParam>,
 				.on_parse_f = DoubleParam_ParamOnParseFunction<FloatParam>,
 				.on_format_f = DoubleParam_ParamOnFormatFunction<FloatParam>
 		};
@@ -202,7 +191,6 @@ namespace parameters {
 	const DoubleParam::TheEventHandlers DoubleParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = DoubleParam_ParamOnModifyFunction<DoubleParam>,
-				.on_validate_f = DoubleParam_ParamOnValidateFunction<DoubleParam>,
 				.on_parse_f = DoubleParam_ParamOnParseFunction<DoubleParam>,
 				.on_format_f = DoubleParam_ParamOnFormatFunction<DoubleParam>
 		};

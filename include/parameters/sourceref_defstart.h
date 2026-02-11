@@ -12,7 +12,7 @@
       const type::TheEventHandlers& userdef_handlers
 
 #define THE_4_HANDLERS_PROTO_4_SURPLUS(type)															\
-      const char *name, const char *comment, ParamState state = {},	                      				\
+      std::string_view name, std::string_view comment, ParamState state = {},	                      				\
 	  const type::TheEventHandlers& userdef_handlers = type::TheEventHandlers()
 
 
@@ -25,7 +25,7 @@
       const type::TheEventHandlers& userdef_handlers
 
 #define THE_4_HANDLERS_PROTO_4_SURPLUS_IMPL(type)														\
-      const char *name, const char *comment, ParamState state,	                   						\
+      std::string_view name, std::string_view comment, ParamState state,	                   						\
 	  const type::TheEventHandlers& userdef_handlers
 
 
@@ -37,31 +37,31 @@
 
 #define MK_CONSTRUCTORS(XYZTypedParam, hot_mess, V)																																\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :											\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, ParamsVector &owner, THE_4_HANDLERS_PROTO(XYZTypedParam)) :											\
 	XYZTypedParam(value, name, comment, owner, ParamState(), userdef_handlers)																						\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, ParamState state, THE_4_HANDLERS_PROTO(XYZTypedParam)) :												\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, userdef_handlers)																					\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :													\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, THE_4_HANDLERS_PROTO(XYZTypedParam)) :													\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), userdef_handlers)																				\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner, ParamState state) :													\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state) :													\
 	XYZTypedParam(value, name, comment, owner, state, XYZTypedParam::TheEventHandlers())																			\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, ParamsVector &owner) :																	\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, ParamsVector &owner) :																	\
 	XYZTypedParam(value, name, comment, owner, ParamState(), XYZTypedParam::TheEventHandlers())																		\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment, ParamState state) :																		\
+XYZTypedParam(V value, std::string_view name, std::string_view comment, ParamState state) :																		\
 	XYZTypedParam(value, name, comment, GlobalParams(), state, XYZTypedParam::TheEventHandlers())																	\
   {LIBPRMTR_DBG_HIT();}																																								\
 hot_mess																																				\
-XYZTypedParam(V value, const char *name, const char *comment) :																						\
+XYZTypedParam(V value, std::string_view name, std::string_view comment) :																						\
 	XYZTypedParam(value, name, comment, GlobalParams(), ParamState(), XYZTypedParam::TheEventHandlers())															\
   {LIBPRMTR_DBG_HIT();}																																								\
 
@@ -83,7 +83,7 @@ XYZTypedParam(V value, const char *name, const char *comment) :																	
 //				>::type
 //				, bool>::value
 //		)
-//		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+//		SmallValueTypedParam(V value, std::string_view name, std::string_view comment, ParamsVector &owner):
 //			SmallValueTypedParam(T(!value), name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
 //		{ /* static_assert(value != nullptr, "value argument cannot be nullptr or 0"); */ }
 //
@@ -98,7 +98,7 @@ XYZTypedParam(V value, const char *name, const char *comment) :																	
 //				>::type
 //				, bool>::value
 //		)
-//		SmallValueTypedParam(V value, const char *name, const char *comment, ParamsVector &owner):
+//		SmallValueTypedParam(V value, std::string_view name, std::string_view comment, ParamsVector &owner):
 //			SmallValueTypedParam(!!value, name, comment, owner, ParamState(), SmallValueTypedParam::TheEventHandlers())
 //		{ /* static_assert(value != nullptr, "value argument cannot be nullptr or 0"); */ }
 //

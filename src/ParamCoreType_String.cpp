@@ -19,11 +19,6 @@ namespace parameters {
 		return;
 	}
 
-	void StringParam_ParamOnValidateFunction(StringParam &target, const std::string &old_value, std::string &new_value, const std::string &default_value) {
-		// nothing to do
-		return;
-	}
-
 	void StringParam_ParamOnParseFunction(StringParam &target, std::string &new_value, const std::string &source_value_str, unsigned int &pos) {
 		// we accept anything for a string parameter!
 		new_value = source_value_str;
@@ -64,7 +59,6 @@ namespace parameters {
 	const StringParam::TheEventHandlers StringParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = StringParam_ParamOnModifyFunction,
-				.on_validate_f = StringParam_ParamOnValidateFunction,
 				.on_parse_f = StringParam_ParamOnParseFunction,
 				.on_format_f = StringParam_ParamOnFormatFunction
 		};

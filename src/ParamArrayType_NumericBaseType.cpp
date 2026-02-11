@@ -22,11 +22,6 @@ namespace parameters {
 		return;
 	}
 
-	void IntSetParam_ParamOnValidateFunction(IntSetParam &target, const std::vector<int32_t> &old_value, std::vector<int32_t> &new_value, const std::vector<int32_t> &default_value) {
-		// nothing to do
-		return;
-	}
-
 	void IntSetParam_ParamOnParseFunction(IntSetParam &target, std::vector<int32_t> &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const BasicVectorParamParseAssistant &assistant = target.get_assistant();
 
@@ -246,7 +241,6 @@ namespace parameters {
 	const IntSetParam::TheEventHandlers IntSetParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = IntSetParam_ParamOnModifyFunction,
-				.on_validate_f = IntSetParam_ParamOnValidateFunction,
 				.on_parse_f = IntSetParam_ParamOnParseFunction,
 				.on_format_f = IntSetParam_ParamOnFormatFunction
 		};

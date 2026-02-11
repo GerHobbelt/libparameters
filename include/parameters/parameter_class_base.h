@@ -10,6 +10,7 @@
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_globals.h>
+#include <parameters/parameter_history.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/impl/internal_cstring.h>
@@ -48,7 +49,7 @@ namespace parameters {
 	//
 	class Param {
 	protected:
-		Param(const char *name, const char *comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
+		Param(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
 
 		using cstring = internal::cstring;
 
@@ -199,12 +200,16 @@ namespace parameters {
 		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // []
 		//     
-		historic_snapshot_index_t push_historic_event(std::string_view title);
+		historic_snapshot_index_t push_historic_event(std::string_view title) {
+			// TODO
+		}
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		//
 		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-		void pop_historic_event(historic_snapshot_index_t event = 0);
+		void pop_historic_event(historic_snapshot_index_t event = 0) {
+			// TODO
+		}
 
 		void rewind_history_to(historic_snapshot_index_t event) {
 			pop_historic_event(event);
@@ -212,9 +217,16 @@ namespace parameters {
 
 		// NOTE: produces the index of the last available historic snapshot.
 		// Returns 0 when there's no history available.
-		historic_snapshot_index_t get_current_historic_event_index(void) const noexcept;
+		historic_snapshot_index_t get_current_historic_event_index(void) const noexcept {
+			// TODO
+			return {};
+		}
 
-		const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const;
+		const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const {
+			// TODO
+			static HistoryRecord rec{};
+			return rec;
+		}
 
 		// Produce the individual statistics of the history states in the given range.
 		// 
@@ -229,9 +241,15 @@ namespace parameters {
 		// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
 		//
 		// Out of range historic event indexes are clipped to the available range.
-		std::vector<HistoryRecordPtr> get_historic_statistics(historic_snapshot_index_t start_index = 1, historic_snapshot_index_t end_index = std::numeric_limits<historic_snapshot_index_t>::max());
+		std::vector<HistoryRecordPtr> get_historic_statistics(historic_snapshot_index_t start_index = 1, historic_snapshot_index_t end_index = std::numeric_limits<historic_snapshot_index_t>::max()) {
+			// TODO
+			return {};
+		}
 
-		void clear_history(void);
+		void clear_history(void) {
+			// TODO
+			return {};
+		}
 
 		// -----------------------------------------------------------------------------------------
 
@@ -253,7 +271,10 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string formatted_value_str() const;
+		virtual std::string formatted_value_str() const {
+			// TODO
+			return value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+		}
 
 		// Fetches the (raw, parseble for re-use via set_value() & for storing to serialized text data format files) value of the param as a string and DOES add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -263,7 +284,9 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string raw_value_str() const;
+		virtual std::string raw_value_str() const {
+			return value_str(VALSTR_PURPOSE_RAW_DATA_4_INSPECT);
+		}
 
 		// Fetches the (formatted for print/display) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -273,7 +296,9 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string formatted_default_value_str() const;
+		virtual std::string formatted_default_value_str() const {
+			return value_str(VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY);
+		}
 
 		// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string and does not add
 		// this access to the read counter tally. This is useful, f.e., when printing 'init'
@@ -283,30 +308,44 @@ namespace parameters {
 		// We do not count this read access as this method is for *validation/comparison* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string raw_default_value_str() const;
+		virtual std::string raw_default_value_str() const {
+			return value_str(VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT);
+		}
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string value_type_str() const;
+		virtual std::string value_type_str() const {
+			// TODO
+			return {};
+		}
 
 		// Return string representing the type of the parameter value, e.g. "integer"
 		//
 		// We do not count this read access as this method is for *print/write-to-file* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		std::string raw_value_type_str() const;
+		virtual std::string raw_value_type_str() const {
+			return value_str(VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
+		}
+
+		// Fetches the (formatted for print/display) value+type+metadata representation of the param
+		// as a string and does not add this access to the read counter tally.
+		// This method is provided as a means to easily print any Param instance as a direct argument
+		// to std::format or {fmt}::format.
+		//
+		// We do not count this read access as this method is for *display* purposes only and we do not
+		// wish to tally those together with the actual work code accessing this parameter through
+		// the other functions: set_value() and assignment operators.
+		virtual std::string format_param_as() const {
+			// TODO
+			return value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+		}
 
 		// generic:
-		virtual bool parse_value(const char *v) = 0;
 		virtual bool parse_value(std::string_view v) = 0;
-		bool parse_value(const std::string &v)
-		{
-			LIBPRMTR_DBG_HIT();
-			return parse_value(std::string_view{v});
-		}
 
 		// specific:
 		// void set_value(const T& v);
@@ -409,8 +448,6 @@ namespace parameters {
 #if 0
 		TypedParamClass::ParamOnModifyFunction* set_on_modify_handler(TypedParamClass::ParamOnModifyFunction* on_modify_f);
 		void clear_on_modify_handler();
-		TypedParamClass::ParamOnValidateFunction* set_on_validate_handler(TypedParamClass::ParamOnValidateFunction* on_validate_f);
-		void clear_on_validate_handler();
 		TypedParamClass::ParamOnParseFunction* set_on_parse_handler(TypedParamClass::ParamOnParseFunction* on_parse_f);
 		void clear_on_parse_handler();
 		TypedParamClass::ParamOnFormatFunction* set_on_format_handler(TypedParamClass::ParamOnFormatFunction* on_format_f);
@@ -423,8 +460,11 @@ namespace parameters {
 #endif
 
 	protected:
-		const char *name_{}; // name of this parameter
+		internal::cstring name_{}; // name of this parameter
+#if 0
+		// TODO: store this one in the owning ParamsVector: it's used rarely and should be kept out of the way, Param-storage-cost wise.
 		const char *info_{}; // for menus
+#endif
 
 		ParamsVector &owner_;
 
@@ -458,6 +498,8 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
+#if 0
+
 	template <typename ConcreteParamType, class Assistant>
 	class ConcreteParamCore: public Param {
 	public:
@@ -468,6 +510,8 @@ namespace parameters {
 		ConcreteParamType::ParamValueContainer value_;
 		ConcreteParamType::ParamValueContainer default_;
 	};
+
+#endif
 
 } // namespace 
 

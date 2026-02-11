@@ -376,8 +376,4 @@ namespace parameters {
 		_f = nullptr;
 	}
 
-
-
-
-
 }	// namespace

@@ -23,11 +23,6 @@ namespace parameters {
 		return;
 	}
 
-	void BoolParam_ParamOnValidateFunction(BoolParam &target, const bool old_value, bool &new_value, const bool default_value) {
-		// nothing to do
-		return;
-	}
-
 	void BoolParam_ParamOnParseFunction(BoolParam &target, bool &new_value, const std::string &source_value_str, unsigned int &pos) {
 		const char *vs = source_value_str.c_str();
 		char *endptr = nullptr;
@@ -188,39 +183,12 @@ namespace parameters {
 	const BoolParam::TheEventHandlers BoolParam::getTheDefaultEventHandlers() {
 		return {
 				.on_modify_f = BoolParam_ParamOnModifyFunction,
-				.on_validate_f = BoolParam_ParamOnValidateFunction,
 				.on_parse_f = BoolParam_ParamOnParseFunction,
 				.on_format_f = BoolParam_ParamOnFormatFunction
 		};
 	}
 
 	// ----------------------------------------------------------------------------------
-
-	template <>
-	HistoryRecord BoolParam::get_snapshot(void) const {
-		return {nullptr, access_counts(), TypedParamValueSnapshotStore(ValueType(b_value_))};
-	}
-
-	template <>
-	bool BoolParam::reset_to_snapshot(const HistoryRecord &data) {
-		// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
-		(void)data.access_counts;
-
-		const TypedParamValueSnapshotStore &src = static_cast<const TypedParamValueSnapshotStore &>(data.value);
-#if 0
-		set_raw_value(src.value());
-#else
-		LIBPRMTR_DBG_HIT();
-		reset_fault();
-
-		ValueType v = src.value();
-		b_value_ = v;
-#endif
-		return true;
-	}
-
-	// ----------------------------------------------------------------------------------
-
 
 #include <parameters/sourceref_defend.h>
 

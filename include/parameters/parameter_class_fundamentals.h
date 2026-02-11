@@ -89,9 +89,11 @@ namespace parameters {
 		// NOTE: as a corolary of the above bit of filter logic, it mimplies that expressions such as `Find(..., ANY_PARAM_CATEGORY & ~CUSTOM_PARAM)`
 		ANY_PARAM_CATEGORY = 0xF000,
 	};
-	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
 
 	std::string format_as(ParamType t);
+
+	DECL_FMT_FORMAT_PARAMENUMTYPE(ParamType);
+
 
 	consteval static inline ParamType CustomParamTypeId(unsigned int offset) {
 		if (offset < 1) {
@@ -168,9 +170,10 @@ namespace parameters {
 		// the other functions: set_value() and assignment operators.
 		VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY, // value_type_str()
 	};
-	DECL_FMT_FORMAT_PARAMENUMTYPE(ValueFetchPurpose);
 
 	std::string format_as(ValueFetchPurpose t);
+
+	DECL_FMT_FORMAT_PARAMENUMTYPE(ValueFetchPurpose);
 
 	// --------------------------------------------------------------------------------------------------
 
@@ -241,8 +244,8 @@ namespace parameters {
 			if (variable_ptr != nullptr) {
 				return ""; // success!
 			}
-			if (error_str) {
-				return error_str;
+			if (!error_str.empty()) {
+				return error_str.get();
 			}
 			return generic_error_message();
 		}

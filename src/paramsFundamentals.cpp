@@ -12,6 +12,8 @@
 
 namespace parameters {
 
+#if 0
+
 	static inline std::string format_paramtype_base_as(unsigned int t) {
 		assert((t & ~ANY_TYPE_PARAM) == 0);
 		switch (t) {
@@ -59,43 +61,6 @@ namespace parameters {
 		}
 	}
 
-	std::string format_as(ParamType t) {
-		auto rv = format_paramtype_base_as(t & ANY_TYPE_PARAM);
-		unsigned int c = t & ~ANY_TYPE_PARAM;
-		if (c != 0) {
-			c /= (ANY_TYPE_PARAM + 1); // should optimize to a single shift-right operation as ANY_TYPE_PARAM+1 is a power-of-2.
-			rv += fmt::format(":Subtype_{}", c);
-		}
-		return rv;
-	}
-
-	std::string format_as(ValueFetchPurpose t) {
-		switch (t) {
-		default:
-			return fmt::format("UNIDENTIFIED_PARAM_{:04x}", static_cast<unsigned int>(t));
-
-		case VALSTR_PURPOSE_RAW_DATA_4_INSPECT:
-			return "VALSTR_PURPOSE_RAW_DATA_4_INSPECT";
-
-		case VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY:
-			return "VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY";
-
-		case VALSTR_PURPOSE_DATA_4_USE:
-			return "VALSTR_PURPOSE_DATA_4_USE";
-
-		case VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT:
-			return "VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT";
-
-		case VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY:
-			return "VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY";
-
-		case VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-			return "VALSTR_PURPOSE_TYPE_INFO_4_INSPECT";
-
-		case VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-			return "VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY";
-		}
-	}
-
+#endif
 
 } // namespace 

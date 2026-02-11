@@ -11,7 +11,6 @@
 #include <parameters/parameter_access_metrics.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_class_shorthand.h>
-#include <parameters/parameter_class_shorthand_fmt_helpers.h>
 #include <parameters/parameter_snapshots.h>
 #include <parameters/parameter_globals.h>
 #include <parameters/parameter_class_assistant.h>

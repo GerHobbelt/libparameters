@@ -332,6 +332,7 @@ int main(void) {
 	// to receive a STRING. See `.set_raw_value()` further below for
 	// the direct-to-parameter TYPED write op.
 
+#if 0
 	flag1.parse_value(0);
 	flag2.parse_value(0);
 	flag3.parse_value(0);
@@ -350,6 +351,51 @@ int main(void) {
 	flag16.parse_value(0);
 	flag17.parse_value(0);
 	flag18.parse_value(0);
+#endif
+
+	flag1.parse_value({});
+	flag2.parse_value({});
+	flag3.parse_value({});
+	flag4.parse_value({});
+	flag5.parse_value({});
+	flag6.parse_value({});
+	flag7.parse_value({});
+	flag8.parse_value({});
+	flag9.parse_value({});
+	flag10.parse_value({});
+	flag11.parse_value({});
+	flag12.parse_value({});
+	flag13.parse_value({});
+	flag14.parse_value({});
+	flag15.parse_value({});
+	flag16.parse_value({});
+	flag17.parse_value({});
+	flag18.parse_value({});
+
+	flag14.parse_vec_value({std::string{},std::string{},std::string{}});
+	flag15.parse_vec_value({std::string{},std::string{},std::string{}});
+	flag16.parse_vec_value({std::string{},std::string{},std::string{}});
+	flag17.parse_vec_value({std::string{},std::string{},std::string{}});
+	flag18.parse_vec_value({std::string{},std::string{},std::string{}});
+
+	flag1.parse_value("");
+	flag2.parse_value("");
+	flag3.parse_value("");
+	flag4.parse_value("");
+	flag5.parse_value("");
+	flag6.parse_value("");
+	flag7.parse_value("");
+	flag8.parse_value("");
+	flag9.parse_value("");
+	flag10.parse_value("");
+	flag11.parse_value("");
+	flag12.parse_value("");
+	flag13.parse_value("");
+	flag14.parse_value("");
+	flag15.parse_value("");
+	flag16.parse_value("");
+	flag17.parse_value("");
+	flag18.parse_value("");
 
 	// assignment operator: ditto as above, except
 	// this of course is a direct, TYPED, write.
@@ -474,7 +520,9 @@ int main(void) {
 	// ditto, but now using the `.set_raw_value()` API which is
 	// the one that is supposed to deal with this stuff from the start...
 
-	flag1.set_raw_value(7);          // compiler WARNING: int to bool. (not treated as an error by the compiler, alas)
+	// https://learn.microsoft.com/fr-fr/cpp/preprocessor/warning?view=msvc-170
+#pragma warning(suppress: 4800 4305)   // warning C4800: Implicit conversion from 'int' to bool. Possible information loss, warning C4305: 'argument': truncation from 'int' to 'const T'
+	flag1.set_raw_value(7);            // compiler WARNING: int to bool. (not treated as an error by the compiler, alas)
 	flag1.set_raw_value(!!7);
 
 	flag2.set_raw_value(7);

@@ -58,7 +58,7 @@ namespace parameters {
 		static constexpr const ParamType TypeId = ClassTypeId;
 
 	protected:
-		ObjectVectorTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
+		ObjectVectorTypedParam(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
@@ -85,14 +85,17 @@ namespace parameters {
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
 
-		// Return when validation action passed and modify/write may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this validation handler. The validation handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnValidateCFunction(RTP &target, const VecT &old_value, VecT &new_value, const VecT &default_value);
-
 		// Return when the parse action (parsing `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
 		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content.
 		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
 		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnParseCFunction(RTP &target, VecT &new_value, const std::string &source_value_str, unsigned int &pos);
+
+		// Return when the parse action (parsing every `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
+		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content of item `idx`.
+		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
+		// Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
+		typedef void ParamOnVectorParseCFunction(RTP &target, VecT &new_value, const std::vector<std::string_view> &source_value_str, unsigned int &pos, unsigned int &idx);
 
 		// Return the formatted string value, depending on the formatting purpose. The format handler is not supposed to modify any read/write/modify access accounting data.
 		// This formatting action is supposed to always succeed or fail fatally (e.g. out of heap memory) by throwing an exception.
@@ -100,14 +103,14 @@ namespace parameters {
 		typedef std::string ParamOnFormatCFunction(const RTP &source, const VecT &value, const VecT& default_value, ValueFetchPurpose purpose);
 
 		using ParamOnModifyFunction = ParamOnModifyCFunction;
-		using ParamOnValidateFunction = ParamOnValidateCFunction;
 		using ParamOnParseFunction = ParamOnParseCFunction;
+		using ParamOnVectorParseFunction = ParamOnVectorParseCFunction;
 		using ParamOnFormatFunction = ParamOnFormatCFunction;
 
 		struct TheEventHandlers {
 			ParamOnModifyFunction* on_modify_f{nullptr};
-			ParamOnValidateFunction* on_validate_f{nullptr};
 			ParamOnParseFunction* on_parse_f{nullptr};
+			ParamOnVectorParseFunction* on_vec_parse_f{nullptr};
 			ParamOnFormatFunction* on_format_f{nullptr};
 		};
 
@@ -160,8 +163,16 @@ namespace parameters {
 			ValueType value;
 		};
 
-		virtual HistoryRecord get_snapshot(void) const override;
-		virtual bool reset_to_snapshot(const HistoryRecord &data) override;
+		// -----------------------------------------------------------------------------------------
+
+		virtual HistoryRecord get_snapshot(void) const override {
+			// TODO
+			return {};
+		}
+		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
+			// TODO
+			return false;
+		}
 
 public:
 		// -----------------------------------------------------------------------------------------
@@ -182,13 +193,13 @@ public:
 			return std::move(rv);
 			*/
 		}
-		
+
 		// generic:
-		virtual bool parse_value(const char *v) override
+		virtual bool parse_value(std::string_view v) override
 		{
 			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
-			std::string vs(v == nullptr ? "" : v);
+			std::string vs(v);
 			VecT vv;
 			reset_fault();
 			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
@@ -198,99 +209,15 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool parse_value(std::string_view v) override;
 		using ParentClassType::parse_value;
-		virtual bool parse_value(const std::vector<const char *> &va)
+		virtual bool parse_vec_value(const std::vector<std::string_view> &vs)
 		{
 			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				auto v = va[pos];
-				std::string vs(v == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(const std::vector<std::string_view> &va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				auto v = va[pos];
-				std::string vs(v.data() == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(const std::vector<std::string> &va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			for (unsigned int pos = 0, len = va.size(); pos < len; pos++) {
-				std::string vs = va[pos];
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<const char *> va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
+			unsigned int idx = 0;
 			unsigned int pos = 0;
-			for (const char * v : va) {
-				std::string vs(v == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<std::string_view> va)
-		{
-			LIBPRMTR_DBG_HIT();
 			VecT vv;
 			reset_fault();
-			unsigned int pos = 0;
-			for (std::string_view v : va) {
-				std::string vs(v.data() == nullptr ? "" : v);
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
-			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
-			if (!has_faulted()) {
-				return set_raw_value(vv);
-			}
-			return has_faulted();
-		}
-		virtual bool parse_value(std::initializer_list<std::string> va)
-		{
-			LIBPRMTR_DBG_HIT();
-			VecT vv;
-			reset_fault();
-			unsigned int pos = 0;
-			for (std::string vs : va) {
-				event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
-				pos++;
-			}
+			event_.on_vec_parse_f(*this, vv, vs, pos, idx); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				return set_raw_value(vv);
@@ -329,14 +256,21 @@ public:
 		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , const char *)
 		MK_CONSTRUCTORS(ObjectVectorTypedParam, /* template<bool dummy = true> */ , VecT *)
 
-		ObjectVectorTypedParam(const initializer_list &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		ObjectVectorTypedParam(const initializer_list &value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
 			value_ = VecT(value);
 			default_ = value_;
 		}
-		ObjectVectorTypedParam(const VecT &value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		ObjectVectorTypedParam(nullptr_t, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
+		{
+			LIBPRMTR_DBG_HIT();
+			value_ = {};
+			default_ = {};
+		}
+		ObjectVectorTypedParam(const VecT &value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -344,7 +278,7 @@ public:
 			default_ = value;
 		}
 		template <bool dummy = true>
-		ObjectVectorTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		ObjectVectorTypedParam(const char *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -355,7 +289,7 @@ public:
 			std::string vs(value == nullptr ? "" : value);
 			VecT vv;
 			reset_fault();
-			on_parse_f_(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
+			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
 			// when a signaled parse error occurred, we won't write the (faulty/undefined) value:
 			if (!has_faulted()) {
 				// parse_value(vv, PARAM_VALUE_IS_DEFAULT, nullptr);
@@ -364,7 +298,7 @@ public:
 			}
 		}
 		template <bool dummy = true>
-		ObjectVectorTypedParam(VecT *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		ObjectVectorTypedParam(VecT *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: ObjectVectorTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -430,7 +364,7 @@ public:
 				if (res.size() < 1)
 					return false;
 				//this->reset_fault();
-				return this->parse_value(res);
+				return this->parse_vec_value(res);
 				//return !this->fault();
 			};
 		}
@@ -441,11 +375,13 @@ public:
 			throw std::invalid_argument("as_CLI11_func() method is not supported for Custom-type Parameters.");
 		}
 
+#if 0
 		virtual CLI::Option as_CLI11_Option(CLI::App *parent) override {
 			LIBPRMTR_DBG_HIT();
 
 			return CLI::Option(std::format("--{}", this->name_str()), this->info_str(), this->as_CLI11_lambda(), parent);
 		}
+#endif
 #endif
 
 		// Produce a reference to the parameter-internal assistant instance.
@@ -458,7 +394,7 @@ public:
 		virtual std::string str() const override
 		{
 			LIBPRMTR_DBG_HIT();
-			return value();
+			return value_str(ValueFetchPurpose::VALSTR_PURPOSE_DATA_4_USE);
 		}
 
 		virtual bool empty() const noexcept override
@@ -467,10 +403,12 @@ public:
 			return value().empty();
 		}
 
-		bool set_raw_value(const VecT& value)
+		bool set_raw_value(const VecT& v)
 		{
 			LIBPRMTR_DBG_HIT();
 			reset_fault();
+
+			VecT value{v};
 
 			safe_inc(access_counts_.writing);
 			// ^^^^^^^ --
@@ -480,22 +418,17 @@ public:
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-			event_.on_validate_f(*this, value_, value, default_);
-			if (!has_faulted()) {
-				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-				if (value != value_) {
-					event_.on_modify_f(*this, value_, value, default_);
-					if (!has_faulted()) {
-						if (value != value_) {
-							safe_inc(access_counts_.changing);
-							value_ = value;
+			if (value != value_) {
+				event_.on_modify_f(*this, value_, value, default_);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
 
-							state_.set_to_non_default_value = (value != default_);
-						}
-
-						state_.set = true;
+						state_.set_to_non_default_value = (value != default_);
 					}
+
+					state_.set = true;
 				}
 			}
 			// any signaled fault will be visible outside...
@@ -516,22 +449,17 @@ public:
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-			event_.on_validate_f(*this, value_, value, default_);
-			if (!has_faulted()) {
-				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-				if (value != value_) {
-					event_.on_modify_f(*this, value_, value, default_);
-					if (!has_faulted()) {
-						if (value != value_) {
-							safe_inc(access_counts_.changing);
-							value_ = value;
+			if (value != value_) {
+				event_.on_modify_f(*this, value_, value, default_);
+				if (!has_faulted()) {
+					if (value != value_) {
+						safe_inc(access_counts_.changing);
+						value_ = value;
 
-							state_.set_to_non_default_value = (value != default_);
-						}
-
-						state_.set = true;
+						state_.set_to_non_default_value = (value != default_);
 					}
+
+					state_.set = true;
 				}
 			}
 			// any signaled fault will be visible outside...
@@ -577,6 +505,141 @@ public:
 			return value_;
 		}
 
+		const VecT &get() const noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			safe_inc(access_counts_.reading);
+			return value_;
+		}
+
+		// ------- facade: vector-type methods, mimicking std::vector<T> behaviour ??? -----------------
+
+		// Well, here's a conundrum: we want to track read & write operations to our *parameter*
+		// individually (gathering access statistics), so, while presenting a facade-like interface
+		// to the underlying std::vector here could be a readability (transparency) boon,
+		// we are *technically* better off treating our underlying vector as a sort of *atomic unit*.
+		//
+		// Ergo, we WILL NOT present a facade-like interface here to allow read (and write!) access
+		// to its *elements* here.
+		// The consequence is userland code which desires to do this anyway (i.e. edit individual elements
+		// in the vector) will be a little convoluted as there's a mandatory vector read (copy) plus
+		// re-assignment into this parameter at the end, instead.
+		// For large vectors especially this is extra copy overhead, but here's our argument to stick to
+		// our guns in this aspect:
+		// - parameters are assumed to be set up and 'assigned' (edited) 'as a single unit'.
+		// - parameters which carry large(-ish) vectors are assumed to be rare, as most application
+		//   configuration and parameterization involved single values, not vectors loaded with that stuff!
+		// - we're not aiming to become a 'instrumentation' toolkit for software engineering tasks such
+		//   as application profiling. While this library MAY be used for that and similar 'performance check'
+		//   tasks, it's design goal was to help application users to 'discover' which parameters in the
+		//   applications are actually used (and possibly where, at a large module/component abstraction
+		//   level), rather than line/function-precise profiling & reporting.
+		// - C++ operator[] and other means don't hand us an *easy* means to discern whether the current
+		//   parameter *element access* is a READ or WRITE operation:
+		//
+		//       vector_param[idx] = elem_value;	// read
+		//
+		//   and
+		//
+		//       elem_value = vector_param[idx];	// write
+		//
+		//   travel through the same `operator[]`, as does:
+		//
+		//       value2 = vector_param[idx] = elem_value;	// write & read! :: actually a write + copy.
+		//
+		// Consequently we (grudgingly) accept that we won't be providing a std::vector interface facade
+		// as part of this parameter type.
+		//
+		// The way to deal with in userland code is this (slightly convoluted in our opinion) vector-replicating code:
+		//
+		//      const VecT& v = parameter.get();		// read
+		//      foo = v[idx1];
+		//      bar = v[idx2];
+		//
+		// and
+		//
+		//      VecT v = parameter.get();				// read --> copy the vector!
+		//		// element write ops we won't be observing:
+		//      v[idx1] = foo;
+		//      v[idx2] = bar;
+		//      parameter = v;							// write --> replacing the stored vector!
+		//
+
+#if defined(STRONGLY_DISCOURAGED_PARAM_VECTOR_FACDE_CODE)
+
+		const ElementValueType& operator[](const int index) const noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			// an all-const prototype like this suggests we're only *reading* from the vector.
+			// That's nice...
+			// (It's the non-const simile that's where all the trouble gathers!...)
+			safe_inc(access_counts_.reading);
+			return value_[index];
+		}
+
+		ElementValueType& operator[](const int index) noexcept
+		{
+			LIBPRMTR_DBG_HIT();
+			// First problem with this API, or rather... its *use*:
+			// 'uncareful' userland code may cause the compiler to pick this one over the read-access-only
+			// one immediately above, while the userland code *does not assign into the element* and
+			// thus conflates a READ with an assumed-WRITE action, without any means available to us,
+			// right here, to find out this is happening.
+			// This is, in my opinion, a strong argument NOT to provide this interface, as it makes
+			// things hard and overly ambiguous, while we designed this library and spent considerable
+			// effort to ensure it does what its goals demand.
+			//
+			//     ElementValueType user_v = param[idx];
+			//     // ...
+			//     // ... using user_v, no changes to param...
+			//
+			// is sufficient to accomplish this. Another nail in the coffin of 'transparent use' of
+			// vector-based parameters, alas.
+
+			safe_inc(access_counts_.writing);
+			// oh boy! NEXT PROBLEM: we must pump this change through the change detector callback
+			// function and that one won't be able to see *anything* unless we feed it a
+			// *modified COPY* of the vector!
+			//
+			// > If we don't, our `.changed` statistic will be b0rked, at least! Plus, with custom callbacks,
+			// > you can different behaviour iff we decide not to invoke that callback here!
+			// 
+			// Hence we require a whole-vector copy for every element change done via any API
+			// like this one, which, when you take a second to think about it, is *horribly inefficient*
+			// as now you have an (facade) interface introducing O(N) vector COPIES for N element
+			// writes!
+			//
+			// See the note further above about our rationale for not providing this vector facade:
+			// now that ONE(1) VECTOR COPY per bunch-of-element-edits, resulting from the suggested
+			// 'slightly convoluted' work-around mentioned there, turns out to be rather
+			// *more efficient* as that's O(1) vector copies' overhead per bunch of element edits,
+			// rather than the O(N) overhead effected through this facade approach!
+			return value_[index];
+		}
+
+		const ElementValueType& at(const int index) const
+		{
+			LIBPRMTR_DBG_HIT();
+			// an all-const prototype like this suggests we're only *reading* from the vector.
+			// That's nice...
+			// (It's the non-const simile that's where all the trouble gathers!...)
+			safe_inc(access_counts_.reading);
+			return value_.at(index);
+		}
+
+		ElementValueType& at(const int index)
+		{
+			LIBPRMTR_DBG_HIT();
+			// all the same trouble as `operator[]` above. 'Nuf said...
+			safe_inc(access_counts_.writing);
+			// access_counts_.changed = ???
+			return value_.at(index);
+		}
+
+#endif
+
+		// -----------------------------------------------------------------------------------------
+
 		ParamOnModifyFunction* set_on_modify_handler(ParamOnModifyFunction* on_modify_f)
 		{
 			RTP::ParamOnModifyFunction* rv = event_.on_modify_f;
@@ -588,18 +651,6 @@ public:
 		void clear_on_modify_handler()
 		{
 			event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
-		}
-		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f)
-		{
-			RTP::ParamOnValidateFunction* rv = event_.on_validate_f;
-			if (!on_validate_f)
-				on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-			event_.on_validate_f = on_validate_f;
-			return rv;
-		}
-		void clear_on_validate_handler()
-		{
-			event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
 		}
 		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f)
 		{

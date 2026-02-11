@@ -14,38 +14,29 @@ namespace parameters {
 	//
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	Param::Param(const char *name, const char *comment, ParamsVector &owner, ParamState state, ParamType type)
+	Param::Param(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, ParamType type)
 		: owner_(owner),
-		name_(nullptr),
-		info_(nullptr),
+		name_(name),
 		state_(state),
 		type_(type),
 		access_counts_({0, 0, 0, 0})
 	{
 		if (!state_.debug) {
-			state_.debug = (strstr(name, "debug") != nullptr) || (strstr(name, "display") != nullptr);
+			state_.debug = (strstr(name_.get(), "debug") != nullptr) || (strstr(name_.get(), "display") != nullptr);
 		}
 
 		owner.add_but_do_not_own(this);
-
-		name_ = safe_strdup(name);
-		info_ = safe_strdup(comment);
 	}
 
 	Param::~Param() {
 		clear_history();
-
-		if (info_)
-			free((void *)info_);
-		if (name_)
-			free((void *)name_);
 	}
 
 	const char *Param::name_str() const noexcept {
-		return name_;
+		return name_.get();
 	}
 	const char *Param::info_str() const noexcept {
-		return info_;
+		return ""; // TODO
 	}
 
 	bool Param::is_set() const noexcept {
@@ -94,26 +85,6 @@ namespace parameters {
 		access_counts_.writing = 0;
 		access_counts_.changing = 0;
 		access_counts_.faulting = 0;
-	}
-
-	std::string Param::formatted_value_str() const {
-		return value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
-	}
-
-	std::string Param::raw_value_str() const {
-		return value_str(VALSTR_PURPOSE_RAW_DATA_4_INSPECT);
-	}
-
-	std::string Param::formatted_default_value_str() const {
-		return value_str(VALSTR_PURPOSE_DEFAULT_DATA_FORMATTED_4_DISPLAY);
-	}
-
-	std::string Param::raw_default_value_str() const {
-		return value_str(VALSTR_PURPOSE_RAW_DEFAULT_DATA_4_INSPECT);
-	}
-
-	std::string Param::raw_value_type_str() const {
-		return value_str(VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 	}
 
 #if 0

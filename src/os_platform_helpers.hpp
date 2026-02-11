@@ -94,13 +94,5 @@ namespace parameters {
 #endif
 	}
 
-	static const char *safe_strdup(const char *str) {
-		const char *rv = strdup(str ? str : "");
-		if (!rv) {
-			throw std::bad_alloc();
-		}
-		return rv;
-	}
-
 }   // namespace
 

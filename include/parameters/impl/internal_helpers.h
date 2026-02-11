@@ -112,7 +112,6 @@ namespace parameters {
 	static inline TheEventHandlers remixTheEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
 		return {
 				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
-				.on_validate_f = (src.on_validate_f ? src.on_validate_f : dflt.on_validate_f),
 				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
 				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
 		};

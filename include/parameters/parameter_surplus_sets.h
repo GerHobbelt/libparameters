@@ -71,13 +71,12 @@ namespace parameters {
 		Result<FloatSetParam> add_vs(const std::initializer_list<float> value, THE_4_HANDLERS_PROTO_4_SURPLUS(FloatSetParam));
 
 		Result<StringSetParam> add_ss(const std::initializer_list<std::string> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
-		Result<StringSetParam> add_ss(const std::initializer_list<const char *> &value, THE_4_HANDLERS_PROTO_4_SURPLUS(StringSetParam));
 #endif
 
 		// These methods create dynamic parameters, but due to their interface/nature, these DO NOT
 		// support setting up a bunch of callback methods as well.
-		Result<Param> add(ParamType type, const std::string &value, const char *name, const char *comment, ParamState state = {});
-		Result<Param> add(ParamType type, const char *value, const char *name, const char *comment, ParamState state = {});
+		Result<Param> add(ParamType type, const std::string &value, std::string_view name, std::string_view comment, ParamState state = {});
+		Result<Param> add(ParamType type, const char *value, std::string_view name, std::string_view comment, ParamState state = {});
 
 	protected:
 		void add(ParamPtr param_ref);

@@ -23,11 +23,7 @@ extern "C"
 int main(void) {
 	BoolParam::TheEventHandlers evt_handlers_4_bool{
 		.on_modify_f = [](BoolParam &target, const bool old_value, bool &new_value, const bool default_value) {
-			std::cout << std::format("\nevent: modifying parameter: {}\n", target.name_str());
-			new_value = old_value;
-		},
-		.on_validate_f = [](BoolParam &target, const bool old_value, bool &new_value, const bool default_value) {
-			std::cout << std::format("\nevent: validating new value for parameter: {} :: old:{} --> new:{} / default:{}\n", target.name_str(), old_value, new_value, default_value);
+			std::cout << std::format("\nevent: modifying value for parameter: {} :: old:{} --> new:{} / default:{}\n", target.name_str(), old_value, new_value, default_value);
 			new_value = old_value;
 		},
 		.on_parse_f = [](BoolParam& target, bool& new_value, const std::string &source_value_str, unsigned int &pos) {

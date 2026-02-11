@@ -14,6 +14,7 @@
 #include <parameters/parameter_history.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
+#include <parameters/impl/internal_cstring.h>
 #include <parameters/fmt-support.h>
 #include <parameters/parameter_sets.h>
 #include <cstdint>
@@ -24,6 +25,7 @@
 #include <any>
 #include <span>
 #include <cassert>
+#include <memory>
 
 #include <parameters/sourceref_defstart.h>
 
@@ -63,7 +65,7 @@ namespace parameters {
 		static constexpr const ParamType TypeId = ClassTypeId;
 
 	protected:
-		SmallValueTypedParam(const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
+		SmallValueTypedParam(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
 			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
@@ -87,9 +89,6 @@ namespace parameters {
 		// Return when modify/write action may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this modify handler. The modify handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
 		typedef void ParamOnModifyCFunction(RTP &target, const T old_value, T &new_value, const T default_value);
 
-		// Return when validation action passed and modify/write may proceed; throw an exception on (non-recovered) error. `new_value` MAY have been adjusted by this validation handler. The validation handler is not supposed to modify any read/write/modify access accounting data. Minor infractions (which resulted in some form of recovery) may be signaled by flagging the parameter state via its fault() API method.
-		typedef void ParamOnValidateCFunction(RTP &target, const T old_value, T &new_value, const T default_value);
-
 		// Return when the parse action (parsing `source_value_str` starting at offset `pos`) completed successfully or required only minor recovery; throw an exception on (non-recovered) error.
 		// `new_value` will contain the parsed value produced by this parse handler, while `pos` will have been moved to the end of the parsed content.
 		// The string parse handler is not supposed to modify any read/write/modify access accounting data.
@@ -102,13 +101,11 @@ namespace parameters {
 		typedef std::string ParamOnFormatCFunction(const RTP &source, const T value, const T default_value, ValueFetchPurpose purpose);
 
 		using ParamOnModifyFunction = ParamOnModifyCFunction;
-		using ParamOnValidateFunction = ParamOnValidateCFunction;
 		using ParamOnParseFunction = ParamOnParseCFunction;
 		using ParamOnFormatFunction = ParamOnFormatCFunction;
 
 		struct TheEventHandlers {
 			ParamOnModifyFunction* on_modify_f{nullptr};
-			ParamOnValidateFunction* on_validate_f{nullptr};
 			ParamOnParseFunction* on_parse_f{nullptr};
 			ParamOnFormatFunction* on_format_f{nullptr};
 		};
@@ -175,8 +172,30 @@ namespace parameters {
 			};
 		};
 
-		virtual HistoryRecord get_snapshot(void) const override;
-		virtual bool reset_to_snapshot(const HistoryRecord &data) override;
+		// -----------------------------------------------------------------------------------------
+
+		virtual HistoryRecord get_snapshot(void) const override {
+			// TODO
+			return {nullptr, access_counts(), TypedParamValueSnapshotStore(ValueType(b_value_))};
+		}
+		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
+			// TODO
+			// 
+			// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
+			(void)data.access_counts;
+
+			const TypedParamValueSnapshotStore &src = static_cast<const TypedParamValueSnapshotStore &>(data.value);
+#if 0
+			set_raw_value(src.value());
+#else
+			LIBPRMTR_DBG_HIT();
+			reset_fault();
+
+			ValueType v = src.value();
+			b_value_ = v;
+#endif
+			return true;
+		}
 
 public:
 		// -----------------------------------------------------------------------------------------
@@ -193,11 +212,11 @@ public:
 		}
 
 		// generic:
-		virtual bool parse_value(const char *v) override
+		virtual bool parse_value(std::string_view v) override
 		{
 			LIBPRMTR_DBG_HIT();
 			unsigned int pos = 0;
-			std::string vs(v == nullptr ? "" : v);
+			std::string vs(v);
 			T vv;
 			reset_fault();
 			event_.on_parse_f(*this, vv, vs, pos); // minor(=recoverable) errors shall have signalled by calling fault()
@@ -207,7 +226,6 @@ public:
 			}
 			return has_faulted();
 		}
-		virtual bool parse_value(std::string_view v) override;
 		using ParentClassType::parse_value;
 
 		// return void instead of Param-based return type as we don't accept any copy/move constructors either!
@@ -242,7 +260,7 @@ public:
 		MK_CONSTRUCTORS(SmallValueTypedParam, template<bool dummy = true>, const T *)
 
 		template<bool dummy = true>
-		SmallValueTypedParam(const T value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		SmallValueTypedParam(const T value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -250,7 +268,7 @@ public:
 			b_default_ = value;
 		}
 
-		SmallValueTypedParam(nullptr_t, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		SmallValueTypedParam(nullptr_t, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -259,7 +277,7 @@ public:
 		}
 
 		template<bool dummy = true>
-		SmallValueTypedParam(const char *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		SmallValueTypedParam(const char *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -279,7 +297,7 @@ public:
 			}
 		}
 		template <bool dummy = true>
-		SmallValueTypedParam(const T *value, const char *name, const char *comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
+		SmallValueTypedParam(const T *value, std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP))
 			: SmallValueTypedParam(name, comment, GlobalParams(), ParamState(), TheEventHandlers())
 		{
 			LIBPRMTR_DBG_HIT();
@@ -432,22 +450,17 @@ public:
 			// when we fail the validation horribly, the validator will throw an exception and thus abort the (write) action.
 			// non-fatal errors may be signaled, in which case the write operation is aborted/skipped, or not signaled (a.k.a. 'silent')
 			// in which case the write operation proceeds as if nothing untoward happened inside on_validate_f.
-			event_.on_validate_f(*this, T(b_value_), value, T(b_default_));
-			if (!has_faulted()) {
-				// however, when we failed the validation only in the sense of the value being adjusted/restricted by the validator,
-				// then we must set the value as set by the validator anyway, so nothing changes in our workflow here.
-				if (value != T(b_value_)) {
-					event_.on_modify_f(*this, T(b_value_), value, T(b_default_));
-					if (!has_faulted()) {
-						if (value != T(b_value_)) {
-							safe_inc(access_counts_.changing);
-							b_value_ = value;
+			if (value != T(b_value_)) {
+				event_.on_modify_f(*this, T(b_value_), value, T(b_default_));
+				if (!has_faulted()) {
+					if (value != T(b_value_)) {
+						safe_inc(access_counts_.changing);
+						b_value_ = value;
 
-							state_.set_to_non_default_value = (value != T(b_default_));
-						}
-
-						state_.set = true;
+						state_.set_to_non_default_value = (value != T(b_default_));
 					}
+
+					state_.set = true;
 				}
 			}
 			// any signaled fault will be visible outside...
@@ -502,18 +515,6 @@ public:
 		{
 			event_.on_modify_f = getTheDefaultEventHandlers().on_modify_f;
 		}
-		ParamOnValidateFunction* set_on_validate_handler(ParamOnValidateFunction* on_validate_f)
-		{
-			RTP::ParamOnValidateFunction* rv = event_.on_validate_f;
-			if (!on_validate_f)
-				on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-			event_.on_validate_f = on_validate_f;
-			return rv;
-		}
-		void clear_on_validate_handler()
-		{
-			event_.on_validate_f = getTheDefaultEventHandlers().on_validate_f;
-		}
 		ParamOnParseFunction* set_on_parse_handler(ParamOnParseFunction* on_parse_f)
 		{
 			RTP::ParamOnParseFunction* rv = event_.on_parse_f;
@@ -558,7 +559,7 @@ public:
 		//using value_ = Param::b_value_;
 		//using default_ = Param::b_default_;
 
-		std::vector<HistoryRecord> *history_;
+		std::unqiue_ptr<std::vector<HistoryRecord>> history_;
 
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};
