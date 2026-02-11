@@ -41,6 +41,10 @@ namespace parameters {
 
 	// Using this one as the base for fundamental types:
 	template <class T, class Assistant, ParamType ClassTypeId>
+		requires requires {
+		requires is_simple_value_type<T>;
+		requires std::is_arithmetic_v<T>;
+	}
 	class ValueTypedParam: public Param {
 		using RTP = ValueTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
@@ -144,19 +148,30 @@ namespace parameters {
 		// *push* action.
 		//
 
-		struct HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
-			ValueType value;
-		};
+		using ValueSnapshotStore = internal::HistoryRecordValueSnapshot<ValueType>;
 
 		// -----------------------------------------------------------------------------------------
 
 		virtual HistoryRecord get_snapshot(void) const override {
-			// TODO
-			return {};
+			return {
+				access_counts(),
+				ValueType(b_value_) // SVO
+			};
 		}
 		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
-			// TODO
-			return false;
+			// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
+			(void)data.access_counts;
+
+			LIBPRMTR_DBG_HIT();
+			reset_fault();
+
+			ValueType v = data.get_value<ValueType>();
+			b_value_ = uint16_t(v);
+
+			return true;
+		}
+		virtual void destroy_snapshot(HistoryRecord &ref) override {
+			/**/
 		}
 
 public:

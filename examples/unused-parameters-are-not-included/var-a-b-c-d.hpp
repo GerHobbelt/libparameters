@@ -10,8 +10,8 @@ extern ::parameters::DoubleParam d;
 extern ::parameters::StringParam e;
 
 struct UserDefArg {
-	int x;
-	int y;
+	short int x;
+	short int y;
 
 	// fix error C2676: binary '!=': 'T' does not define this operator or a conversion to a type acceptable to the predefined operator
 	constexpr bool operator ==(struct UserDefArg v2) const noexcept {
@@ -27,7 +27,12 @@ struct UserDefArg {
 	}
 };
 
+#if 0
+// error thanks to concepts/constraints checks in the template:
 using UserDefValueParam = ::parameters::ValueTypedParam<UserDefArg, ::parameters::BasicVectorParamParseAssistant, ::parameters::CustomParamTypeId(+1)>;
+#else
+using UserDefValueParam = ::parameters::RefTypedParam<UserDefArg, ::parameters::BasicVectorParamParseAssistant, ::parameters::CustomParamTypeId(+1)>;
+#endif
 
 extern UserDefValueParam f;
 

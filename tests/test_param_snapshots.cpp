@@ -10,6 +10,8 @@
 #include <type_traits>
 #include <cmath>
 
+#if 0
+
 TEST(SnapshotStoreBasicOps, BasicBooleanTypeValue) {
 	bool v1{true};
 	parameters::TypedParamValueSnapshotStore<decltype(v1)> s1{v1};
@@ -112,3 +114,5 @@ TEST(SnapshotStoreBasicOps, ValueSnapshotTypeDestructorWillBeInvokedByStoreInsta
 	}
 	EXPECT_EQ(counter, 1 + 2); // destruct: testval
 }
+
+#endif

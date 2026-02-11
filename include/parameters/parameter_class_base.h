@@ -23,6 +23,7 @@
 #include <limits>
 #include <any>
 #include <span>
+#include <algorithm>
 #include <cassert>
 #include <stdexcept>
 
@@ -181,6 +182,7 @@ namespace parameters {
 		// *push* action.
 		//
 
+
 		// Push `title` event onto the history stack.
 		// 
 		// Return the index to the previous state, as it was before the *push*,
@@ -243,18 +245,49 @@ namespace parameters {
 		//
 		// Out of range historic event indexes are clipped to the available range.
 		std::vector<HistoryRecordPtr> get_historic_statistics(historic_snapshot_index_t start_index = 1, historic_snapshot_index_t end_index = std::numeric_limits<historic_snapshot_index_t>::max()) {
-			// TODO
+			if (start_index == 0)
+				start_index = 1;
+			if (end_index == 0) {
+				throw std::invalid_argument("end_index must be 1 or greater; history snapshot indexes are 1-based and you cannot specify a *negative* amount of history to fetch!");
+			}
+			if (history_) {
+				// note: specified indexes are 1-based, hence we need to correct for that in the code below.
+				std::vector<HistoryRecord> &h = *history_;
+				assert(history_->size() + 1 <= std::numeric_limits<historic_snapshot_index_t>::max());
+				historic_snapshot_index_t endidx = std::min(end_index, historic_snapshot_index_t(history_->size() + 1));
+				endidx--;
+				start_index--;
+				auto len = endidx - start_index;
+				std::vector<HistoryRecordPtr> rv{};
+				rv.reserve(len);
+				for (historic_snapshot_index_t idx = start_index; idx < endidx; len++) {
+					rv.push_back(&h[idx]);
+				}
+				return rv;
+			}
+			// otherwise: empty result :: NIL
 			return {};
 		}
 
 		void clear_history(void) {
-			// TODO
+			if (history_) {
+				for (HistoryRecord& elem : *history_) {
+					destroy_snapshot(elem);
+				}
+				delete history_;
+				history_ = nullptr;
+			}
 		}
 
 		// -----------------------------------------------------------------------------------------
 
 		virtual HistoryRecord get_snapshot(void) const = 0;
 		virtual bool reset_to_snapshot(const HistoryRecord &data) = 0;
+#if 0
+		virtual void destroy_snapshot(const HistoryRecord* &ref) = 0;   // unfortunetaly: not so easy to code clear_history() then...
+#else
+		virtual void destroy_snapshot(HistoryRecord &ref) = 0;
+#endif
 
 		// -----------------------------------------------------------------------------------------
 
@@ -468,11 +501,11 @@ namespace parameters {
 
 		ParamsVector &owner_;
 
+		std::vector<HistoryRecord> *history_;			// DESIGN: NOT to be a std::unique_ptr: see clear_history()
+
 #if 0
 		ConcreteParamType::ParamValueContainer value_;
 		ConcreteParamType::ParamValueContainer default_;
-
-		std::vector<ConcreteParamType::ParamValueContainer> history_;
 #endif
 
 		mutable access_counts_t access_counts_;

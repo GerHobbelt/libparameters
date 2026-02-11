@@ -29,6 +29,36 @@ namespace parameters {
 	};
 
 
+	// https://en.cppreference.com/w/cpp/types/decay.html
+	template<typename T, typename U>
+	constexpr bool is_decay_equ = std::is_same_v<std::decay_t<T>, U>;
+
+	template <typename T>
+	concept is_bool_type = requires(T x) {
+		requires is_decay_equ<T, bool>;
+		requires true;
+	};
+
+	// Check if type T is a 'simple type which fits in the same space as a C data pointer', i.e.
+	// - is type T nothrow_copyable & constructable? (all of bool, char, int, float, double, enum are!)
+	// - does the type fit in the same space as a `void *` pointer?
+
+	template<typename T>
+	concept is_simple_value_type = requires(T x) {
+		requires std::is_trivially_constructible_v<T>;
+		requires std::is_trivially_copy_constructible_v<T>;
+		requires std::is_trivially_move_constructible_v<T>;
+		//requires std::is_trivially_assignable_v<T, T>;
+		requires std::is_trivially_copy_assignable_v<T>;
+		requires std::is_trivially_move_assignable_v<T>;
+		requires std::is_trivially_destructible_v<T>;
+		requires std::is_trivially_copyable_v<T>;
+		requires !std::is_void_v<T>;
+		requires !std::is_null_pointer_v<T>;
+		requires sizeof(T) <= sizeof(void *);
+	};
+
+
 	// -- local helper functions --
 
 	// increment value, prevent overflow, a.k.a. wrap-around, i.e. clip to maximum value

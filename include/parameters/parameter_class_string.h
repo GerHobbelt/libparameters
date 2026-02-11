@@ -144,19 +144,33 @@ namespace parameters {
 		// *push* action.
 		//
 
-		struct HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
-			ValueType value;
-		};
+		using ValueSnapshotStore = internal::HistoryRecordValueSnapshot<ValueType>;
 
 		// -----------------------------------------------------------------------------------------
 
 		virtual HistoryRecord get_snapshot(void) const override {
-			// TODO
-			return {};
+			auto* p = new ValueSnapshotStore(value_);
+			return {
+				access_counts(),
+				p
+			};
 		}
 		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
-			// TODO
-			return false;
+			// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
+			(void)data.access_counts;
+
+			LIBPRMTR_DBG_HIT();
+			reset_fault();
+
+			const ValueType* v = data.get_value<ValueType>();
+			value_ = *v;
+
+			return true;
+		}
+		virtual void destroy_snapshot(HistoryRecord &ref) override {
+			const ValueType* v = ref.get_value<ValueType>();
+			delete v;
+			ref.value.ref = nullptr;
 		}
 
 public:
@@ -584,7 +598,7 @@ public:
 		T value_;
 		T default_;
 
-		std::vector<HistoryRecord> *history_;
+		// std::vector<HistoryRecord> *history_;
 
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};

@@ -53,7 +53,10 @@ namespace parameters {
 
 	// Using this one as the base for fundamental types:
 	template <class T, class Assistant, ParamType ClassTypeId>
-		requires (IsSmallInteger16<T>())
+		requires requires {
+			requires IsSmallInteger16<T>();
+			requires is_simple_value_type<T>;
+		}
 	class SmallValueTypedParam: public Param {
 		using RTP = SmallValueTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
@@ -157,46 +160,30 @@ namespace parameters {
 		// *push* action.
 		//
 
-		class TypedParamValueSnapshotStore: public ParamValueSnapshotStore {
-		public:
-			TypedParamValueSnapshotStore() = delete;
-			TypedParamValueSnapshotStore(const ValueType val): ParamValueSnapshotStore(val) {}
-
-			friend class RTP;
-
-		protected:
-			void set_value(const ValueType val) {
-				ParamValueSnapshotStore::set_value<ValueType>(val);
-			}
-		public:
-			ValueType value(void) const {
-				return ParamValueSnapshotStore::value<ValueType>();
-			};
-		};
+		using ValueSnapshotStore = internal::HistoryRecordValueSnapshot<ValueType>;
 
 		// -----------------------------------------------------------------------------------------
 
 		virtual HistoryRecord get_snapshot(void) const override {
-			// TODO
-			return {nullptr, access_counts(), TypedParamValueSnapshotStore(ValueType(b_value_))};
+			return {
+				access_counts(),
+				ValueType(b_value_) // SVO
+			};
 		}
 		virtual bool reset_to_snapshot(const HistoryRecord &data) override {
-			// TODO
-			// 
 			// TODO: do we reset access_counts when we reset a snapshot?  Current decision: we DON'T.
 			(void)data.access_counts;
 
-			const TypedParamValueSnapshotStore &src = std::any_cast<const TypedParamValueSnapshotStore &>(data.value);
-#if 0
-			set_raw_value(src.value());
-#else
 			LIBPRMTR_DBG_HIT();
 			reset_fault();
 
-			ValueType v = src.value();
+			ValueType v = data.get_value<ValueType>();
 			b_value_ = v;
-#endif
+
 			return true;
+		}
+		virtual void destroy_snapshot(HistoryRecord &ref) override {
+			/**/
 		}
 
 public:
@@ -561,7 +548,7 @@ public:
 		//using value_ = Param::b_value_;
 		//using default_ = Param::b_default_;
 
-		std::unique_ptr<std::vector<HistoryRecord>> history_;
+		// std::unique_ptr<std::vector<HistoryRecord>> history_;
 
 		// Assistant assistant_;   --> use one instance for all instances; if you want more sophistication, replace the default `on_format_f_` instead.
 	};

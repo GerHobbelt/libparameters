@@ -19,7 +19,6 @@ namespace parameters {
 
 	class Param;
 	class ParamsVector;
-	class ParamValueSnapshotStore;
 
 	// History
 	//
@@ -54,62 +53,238 @@ namespace parameters {
 	// *push* action.
 	//
 
-	// virtual base base serving as the base to derive from in any derived parameter type.
-	// Used for storing/recovering any parameter's actual and default values, as they were at the time of
-	// the snapshot...
-	class HistoryRecordValueSnapshotBase {
-	public:
-		HistoryRecordValueSnapshotBase() = default;
-		virtual ~HistoryRecordValueSnapshotBase() = default;
+	namespace internal {
 
-	protected:
-		// actual_value
-	};
+		// virtual base base serving as the base to derive from in any derived parameter type.
+		// Used for storing/recovering any parameter's actual and default values, as they were at the time of
+		// the snapshot...
+		class HistoryRecordValueSnapshotBase {
+		protected:
+			friend class ::parameters::Param;
 
-	// declared and defined elsewhere:
+			HistoryRecordValueSnapshotBase() = default;
+			//
+			// THOUGHT: wwe don't really need the virtual destructor as the only one that's allowed to create
+			// and *destroy* the HistoryRecordValueSnapshotBase / HistoryRecordValueSnapshot instance is
+			// the Param that created that one!
+			//
+			// To help facilitate this design goal, this particular class is placed in the 'internal' namespace,
+			// Param is declared a friend and all access is 'protected'.
+			//
+			// Oh, wait!! Won't we need it when we code this thing as a multi-purpose arbitrary type value store?
+			// Nope, the argument stands: every user will know exactly what they put in here and will only ever
+			// attempt to get the same thing out. So we can safely leave this to the befriended implementation. ;-)
+			// Of course, pedantic language lawyers won't agree, but this is the absolute smallest memory
+			// footprint we'll get, without any real loss of code quality IMO: we have a fully-protected class
+			// that's tightly coupled to a single BFF: it's class Param-derived buddy parameter type.
+			//
+			// The trick here is that we will always only a 'small value instance' (iff `HistoryRecordValueSnapshot<T>`
+			// happens to be small and suitable enough, *or* have the parameter allocate the snapshot copy
+			// on the heap and merely store a pointer to it in here, while the friend's `Param::clear_history()` will
+			// be responsible for taking care of proper cleanup, so there's no heap leakage for those
+			// parameter types that have those bigger value demands.
+			//
+			/* virtual */ ~HistoryRecordValueSnapshotBase() = default;
+
+			// Note that any HistoryRecordValueSnapshot is MOVABLE but NOT COPYABLE: we apply this restriction
+			// to it to help support custom object type parameters, where *copying* the value might not
+			// be desirable.
+			// Meanwhile, the intended use (in the HistoryStack) should be perfectly fine and doable with
+			// a move-only snapshot instance for every parameter, so this isn't a real limitation per se.
+			HistoryRecordValueSnapshotBase(const HistoryRecordValueSnapshotBase &src) = delete;
+			HistoryRecordValueSnapshotBase(HistoryRecordValueSnapshotBase &&src) noexcept = default;
+			HistoryRecordValueSnapshotBase& operator =(const HistoryRecordValueSnapshotBase &src) = delete;
+			HistoryRecordValueSnapshotBase& operator =(HistoryRecordValueSnapshotBase &&src) noexcept = default;
+
+		protected:
+			// actual_value
+		};
+
+		// each Param type provides its own snapshot derivative --> Param<T>::HistoryRecordValueSnapshot
+		template<typename T>
+		class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
+		protected:
+			friend class ::parameters::Param;
+		public: // ^^^^ In the words of the standard: "Friendship is neither inherited nor transitive." See n4659, the last draft of the C++17 standard, Chapter 14.3 "Friends", paragraph 10.
+
+			using ValueType = T;
+
+			HistoryRecordValueSnapshot(const T &v): value(v) {}
+			/* virtual */ ~HistoryRecordValueSnapshot() = default;
+
+			HistoryRecordValueSnapshot(const HistoryRecordValueSnapshot &src) = delete;
+			HistoryRecordValueSnapshot(HistoryRecordValueSnapshot &&src) noexcept = default;
+			HistoryRecordValueSnapshot& operator =(const HistoryRecordValueSnapshot &src) = delete;
+			HistoryRecordValueSnapshot& operator =(HistoryRecordValueSnapshot &&src) noexcept = default;
+
+			T value;	// a fresh copy of the parameter value, to be kept in the HistoryStack.
+		};
+
+	} // namespace: internal
+
+
+	// The HistoryRecord is the representation of each Param's snapshot that's suitable for general use.
 	//
-	// DESIGN TODO: move this into the Param derivatives: each type should provide its own snapshot derivative!
-	// --> Param<T>::HistoryRecordValueSnapshot
-#if 01
-	template<typename T>
-	class HistoryRecordValueSnapshot: public HistoryRecordValueSnapshotBase {
-	public:
-		using ValueType = T;
+	// It stores one HistoryRecordValueSnapshot value/instance in a type-agnostic way, plus a few other
+	// bits as is deemed necessary by libparameters.
+	//
+	// DESIGN DETAIL:
+	// Aye, at some point we were using [`std::any`](https://en.cppreference.com/w/cpp/utility/any.html)
+	// for storing that parameter-type-specific value, but it turns out that while `std::any` is nice,
+	// it adds a metric shit-ton of metadata storage cost, including a SBO feature that *we* don't need:
+	// we can roll our own, without even the need to keep type info: our friend Param(derivative) will
+	// take care of it all: see get_snapshot() / destroy_snapshot() virtual methods in Param et al.
+	//
 
-		HistoryRecordValueSnapshot(const T &v): value(v) {}
-		// ...
-		T value;
-	};
-#else
-	template<typename T>
-	class HistoryRecordValueSnapshot;
-#endif
-
-
+	//
+	// KEY OBSERVATION: the derived type specializations SHOULD NOT add storage cost to the base class:
+	// our 'history stack' uses a std::vector of these ParamValueSnapshotStore buggers and reckons
+	// there's only some run-time indirection cost for larger/non-native types which do not match
+	// the is_smaller_than_C_pointer_type<T> concept!
+	//
+	// EDIT: while this added some level of interchangability as everybody would have the same size
+	// HistoryRecord, I now find that is bollocks as precisely that bit of the interface makes the
+	// whole thing unsafe: you cannot mix history snapshot records from multiple parameters anyway,
+	// so you should always, plus they're NOT COPYABLE for a reason: any userland management layer
+	// code'ld better track the history snapshot index numbers and leave the management of the
+	// history records themselvbes to the owning parameter, each! --> TODO: bacvkpedal on this bit of the design!
+	//
 
 	class HistoryRecord;
 	using HistoryRecordPtr = HistoryRecord *;
 
 	class HistoryRecord final {
-	protected:
-		using cstring = internal::cstring;
-
-		// `title` is an optional bit of info: when no title (or empty title) was provided when the historic snapshot
-		// was created, then that implies we DO NOT have a specific title in mind and merely wish to refer to the
-		// historic snapshot by way of its associated numeric index value.
-		cstring _title{};
-
 	public:
 		HistoryRecord() = default;
-		HistoryRecord(std::string_view title_arg, access_counts_t access_counts_arg, const std::any &value_arg)
-			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
-		{}
-		HistoryRecord(const char *title_arg, access_counts_t access_counts_arg, const std::any &value_arg)
-			: _title(title_arg), access_counts(access_counts_arg), value(value_arg)
-		{}
 
-		std::string_view title(void) const noexcept {
-			return _title.view();
+		template <typename T>
+			requires is_bool_type<T>
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			static_assert(std::same_as<T, bool>);
+			value.b = value_arg;
+		}
+		template <typename T>
+			requires std::is_enum_v<T>
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			// cast eny enum to int64_t:
+			value.i = reinterpret_cast<int64_t>(value_arg);
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_floating_point_v<T>;
+				requires std::same_as<T, float>;
+			}
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			value.f = value_arg;
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_floating_point_v<T>;
+				requires !std::same_as<T, float>;
+			}
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			value.d = static_cast<double>(value_arg);
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_integral_v<T>;
+				requires std::is_unsigned_v<T>;
+				requires !is_bool_type<T>;
+			}
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			static_assert(std::is_nothrow_convertible_v<T, uint64_t>);
+			value.u = static_cast<uint64_t>(value_arg);
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_integral_v<T>;
+				requires std::is_signed_v<T>;
+				requires !is_bool_type<T>;
+			}
+		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			static_assert(std::is_nothrow_convertible_v<T, int64_t>);
+			value.i = static_cast<int64_t>(value_arg);
+		}
+		template <typename T>
+			requires requires {
+			requires !std::is_arithmetic_v<T>;
+		}
+		HistoryRecord(access_counts_t access_counts_arg, const T *value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{
+			value.ref = static_cast<const void *>(value_arg);
+		}
+#if 0
+		HistoryRecord(access_counts_t access_counts_arg, const std::any &value_arg)
+			: access_counts(access_counts_arg) /* , value(value_arg) */
+		{}
+#endif
+
+		// and the corresponding fetch operation, for the value component:
+
+		template <typename T>
+			requires is_bool_type<T>
+		T get_value(void) const {
+			return value.b;
+		}
+		template <typename T>
+			requires std::is_enum_v<T>
+		T get_value(void) const {
+			// cast eny enum to int64_t:
+			return reinterpret_cast<T>(value.i);
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_floating_point_v<T>;
+				requires std::same_as<T, float>;
+			}
+		T get_value(void) const {
+			return value.f;
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_floating_point_v<T>;
+				requires !std::same_as<T, float>;
+			}
+		T get_value(void) const {
+			return value.d;
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_integral_v<T>;
+				requires std::is_unsigned_v<T>;
+				requires !is_bool_type<T>;
+			}
+		T get_value(void) const {
+			return static_cast<T>(value.u);
+		}
+		template <typename T>
+			requires requires {
+				requires std::is_integral_v<T>;
+				requires std::is_signed_v<T>;
+				requires !is_bool_type<T>;
+			}
+		T get_value(void) const {
+			return static_cast<T>(value.i);
+		}
+		template <typename T>
+			requires requires {
+			requires !std::is_arithmetic_v<T>;
+		}
+		const T* get_value(void) const {
+			return reinterpret_cast<const T *>(value.ref);
 		}
 
 		access_counts_t access_counts{};
@@ -127,8 +302,17 @@ namespace parameters {
 		//
 		// EDIT: there's some additional Smart Alec-ing going on here, see ParamValueSnapshotStore
 		// for more info.
-#if 0
-		ParamValueSnapshotStore value{};
+#if 01
+		// Small Value Optimization, specifically geared towards our particular use. See the design notes
+		// above at the ParamValueSnapshotStoreBase + ParamValueSnapshotStore definition.
+		union {
+			bool b;
+			uint64_t u;
+			int64_t i;
+			float f;
+			double d;
+			const void *ref;
+		} value{};
 #else
 		std::any value{};
 #endif
