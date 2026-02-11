@@ -142,12 +142,14 @@ namespace parameters {
 	// there's only some run-time indirection cost for larger/non-native types which do not match
 	// the is_smaller_than_C_pointer_type<T> concept!
 	//
-	// EDIT: while this added some level of interchangability as everybody would have the same size
-	// HistoryRecord, I now find that is bollocks as precisely that bit of the interface makes the
-	// whole thing unsafe: you cannot mix history snapshot records from multiple parameters anyway,
-	// so you should always, plus they're NOT COPYABLE for a reason: any userland management layer
-	// code'ld better track the history snapshot index numbers and leave the management of the
-	// history records themselvbes to the owning parameter, each! --> TODO: bacvkpedal on this bit of the design!
+	// The reason why everyone in the Param hierarchy has this somewhat convoluted shapshot record store
+	// mechanism is because so can have a generic API in the Param base class: *that* necessitates
+	// a one-size-fits-all approach... unless we turn the entire API into a `virtual` things, PLUS
+	// having the advanced API bits which make HistoryRecords directly visible to the outside world
+	// moved into each Param derivative itself as a parameter-type bespoke API thing... which
+	// moves the complexity of dealing with snapshot *content* reporting/display/diagnostics to
+	// the management layer a.k.a. *userland*. Not the nicest way of going about it, but I'd
+	// rather like this convoluted snapshot storage code *gone*!
 	//
 
 	class HistoryRecord;
