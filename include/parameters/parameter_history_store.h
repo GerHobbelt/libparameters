@@ -56,6 +56,108 @@ namespace parameters {
 
 
 
+		// Push event onto the history stack.
+		// 
+		// Return the index to the previous state, as it was before the *push*,
+		// which MAY be passed to `pop_historic_event()` at the end of the event's code chunk.
+		//
+		// > NOTE that the returned event index is always larger than zero: a 'zero' history index signifies
+		// > "no history snapshot available" in our API.
+		//
+		// This allows one to code simple push/pop sequences like these:
+		// 
+		//     ... // []
+		//     int a = push_historic_event();
+		//     ... // [a]
+		//     int b = push_historic_event();
+		//     ... // [a, b]
+		//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
+		//     ... // [a]
+		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
+		//     ... // []
+		//     
+	virtual historic_snapshot_index_t push_historic_event(void) = 0;
+
+	// Pop one historic event. When the history stack is empty, the operation is a no-op.
+	//
+	// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
+	virtual void pop_historic_event(historic_snapshot_index_t event = 0) = 0;
+
+	void rewind_history_to(historic_snapshot_index_t event) {
+		pop_historic_event(event);
+	}
+
+	// NOTE: produces the index of the last available historic snapshot.
+	// Returns 0 when there's no history available.
+	virtual historic_snapshot_index_t get_current_historic_event_index(void) const noexcept = 0;
+
+#if 0
+	const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const;
+#endif
+
+	// Produce the individual statistics of the history states in the given range.
+	// 
+	// This is a useful utility when you wish to know/report the usage statistics of the historic events
+	// you're about to pop:
+	//
+	//     auto records = get_historic_statistics(index);
+	//     rewind_history_to(index);
+	//     report_on_experiment_XYZ(records, ...);
+	//
+	// The `end_index` historic event is excluded for the reported range: this is congruent with
+	// usual range specs as done elsewhere: *inclusive* start marker, *exclusive* end marker.
+	//
+	// Out of range historic event indexes are clipped to the available range.
+	std::vector<HistoryRecordPtr> get_historic_statistics(historic_snapshot_index_t start_index = 1, historic_snapshot_index_t end_index = std::numeric_limits<historic_snapshot_index_t>::max()) {
+		if (start_index == 0)
+			start_index = 1;
+		if (end_index == 0) {
+			throw std::invalid_argument("end_index must be 1 or greater; history snapshot indexes are 1-based and you cannot specify a *negative* amount of history to fetch!");
+		}
+		if (history_) {
+			// note: specified indexes are 1-based, hence we need to correct for that in the code below.
+			std::vector<HistoryRecord> &h = *history_;
+			assert(history_->size() + 1 <= std::numeric_limits<historic_snapshot_index_t>::max());
+			historic_snapshot_index_t endidx = std::min(end_index, historic_snapshot_index_t(history_->size() + 1));
+			endidx--;
+			start_index--;
+			auto len = endidx - start_index;
+			std::vector<HistoryRecordPtr> rv{};
+			rv.reserve(len);
+			for (historic_snapshot_index_t idx = start_index; idx < endidx; len++) {
+				rv.push_back(&h[idx]);
+			}
+			return rv;
+		}
+		// otherwise: empty result :: NIL
+		return {};
+	}
+
+	void clear_history(void) {
+		if (history_) {
+			for (HistoryRecord& elem : *history_) {
+				destroy_snapshot(elem);
+			}
+			delete history_;
+			history_ = nullptr;
+		}
+	}
+
+	// -----------------------------------------------------------------------------------------
+
+	virtual HistoryRecord get_snapshot(void) const = 0;
+	virtual bool reset_to_snapshot(const HistoryRecord &data) = 0;
+#if 0
+	virtual void destroy_snapshot(const HistoryRecord* &ref) = 0;   // unfortunetaly: not so easy to code clear_history() then...
+#else
+	virtual void destroy_snapshot(HistoryRecord &ref) = 0;
+#endif
+
+
+
+
+
+
 
 	// -----------------------------------------------------------------------------------------
 

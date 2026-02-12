@@ -182,8 +182,7 @@ namespace parameters {
 		// *push* action.
 		//
 
-
-		// Push `title` event onto the history stack.
+		// Push event onto the history stack.
 		// 
 		// Return the index to the previous state, as it was before the *push*,
 		// which MAY be passed to `pop_historic_event()` at the end of the event's code chunk.
@@ -194,25 +193,21 @@ namespace parameters {
 		// This allows one to code simple push/pop sequences like these:
 		// 
 		//     ... // []
-		//     int a = push_historic_event("a");
+		//     int a = push_historic_event();
 		//     ... // [a]
-		//     int b = push_historic_event("b");
+		//     int b = push_historic_event();
 		//     ... // [a, b]
 		//     pop_historic_event(b);  // pops the 'b' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // [a]
 		//     pop_historic_event(a);  // pops the 'a' event, eqv. to `pop_historic_event();` at this moment in run-time.
 		//     ... // []
 		//     
-		historic_snapshot_index_t push_historic_event(std::string_view title) {
-			// TODO
-		}
+		virtual historic_snapshot_index_t push_historic_event(void) = 0;
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.
 		//
 		// When the `event` parameter is used, this call is equivalent to `rewind_history_to(event)`.
-		void pop_historic_event(historic_snapshot_index_t event = 0) {
-			// TODO
-		}
+		virtual void pop_historic_event(historic_snapshot_index_t event = 0) = 0;
 
 		void rewind_history_to(historic_snapshot_index_t event) {
 			pop_historic_event(event);
@@ -220,16 +215,11 @@ namespace parameters {
 
 		// NOTE: produces the index of the last available historic snapshot.
 		// Returns 0 when there's no history available.
-		historic_snapshot_index_t get_current_historic_event_index(void) const noexcept {
-			// TODO
-			return {};
-		}
+		virtual historic_snapshot_index_t get_current_historic_event_index(void) const noexcept = 0;
 
-		const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const {
-			// TODO
-			static HistoryRecord rec{};
-			return rec;
-		}
+#if 0
+		const HistoryRecord &get_historic_event(historic_snapshot_index_t event) const;
+#endif
 
 		// Produce the individual statistics of the history states in the given range.
 		// 

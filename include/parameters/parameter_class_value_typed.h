@@ -41,10 +41,7 @@ namespace parameters {
 
 	// Using this one as the base for fundamental types:
 	template <class T, class Assistant, ParamType ClassTypeId>
-		requires requires {
-		requires is_simple_value_type<T>;
-		requires std::is_arithmetic_v<T>;
-	}
+		requires requires is_simple_value_type<T>
 	class ValueTypedParam: public Param {
 		using RTP = ValueTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;

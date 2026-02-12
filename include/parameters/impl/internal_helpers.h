@@ -56,6 +56,7 @@ namespace parameters {
 		requires !std::is_void_v<T>;
 		requires !std::is_null_pointer_v<T>;
 		requires sizeof(T) <= sizeof(void *);
+		requires std::is_arithmetic_v<T> || std::is_enum_v<T>;
 	};
 
 
