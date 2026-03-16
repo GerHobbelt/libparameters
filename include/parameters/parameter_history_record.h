@@ -188,7 +188,7 @@ namespace parameters {
 		template <typename T>
 			requires requires {
 				requires std::is_floating_point_v<T>;
-				requires !std::same_as<T, float>;
+				requires !std::same_as<T, double>;
 			}
 		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
 			: access_counts(access_counts_arg) /* , value(value_arg) */
@@ -220,8 +220,9 @@ namespace parameters {
 			value.i = static_cast<int64_t>(value_arg);
 		}
 		template <typename T>
-			requires requires {
+		requires requires {
 			requires !std::is_arithmetic_v<T>;
+			requires !std::is_enum_v<T>;
 		}
 		HistoryRecord(access_counts_t access_counts_arg, const T *value_arg)
 			: access_counts(access_counts_arg) /* , value(value_arg) */
@@ -258,7 +259,7 @@ namespace parameters {
 		template <typename T>
 			requires requires {
 				requires std::is_floating_point_v<T>;
-				requires !std::same_as<T, float>;
+				requires !std::same_as<T, double>;
 			}
 		T get_value(void) const {
 			return value.d;
@@ -282,8 +283,9 @@ namespace parameters {
 			return static_cast<T>(value.i);
 		}
 		template <typename T>
-			requires requires {
+		requires requires {
 			requires !std::is_arithmetic_v<T>;
+			requires !std::is_enum_v<T>;
 		}
 		const T* get_value(void) const {
 			return reinterpret_cast<const T *>(value.ref);
