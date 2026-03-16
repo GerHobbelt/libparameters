@@ -43,6 +43,7 @@ namespace parameters {
 	using Int16Param = SmallValueTypedParam<int16_t, BasicValueParamParseAssistant, INT16_PARAM>;
 	using UInt16Param = SmallValueTypedParam<uint16_t, BasicValueParamParseAssistant, UINT16_PARAM>;
 
+	using Double80Param = ValueTypedParam<long double, BasicValueParamParseAssistant, DOUBLE_80_PARAM>;
 	using DoubleParam = ValueTypedParam<double, BasicValueParamParseAssistant, DOUBLE_PARAM>;
 	using FloatParam = ValueTypedParam<float, BasicValueParamParseAssistant, FLOAT_PARAM>;
 
@@ -73,6 +74,7 @@ namespace parameters {
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(FloatParam);
 	DECL_FMT_FORMAT_PARAMOBJTYPE(DoubleParam);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Double80Param);
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(BoolParam);
 

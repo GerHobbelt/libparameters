@@ -102,7 +102,7 @@ namespace parameters {
 		new_value.clear();
 		const char *delimiters = assistant.parse_separators.c_str();
 		while (s < e) {
-			// leading whitespace removel; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
+			// leading whitespace removal; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
 			while (isspace(*s))
 				s++;
 			auto n = strcspn(s, delimiters);
@@ -124,7 +124,12 @@ namespace parameters {
 				char *endptr = nullptr;
 				// https://stackoverflow.com/questions/25315191/need-to-clean-up-errno-before-calling-function-then-checking-errno?rq=3
 				clear_errno();
+				// We accept decimal, hex and octal numbers here, not just the ubiquitous 0, 1 and -1. `+5` also implies TRUE as far as we are concerned. We are tolerant on our input here, not pedantic, *by design*.
+				// However, we do restrict our values to the 32-bit signed range: this is picked for the tolerated numeric value range as that equals the IntPAram (int32_t) one, but granted: this range restriction is
+				// a matter of taste and arguably arbitrary. We've pondered limiting the accepted numerical values to the range of an int8_t (-128 .. + 127) but the ulterior goal here is to stay as close to the int32_t
+				// IntParam value parser code as possible, so int32_t range it is....
 				auto parsed_value = strtol(s, &endptr, 10);
+				using ParsedValueType = decltype(parsed_value);
 				auto ec = errno;
 				bool val = bool(parsed_value);
 				bool good = (endptr != nullptr && ec == E_OK);
@@ -135,17 +140,66 @@ namespace parameters {
 					good = (*endptr == '\0');
 
 					// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT32_MIN, INT32_MAX].
-					if (val != parsed_value && ec == E_OK) {
+					if (ParsedValueType(val) != parsed_value && ec == E_OK) {
 						good = false;
 						ec = ERANGE;
 					}
 				} else {
-					// failed to parse value.
+					// failed to parse boolean value as numeric value (zero, non-zero). Try to parse as a word (true/false) or symbol (+/-) instead.
+					switch (tolower(s[0])) {
+					case 't':
+						// true; only valid when a single char or word:
+						// (and, yes, we are very lenient: if some Smart Alec enters "Tamagotchi" as a value here, we consider that a valid equivalent to TRUE. Tolerant *by design*.)
+						good = is_single_word(s);
+						val = 1;
+						break;
+
+					case 'f':
+						// false; only valid when a single char or word:
+						// (and, yes, we are very lenient again: if some Smart Alec enters "Favela" as a value here, we consider that a valid equivalent to FALSE. Tolerant *by design*. Bite me.)
+						good = is_single_word(s);
+						val = 0;
+						break;
+
+					case 'y':
+					case 'j':
+						// yes / ja; only valid when a single char or word:
+						good = is_single_word(s);
+						val = 1;
+						break;
+
+					case 'n':
+						// no; only valid when a single char or word:
+						good = is_single_word(s);
+						val = 0;
+						break;
+
+					case 'x':
+					case '+':
+						// on; only valid when alone:
+						good = is_optional_whitespace(s + 1);
+						val = 1;
+						break;
+
+					case '-':
+					case '.':
+						// off; only valid when alone:
+						good = is_optional_whitespace(s + 1);
+						val = 0;
+						break;
+
+					default:
+						// we reject everything else as not-a-boolean-value.
+						good = false;
+						break;
+					}
+
 					if (!endptr)
 						endptr = s;
 				}
 
 				if (!good) {
+					[[unlikely]];
 					pos = endptr - vs;
 
 					// produce a sensible snippet of this element plus what follows...
@@ -228,10 +282,10 @@ namespace parameters {
 
 			// Return string representing the type of the parameter value, e.g. "integer".
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-			return "Int32Array";
+			return "BoolArray";
 
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-			return "set of integers";
+			return "set of booleans";
 
 		default:
 			assert(0);

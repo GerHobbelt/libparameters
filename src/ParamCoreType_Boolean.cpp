@@ -33,8 +33,9 @@ namespace parameters {
 		// a matter of taste and arguably arbitrary. We've pondered limiting the accepted numerical values to the range of an int8_t (-128 .. + 127) but the ulterior goal here is to stay as close to the int32_t
 		// IntParam value parser code as possible, so int32_t range it is....
 		auto parsed_value = strtol(vs, &endptr, 0);
+		using ParsedValueType = decltype(parsed_value);
 		auto ec = errno;
-		int32_t val = int32_t(parsed_value);
+		bool val = bool(parsed_value);
 		bool good = (endptr != nullptr && ec == E_OK);
 		std::string errmsg;
 		if (good) {
@@ -45,7 +46,7 @@ namespace parameters {
 			good = (*endptr == '\0');
 
 			// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT32_MIN, INT32_MAX].
-			if (val != parsed_value && ec == E_OK) {
+			if (ParsedValueType(val) != parsed_value && ec == E_OK) {
 				good = false;
 				ec = ERANGE;
 			}
@@ -109,6 +110,7 @@ namespace parameters {
 		}
 
 		if (!good) {
+			[[unlikely]];
 			target.fault();
 			if (ec != E_OK) {
 				if (ec == ERANGE) {

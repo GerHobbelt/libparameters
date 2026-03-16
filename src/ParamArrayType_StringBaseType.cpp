@@ -31,10 +31,13 @@ namespace parameters {
 		char small_buf[MAX_SMALLSIZE + 2];
 		const auto slen = strlen(svs);
 		char *vs;
+		// the std::unique_ptr ensures this heap space is properly released at end of scope, no matter what happens next in this code.
+		std::unique_ptr<char> vs_dropper;
 		if (slen <= MAX_SMALLSIZE) {
 			vs = small_buf;
 		} else {
-			vs = new char[slen + 2];
+			vs_dropper.reset(new char[slen + 2]);
+			vs = vs_dropper.get();
 		}
 		// The value string will have a NUL sentinel at both ends while we process it.
 		// This helps simplify and speed up the suffix checks below.
@@ -97,7 +100,7 @@ namespace parameters {
 		new_value.clear();
 		const char *delimiters = assistant.parse_separators.c_str();
 		while (s < e) {
-			// leading whitespace removel; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
+			// leading whitespace removal; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
 			while (isspace(*s))
 				s++;
 			auto n = strcspn(s, delimiters);
@@ -197,10 +200,6 @@ namespace parameters {
 		return std::move(rv);
 	}
 #endif
-
-
-
-
 
 #include <parameters/sourceref_defend.h>
 

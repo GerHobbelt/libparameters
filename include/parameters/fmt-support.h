@@ -28,14 +28,14 @@ namespace fmt {                                                                 
 																							 \
     auto format(parameters::Type c, format_context &ctx) const -> decltype(ctx.out()) {      \
 		auto out = ctx.out();                                                                \
-		out = std::format_to(out, "[");                                                      \
+		out = fmt::format_to(out, "[");                                                      \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
 		auto c_as_str = parameters::format_as(c);											 \
 		out = format(c_as_str, ctx);			                              		         \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
-		return std::format_to(out, "]");                                                     \
+		return fmt::format_to(out, "]");                                                     \
 	}																						 \
   };                                                                                         \
                                                                                              \
@@ -104,14 +104,14 @@ namespace fmt {                                                                 
 																							 \
     auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out()) {        \
 		auto out = ctx.out();                                                                \
-		out = std::format_to(out, "[");                                                      \
+		out = fmt::format_to(out, "[");                                                      \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
 		auto c_as_str = c.format_param_as();	       										 \
 		out = format(c_as_str, ctx);			                              		         \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
-		return std::format_to(out, "]");                                                     \
+		return fmt::format_to(out, "]");                                                     \
     }                                                                                        \
   };                                                                                         \
                                                                                              \

@@ -188,7 +188,7 @@ namespace parameters {
 		template <typename T>
 			requires requires {
 				requires std::is_floating_point_v<T>;
-				requires !std::same_as<T, double>;
+				requires !std::same_as<T, float>;
 			}
 		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
 			: access_counts(access_counts_arg) /* , value(value_arg) */
@@ -259,7 +259,7 @@ namespace parameters {
 		template <typename T>
 			requires requires {
 				requires std::is_floating_point_v<T>;
-				requires !std::same_as<T, double>;
+				requires !std::same_as<T, float>;
 			}
 		T get_value(void) const {
 			return value.d;

@@ -100,7 +100,7 @@ namespace parameters {
 		new_value.clear();
 		const char *delimiters = assistant.parse_separators.c_str();
 		while (s < e) {
-			// leading whitespace removel; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
+			// leading whitespace removal; only relevant for the 2nd element and beyond as we already stripped leading whitespace for the first element in the prefix-skipping code above.
 			while (isspace(*s))
 				s++;
 			auto n = strcspn(s, delimiters);
@@ -122,7 +122,8 @@ namespace parameters {
 				char *endptr = nullptr;
 				// https://stackoverflow.com/questions/25315191/need-to-clean-up-errno-before-calling-function-then-checking-errno?rq=3
 				clear_errno();
-				auto parsed_value = strtol(s, &endptr, 10);
+				auto parsed_value = strtold(s, &endptr);
+				using ParsedValueType = decltype(parsed_value);
 				auto ec = errno;
 				float val = float(parsed_value);
 				bool good = (endptr != nullptr && ec == E_OK);
@@ -133,7 +134,7 @@ namespace parameters {
 					good = (*endptr == '\0');
 
 					// check if our parsed value is out of legal range: we check the type conversion as that is faster than checking against [INT32_MIN, INT32_MAX].
-					if (val != parsed_value && ec == E_OK) {
+					if (ParsedValueType(val) != parsed_value && ec == E_OK) {
 						good = false;
 						ec = ERANGE;
 					}
@@ -144,6 +145,7 @@ namespace parameters {
 				}
 
 				if (!good) {
+					[[unlikely]];
 					pos = endptr - vs;
 
 					// produce a sensible snippet of this element plus what follows...
@@ -226,10 +228,10 @@ namespace parameters {
 
 			// Return string representing the type of the parameter value, e.g. "integer".
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_INSPECT:
-			return "Int32Array";
+			return "FloatArray";
 
 		case ValueFetchPurpose::VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY:
-			return "set of integers";
+			return "set of (32-bit) floating point values";
 
 		default:
 			assert(0);
