@@ -172,8 +172,15 @@ namespace parameters {
 		HistoryRecord(access_counts_t access_counts_arg, const T value_arg)
 			: access_counts(access_counts_arg) /* , value(value_arg) */
 		{
-			// cast eny enum to int64_t:
+			// cast any enum to int64_t:
+			//
+			// error C2440: 'reinterpret_cast': cannot convert from 'const int64_t' to 'tesseract::PageSegMode'
+			//              Conversion to enumeration type requires an explicit cast (static_cast, C-style cast or parenthesized function-style cast)
+#if 0
 			value.i = reinterpret_cast<int64_t>(value_arg);
+#else
+			value.i = static_cast<int64_t>(value_arg);
+#endif
 		}
 		template <typename T>
 			requires requires {
@@ -245,8 +252,15 @@ namespace parameters {
 		template <typename T>
 			requires std::is_enum_v<T>
 		T get_value(void) const {
-			// cast eny enum to int64_t:
+			// cast any enum to int64_t:
+			//
+			// error C2440: 'reinterpret_cast': cannot convert from 'const int64_t' to 'tesseract::PageSegMode'
+			//              Conversion to enumeration type requires an explicit cast (static_cast, C-style cast or parenthesized function-style cast)
+#if 0
 			return reinterpret_cast<T>(value.i);
+#else
+			return static_cast<T>(value.i);
+#endif
 		}
 		template <typename T>
 			requires requires {
