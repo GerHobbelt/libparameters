@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_VECTOR_SURPLUS_SETS_H_
 #define _LIB_PARAMS_VECTOR_SURPLUS_SETS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_sets.h>
 #include <parameters/parameter_class_shorthand.h>

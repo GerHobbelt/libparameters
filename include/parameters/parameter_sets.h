@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_VECTOR_SETS_H_
 #define _LIB_PARAMS_VECTOR_SETS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
 
 #include <cstdint>

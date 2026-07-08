@@ -4,6 +4,7 @@
 #ifndef _LIB_PARAMS_STDIOREPORTFILE_H_
 #define _LIB_PARAMS_STDIOREPORTFILE_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/reportwriter.h>
 
 #include <cstdint>

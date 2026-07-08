@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_BASE_H_
 #define _LIB_PARAMS_CLASSES_BASE_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_globals.h>
@@ -205,6 +206,7 @@ namespace parameters {
 		//     
 		historic_snapshot_index_t push_historic_event(std::string_view title) {
 			// TODO
+			return -1;
 		}
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.

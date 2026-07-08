@@ -12,7 +12,7 @@
       const type::TheEventHandlers& userdef_handlers
 
 #define THE_4_HANDLERS_PROTO_4_SURPLUS(type)															\
-      std::string_view name, std::string_view comment, ParamState state = {},	                      				\
+      std::string_view name, std::string_view comment, ParamState state = {},	                      	\
 	  const type::TheEventHandlers& userdef_handlers = type::TheEventHandlers()
 
 
@@ -25,7 +25,7 @@
       const type::TheEventHandlers& userdef_handlers
 
 #define THE_4_HANDLERS_PROTO_4_SURPLUS_IMPL(type)														\
-      std::string_view name, std::string_view comment, ParamState state,	                   						\
+      std::string_view name, std::string_view comment, ParamState state,	                   			\
 	  const type::TheEventHandlers& userdef_handlers
 
 

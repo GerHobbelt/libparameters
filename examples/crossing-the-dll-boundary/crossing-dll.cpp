@@ -49,8 +49,9 @@ namespace {
 
 } // namespace 
 
+
 extern "C"
-int function_exported_from_dll(void) {
+PARAMLIB_DLL_API int function_exported_from_dll(void) {
 
 	display(var1);
 	display(var2);

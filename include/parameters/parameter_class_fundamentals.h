@@ -7,8 +7,10 @@
 #ifndef _LIB_PARAMS_CLASSES_FUNDAMENTALS_H_
 #define _LIB_PARAMS_CLASSES_FUNDAMENTALS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/fmt-support.h>
 #include <parameters/impl/internal_cstring.h>
+
 #include <cstdint>
 #include <string>
 #include <vector>

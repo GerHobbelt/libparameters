@@ -5,6 +5,8 @@
 #ifndef PARAMETERS_FMT_SUPPORT_H_
 #define PARAMETERS_FMT_SUPPORT_H_
 
+#include <parameters/dll_export_helper.h>
+
 #include <fmt/base.h>
 #include <fmt/format.h>
 
