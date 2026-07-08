@@ -2,6 +2,8 @@
 #ifndef _LIB_PARAMS_IMPL_HELPERS_H_
 #define _LIB_PARAMS_IMPL_HELPERS_H_
 
+#include <parameters/dll_export_helper.h>
+
 #include <type_traits>
 
 #include <cassert>

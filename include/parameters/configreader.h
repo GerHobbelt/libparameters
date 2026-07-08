@@ -7,6 +7,8 @@
 #ifndef _LIB_PARAMS_CONFIGREADER_H_
 #define _LIB_PARAMS_CONFIGREADER_H_
 
+#include <parameters/dll_export_helper.h>
+
 #include <cstdint>
 #include <string>
 

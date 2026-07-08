@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_REF_TYPED_H_
 #define _LIB_PARAMS_CLASSES_REF_TYPED_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
@@ -41,7 +42,7 @@ namespace parameters {
 
 	// Use this one for arbitrary other classes of parameter you wish to use/track:
 	template <class T, class Assistant, ParamType ClassTypeId>
-	class RefTypedParam: public Param {
+	class PARAMLIB_DLL_API RefTypedParam: public Param {
 		using RTP = RefTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
 

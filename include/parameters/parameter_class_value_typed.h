@@ -7,6 +7,8 @@
 #ifndef _LIB_PARAMS_CLASSES_VALUE_TYPED_H_
 #define _LIB_PARAMS_CLASSES_VALUE_TYPED_H_
 
+#include <parameters/dll_export_helper.h>
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
@@ -45,7 +47,7 @@ namespace parameters {
 		requires is_simple_value_type<T>;
 		requires std::is_arithmetic_v<T>;
 	}
-	class ValueTypedParam: public Param {
+	class PARAMLIB_DLL_API ValueTypedParam: public Param {
 		using RTP = ValueTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
 

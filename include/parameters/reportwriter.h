@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_REPORTWRITER_H_
 #define _LIB_PARAMS_REPORTWRITER_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_sets.h>
 #include <parameters/CString.hpp>
@@ -28,7 +29,7 @@ namespace parameters {
 	// When printing to stdout info text is included; the reportwriter must buffer and re-order the name + info=comment + value as desired..
 	// Info text is omitted when printing to a basic config file.
 
-	class ReportWriter {
+	class PARAMLIB_DLL_API ReportWriter {
 	public:
 		enum ReportType: int {
 			PARAMREPORT_CUSTOM_OUTPUT = 0,

@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_STRING_H_
 #define _LIB_PARAMS_CLASSES_STRING_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
@@ -41,7 +42,7 @@ namespace parameters {
 
 	// Use this one for std::String parameters: those are kinda special...
 	template <class T, class Assistant, ParamType ClassTypeId>
-	class StringTypedParam: public Param {
+	class PARAMLIB_DLL_API StringTypedParam: public Param {
 		using RTP = StringTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
 

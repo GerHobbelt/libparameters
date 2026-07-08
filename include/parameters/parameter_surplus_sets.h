@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_VECTOR_SURPLUS_SETS_H_
 #define _LIB_PARAMS_VECTOR_SURPLUS_SETS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_sets.h>
 #include <parameters/parameter_class_shorthand.h>
@@ -27,7 +28,7 @@ namespace parameters {
 	// A set (vector) of surplus parameters, i.e. parameters which are defined at run-time, rather than at compile-time.
 	// This SurplusParamsVector class is the owner of each of these (heap allocated) parameters, which are created on demand
 	// when calling the add() method.
-	class SurplusParamsVector: public ParamsVector {
+	class PARAMLIB_DLL_API SurplusParamsVector: public ParamsVector {
 	public:
 		SurplusParamsVector() = delete;
 		SurplusParamsVector(const char* title);

@@ -2,6 +2,7 @@
 #ifndef _LIB_PARAMS_SNAPSHOTS_H_
 #define _LIB_PARAMS_SNAPSHOTS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
 
 #include <stdint.h>
@@ -20,7 +21,7 @@ namespace parameters {
 
 	typedef Snapshot *SnapshotPtr;
 
-	class Snapshot {
+	class PARAMLIB_DLL_API Snapshot {
 		friend class SnapshotSeries;
 
 	protected:
@@ -42,7 +43,7 @@ namespace parameters {
 		std::vector<datums> data;
 	};
 
-	class SnapshotSeries {
+	class PARAMLIB_DLL_API SnapshotSeries {
 	protected:
 		SnapshotSeries() = default;
 		~SnapshotSeries();

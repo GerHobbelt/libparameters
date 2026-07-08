@@ -7,6 +7,8 @@
 #ifndef _LIB_PARAMS_GLOBALS_H_
 #define _LIB_PARAMS_GLOBALS_H_
 
+#include <parameters/dll_export_helper.h>
+
 namespace parameters {
 
 	class ParamsVector;
@@ -20,7 +22,7 @@ namespace parameters {
 	//
 	// TODO(daria): remove GlobalParams() when all global Tesseract
 	// parameters are converted to members.
-	ParamsVector &GlobalParams(void);
+	PARAMLIB_DLL_API ParamsVector &GlobalParams(void);
 
 } // namespace 
 

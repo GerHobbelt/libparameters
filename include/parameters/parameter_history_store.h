@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_HISTORY_STORE_H_
 #define _LIB_PARAMS_HISTORY_STORE_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_history_record.h>
 #include <parameters/parameter_access_metrics.h>

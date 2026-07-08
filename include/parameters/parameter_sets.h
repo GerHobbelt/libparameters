@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_VECTOR_SETS_H_
 #define _LIB_PARAMS_VECTOR_SETS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
 
 #include <cstdint>
@@ -27,7 +28,7 @@ namespace parameters {
 	using ParamRef = Param&;
 
 	// Custom equivalent of std::hash<Param> + std::equal_to<Param> for std::unordered_map<const char *key, Param & value>.
-	class ParamHash
+	class PARAMLIB_DLL_API ParamHash
 	{
 	public:
 		// hash:
@@ -43,7 +44,7 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// Custom implementation of class Compare for std::sort.
-	class ParamComparer
+	class PARAMLIB_DLL_API ParamComparer
 	{
 	public:
 		// compare as a-less-b? for purposes of std::sort et al:
@@ -67,7 +68,7 @@ namespace parameters {
 
 	// A set (vector) of parameters. While this is named *vector* the internal organization
 	// is hash table based to provide fast random-access add / remove / find functionality.
-	class ParamsVector {
+	class PARAMLIB_DLL_API ParamsVector {
 	protected:
 		ParamsHashTableType params_;
 
@@ -145,7 +146,7 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// an (ad-hoc?) collection of ParamsVector instances.
-	class ParamsVectorSet final {
+	class PARAMLIB_DLL_API ParamsVectorSet final {
 	private:
 		std::vector<ParamsVector *> collection_;
 

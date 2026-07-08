@@ -4,6 +4,7 @@
 #ifndef _LIB_PARAMS_STRINGCONFIGREADER_H_
 #define _LIB_PARAMS_STRINGCONFIGREADER_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/configreader.h>
 #include <parameters/CString.hpp>
 
@@ -12,7 +13,7 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
-	class StringConfigReader: public ConfigReader {
+	class PARAMLIB_DLL_API StringConfigReader: public ConfigReader {
 	public:
 		StringConfigReader(const char *data, size_t size);
 		StringConfigReader(const uint8_t *data, size_t size);

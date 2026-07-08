@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_SET_INSTANCES_H_
 #define _LIB_PARAMS_CLASSES_SET_INSTANCES_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_class_shorthand.h>
 #include <parameters/parameter_sets.h>

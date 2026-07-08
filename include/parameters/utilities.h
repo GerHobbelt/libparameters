@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_UTILS_H_
 #define _LIB_PARAMS_UTILS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_classes.h>
 #include <parameters/parameter_sets.h>
 #include <parameters/configreader.h>
@@ -26,7 +27,7 @@ namespace parameters {
 	class SurplusParamsVector;
 
 	// Utility functions for working with Tesseract parameters.
-	class ParamUtils {
+	class PARAMLIB_DLL_API ParamUtils {
 	public:
 		// Reads a file of parameter definitions and set/modify the values therein.
 		// If the filename begins with a `+` or `-`, the Variables will be
@@ -94,7 +95,7 @@ namespace parameters {
 
 		// --------------------------------------------------------------------------------------------------
 
-		struct ReportConfigSettings {
+		struct PARAMLIB_DLL_API ReportConfigSettings {
 			int                            section_level{-1};
 			bool						   report_unused_params{true};
 			ReportWriter::ParamInfoElement show_elements_style{ReportWriter::PARAMINFO_EXPLANATORY_STATUSREPORT_LINE};

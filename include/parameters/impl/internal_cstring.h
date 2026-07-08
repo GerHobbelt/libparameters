@@ -2,6 +2,8 @@
 #ifndef _LIB_PARAMS_IMPL_HELPERS_CSTRING_H_
 #define _LIB_PARAMS_IMPL_HELPERS_CSTRING_H_
 
+#include <parameters/dll_export_helper.h>
+
 #include <cassert>
 #include <cstdint>
 #include <string>
@@ -14,7 +16,7 @@ namespace parameters {
 		// used internally. basically a std::string without the space cost of SSO (Small String Optimization).
 		// `cstring` is more akin to C `const char *` / `char *` with the addition of having auto-cleanup via
 		// C++ destructor, so "no worries, mate!"  :-)
-		class cstring final {
+		class PARAMLIB_DLL_API cstring final {
 		public:
 			cstring() : _data(nullptr) {};
 		public:

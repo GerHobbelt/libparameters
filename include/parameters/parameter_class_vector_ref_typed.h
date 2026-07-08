@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_VECTOR_REF_TYPED_H_
 #define _LIB_PARAMS_CLASSES_VECTOR_REF_TYPED_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
@@ -44,7 +45,7 @@ namespace parameters {
 
 	// Use this one for sets (array/vector) of user-defined / custom types:
 	template <class ElemT, class Assistant, ParamType ClassTypeId>
-	class ObjectVectorTypedParam: public Param {
+	class PARAMLIB_DLL_API ObjectVectorTypedParam: public Param {
 		using RTP = ObjectVectorTypedParam<ElemT, Assistant, ClassTypeId>;
 		using VecT = std::vector<ElemT>;
 		using ParentClassType = Param;

@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_BASE_H_
 #define _LIB_PARAMS_CLASSES_BASE_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_globals.h>
@@ -49,7 +50,7 @@ namespace parameters {
 	// the new implementation does away with virtual functions, reducing the parameter class instance footprint,
 	// by employing the CRTP technique (https://www.foonathan.net/2021/10/crtp-interface/ & https://en.wikipedia.org/wiki/Curiously_recurring_template_pattern).
 	//
-	class Param {
+	class PARAMLIB_DLL_API Param {
 	protected:
 		Param(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
 
@@ -205,6 +206,7 @@ namespace parameters {
 		//     
 		historic_snapshot_index_t push_historic_event(std::string_view title) {
 			// TODO
+			return -1;
 		}
 
 		// Pop one historic event. When the history stack is empty, the operation is a no-op.

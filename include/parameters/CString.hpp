@@ -14,6 +14,8 @@
 #ifndef _LIB_PARAMS_CSTRING_H_
 #define _LIB_PARAMS_CSTRING_H_
 
+#include <parameters/dll_export_helper.h>
+
 #include <libassert/assert.h>
 #include <cstdint>
 #include <string>
@@ -23,7 +25,7 @@
 namespace parameters {
 
 	template <size_t SMALL_STRING_ALLOCSIZE = 16>
-	class CString {
+	class PARAMLIB_DLL_API CString {
 	public:
 		CString() noexcept:
 			_buffer(_small_buffer),

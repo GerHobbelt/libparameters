@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_HISTORY_H_
 #define _LIB_PARAMS_HISTORY_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_access_metrics.h>
 
@@ -58,7 +59,7 @@ namespace parameters {
 		// virtual base base serving as the base to derive from in any derived parameter type.
 		// Used for storing/recovering any parameter's actual and default values, as they were at the time of
 		// the snapshot...
-		class HistoryRecordValueSnapshotBase {
+		class PARAMLIB_DLL_API HistoryRecordValueSnapshotBase {
 		protected:
 			friend class ::parameters::Param;
 
@@ -155,7 +156,7 @@ namespace parameters {
 	class HistoryRecord;
 	using HistoryRecordPtr = HistoryRecord *;
 
-	class HistoryRecord final {
+	class PARAMLIB_DLL_API HistoryRecord final {
 	public:
 		HistoryRecord() = default;
 

@@ -4,6 +4,7 @@
 #ifndef _LIB_PARAMS_STDIOCONFIGFILE_H_
 #define _LIB_PARAMS_STDIOCONFIGFILE_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/configreader.h>
 
 #include <cstdint>
@@ -15,7 +16,7 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// A simple FILE/stdio wrapper class which supports reading from stdin or regular file.
-	class StdioConfigReader: public ConfigReader {
+	class PARAMLIB_DLL_API StdioConfigReader: public ConfigReader {
 	public:
 		// Parse '-', 'stdin' and '1' as STDIN, or open a regular text file in UTF8 read mode.
 		//

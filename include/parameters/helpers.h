@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_HELPERS_H_
 #define _LIB_PARAMS_HELPERS_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/CString.hpp>
 
 #include <cstdint>
@@ -20,7 +21,7 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// Utility functions for working with Tesseract parameters.
-	class Utilities {
+	class PARAMLIB_DLL_API Utilities {
 	public:
 		// Set the application name to be mentioned in libparameters' error messages.
 		static void SetApplicationName(const char *appname = nullptr);

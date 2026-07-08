@@ -7,6 +7,7 @@
 #ifndef _LIB_PARAMS_CLASSES_SMALL_VALUE_TYPED_H_
 #define _LIB_PARAMS_CLASSES_SMALL_VALUE_TYPED_H_
 
+#include <parameters/dll_export_helper.h>
 #include <parameters/impl/internal_dev_diagnostics.h>
 #include <parameters/parameter_class_fundamentals.h>
 #include <parameters/parameter_class_base.h>
@@ -57,7 +58,7 @@ namespace parameters {
 			requires IsSmallInteger16<T>();
 			requires is_simple_value_type<T>;
 		}
-	class SmallValueTypedParam: public Param {
+	class PARAMLIB_DLL_API SmallValueTypedParam: public Param {
 		using RTP = SmallValueTypedParam<T, Assistant, ClassTypeId>;
 		using ParentClassType = Param;
 
