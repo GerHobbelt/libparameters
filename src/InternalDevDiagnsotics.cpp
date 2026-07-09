@@ -9,11 +9,15 @@
 namespace parameters {
 
 	static std::map<std::string, uint32_t> dict{};
+#if defined(PARAMETERS_DYNAMICLIB)
 	static volatile bool anti_crash_for_MSWin{false};
 
 	extern "C" void log_dbg_set_anti_crash_for_MSWin(int state) {
 		anti_crash_for_MSWin = !!state;
 	}
+#else
+	constexpr static bool anti_crash_for_MSWin{true};
+#endif
 
 	void log_dbg_hit(int line, const char *func, const char *srcfile)
 	{
