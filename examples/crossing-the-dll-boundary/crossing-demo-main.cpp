@@ -66,6 +66,9 @@ extern "C" void log_dbg_set_anti_crash_for_MSWin(int state);
 extern "C"
 int main(int argc, const char **argv) {
 	log_dbg_set_anti_crash_for_MSWin(1);
+	atexit([]() {
+		log_dbg_set_anti_crash_for_MSWin(0);
+	});
 
 	for (int i = 1; i < argc; i++) {
 		const char *arg = argv[i];

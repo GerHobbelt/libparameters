@@ -23,8 +23,8 @@ namespace parameters {
 		}
 		std::string key = std::format("{}:{}:{}", p, func, line);
 
-		// prevent crash in the std::map access code while the DLL is still initializing...
-		if (dict.empty() && !anti_crash_for_MSWin)
+		// prevent crash in the std::map access code while the DLL or EXE is still initializing OR is far down the exit/termination phase...
+		if (!anti_crash_for_MSWin)
 			return;
 
 		if (!dict.contains(key))
@@ -40,8 +40,8 @@ namespace parameters {
 		}
 		std::string key = std::format("{}:{}:{}", p, func, line);
 
-		// prevent crash in the std::map access code while the DLL is still initializing...
-		if (dict.empty() && !anti_crash_for_MSWin)
+		// prevent crash in the std::map access code while the DLL or EXE is still initializing OR is far down the exit/termination phase...
+		if (!anti_crash_for_MSWin)
 			return;
 
 		if (!dict.contains(key))

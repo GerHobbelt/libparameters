@@ -32,14 +32,14 @@ BOOL WINAPI DllMain (
 
 	case DLL_THREAD_DETACH:
 		// Do thread-specific cleanup.
-#if 0
+#if 01
 		log_dbg_set_anti_crash_for_MSWin(FALSE);
 #endif
 		break;
 
 	case DLL_PROCESS_DETACH:
 		// Perform any necessary cleanup.
-#if 0
+#if 01
 		log_dbg_set_anti_crash_for_MSWin(FALSE);
 #endif
 		break;
