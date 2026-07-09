@@ -375,9 +375,35 @@ namespace parameters {
 		// We do not count this read access as this method is for *display* purposes only and we do not
 		// wish to tally those together with the actual work code accessing this parameter through
 		// the other functions: set_value() and assignment operators.
-		virtual std::string format_param_as() const {
+#if defined(FMT_VERSION)
+		template <typename FormatterT>
+		auto format_param_as(FormatterT &fmter, fmt::format_context &ctx) const -> decltype(ctx.out()) {
 			// TODO
-			return value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+			
+			auto out = fmter.format(c_as_str, ctx);
+			return out;
+		}
+#endif
+		template <typename FormatterT>
+		auto format_param_as(FormatterT &fmter, std::format_context &ctx) const -> decltype(ctx.out()) {
+			// TODO
+			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+
+			auto out = fmter.format(c_as_str, ctx);
+			return out;
+		}
+		std::string format_param_as(std::string_view format) const {
+			// TODO
+			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+
+			return c_as_str;
+		}
+		std::string format_param_as(const std::string &format) const {
+			// TODO
+			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+
+			return c_as_str;
 		}
 
 		// generic:

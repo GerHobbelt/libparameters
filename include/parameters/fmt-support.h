@@ -100,17 +100,60 @@ namespace fmt {                                                                 
                                                                                              \
   template <>                                                                                \
   struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
-    /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
 	using formatter<std::string_view>::format;												 \
 																							 \
-    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out()) {        \
+	bool quoted_mode{false};																 \
+	bool json_mode{false};																	 \
+																							 \
+  protected:																				 \
+	unsigned int brace_depth{0};															 \
+																							 \
+  public:																					 \
+	std::string format_spec_str{};															 \
+																							 \
+	/* e.g. 'q:{var: %F, comment: %C}' */													 \
+	template<class ParseContext>															 \
+	constexpr ParseContext::iterator parse(ParseContext& ctx) {								 \
+		auto it = ctx.begin();																 \
+		if (*it == 'q') {																	 \
+			quoted_mode = true;																 \
+			it++;																			 \
+		} else if (*it == 'j') {															 \
+			json_mode = true;																 \
+			it++;																			 \
+		}																					 \
+		if (*it == ':') {																	 \
+			it++;																			 \
+			/* advanced format, where   */													 \
+			/* %F = field name          */													 \
+			/* %V = field value         */													 \
+			/* %R = raw field value     */													 \
+			/* %C = field comment       */													 \
+			while (it != ctx.end()) {														 \
+				if (*it == '{') {															 \
+					brace_depth++;															 \
+				} else if (*it == '}') {													 \
+					if (brace_depth == 0)													 \
+						break;																 \
+					brace_depth--;															 \
+				}																			 \
+				format_spec_str += *it;														 \
+				it++;																		 \
+			}																				 \
+		}																					 \
+		if (it != ctx.end() && *it != '}')													 \
+			throw std::format_error("Invalid format args for parameters::Param.");			 \
+		return it;																			 \
+	}																						 \
+																							 \
+	template<class FmtContext>                                                               \
+    auto format(const parameters::Type &c, FmtContext &ctx) const -> decltype(ctx.out()) {   \
 		auto out = ctx.out();                                                                \
 		out = fmt::format_to(out, "[");                                                      \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
-		auto c_as_str = c.format_param_as();	       										 \
-		out = format(c_as_str, ctx);			                              		         \
+		out = c.format_param_as(*this, ctx);	       								         \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
 		return fmt::format_to(out, "]");                                                     \
@@ -136,20 +179,63 @@ namespace std {                                                                 
                                                                                              \
   template <>                                                                                \
   struct formatter<parameters::Type> : public formatter<std::string_view> {                  \
-    /* parse is inherited from formatter<string_view>. */                                    \
                                                                                              \
 	using formatter<std::string_view>::format;												 \
 																							 \
-    auto format(const parameters::Type &c, format_context &ctx) const -> decltype(ctx.out()) {        \
+	bool quoted_mode{false};																 \
+	bool json_mode{false};																	 \
+																							 \
+  protected:																				 \
+	unsigned int brace_depth{0};															 \
+																							 \
+  public:																					 \
+	std::string format_spec_str{};															 \
+																							 \
+	/* e.g. 'q:{var: %F, comment: %C}' */													 \
+	template<class ParseContext>															 \
+	constexpr ParseContext::iterator parse(ParseContext& ctx) {								 \
+		auto it = ctx.begin();																 \
+		if (*it == 'q') {																	 \
+			quoted_mode = true;																 \
+			it++;																			 \
+		} else if (*it == 'j') {															 \
+			json_mode = true;																 \
+			it++;																			 \
+		}																					 \
+		if (*it == ':') {																	 \
+			it++;																			 \
+			/* advanced format, where   */													 \
+			/* %F = field name          */													 \
+			/* %V = field value         */													 \
+			/* %R = raw field value     */													 \
+			/* %C = field comment       */													 \
+			while (it != ctx.end()) {														 \
+				if (*it == '{') {															 \
+					brace_depth++;															 \
+				} else if (*it == '}') {													 \
+					if (brace_depth == 0)													 \
+						break;																 \
+					brace_depth--;															 \
+				}																			 \
+				format_spec_str += *it;														 \
+				it++;																		 \
+			}																				 \
+		}																					 \
+		if (it != ctx.end() && *it != '}')													 \
+			throw std::format_error("Invalid format args for parameters::Param.");			 \
+		return it;																			 \
+	}																						 \
+																							 \
+	template<class FmtContext>                                                               \
+    auto format(const parameters::Type &c, FmtContext &ctx) const -> decltype(ctx.out()) {   \
 		auto out = ctx.out();                                                                \
-		out = std::format_to(out, "[");                                                      \
+		out = fmt::format_to(out, "[");                                                      \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
-		auto c_as_str = c.format_param_as();	       										 \
-		out = format(c_as_str, ctx);			                              		         \
+		out = c.format_param_as(*this, ctx);	       								         \
 		ctx.advance_to(out);                                                                 \
                                                                                              \
-		return std::format_to(out, "]");                                                     \
+		return fmt::format_to(out, "]");                                                     \
     }                                                                                        \
   };                                                                                         \
                                                                                              \
