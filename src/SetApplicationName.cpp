@@ -8,10 +8,12 @@
 
 namespace parameters {
 
-	static std::string params_appname_4_reporting = Utilities::GetApplicationName();
+#if defined(BUILDING_LIBPARAMETERS)
+
+	static std::string params_appname_4_reporting = AppUtilities::GetApplicationName();
 
 	// Set the application name to be mentioned in libparameters' error messages.
-	void Utilities::SetApplicationName(const char* appname) {
+	void AppUtilities::SetApplicationName(const char* appname) {
 		if (!appname || !*appname) {
 			appname = "[?anonymous.app?]";
 
@@ -39,18 +41,23 @@ namespace parameters {
 					buffer = (LPSTR)realloc(buffer, bufsize * sizeof(buffer[0]));
 				}
 				if (buffer[0]) {
-					appname = buffer;
+					params_appname_4_reporting = buffer;
+					appname = nullptr;
 				}
 
 				free(buffer);
 			}
+#else
+			// TODO: Linux, BSD, MacOS, ...
 #endif
 		}
 
-		params_appname_4_reporting = appname;
+		if (appname && *appname) {
+			params_appname_4_reporting = appname;
+		}
 	}
 
-	const std::string& Utilities::GetApplicationName() {
+	const std::string& AppUtilities::GetApplicationName() {
 		static bool initial_setup_done = false;
 		if (!initial_setup_done) {
 			SetApplicationName(nullptr);
@@ -58,5 +65,7 @@ namespace parameters {
 		}
 		return params_appname_4_reporting;
 	}
+
+#endif
 
 }	// namespace
