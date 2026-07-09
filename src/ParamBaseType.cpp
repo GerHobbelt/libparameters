@@ -28,6 +28,21 @@ namespace parameters {
 		owner.add_but_do_not_own(this);
 	}
 
+	extern ParamsVector dummy_imported_owner(internal::DummyForDllCrossBoundaryImport::PARAMLIB_DLL_IMPORTED);
+
+	Param::Param(internal::DummyForDllCrossBoundaryImport dummy)
+		: owner_(dummy_imported_owner),
+		name_({}),
+		state_({}),
+		type_(UNKNOWN_PARAM),
+		access_counts_({0, 0, 0, 0})
+	{
+		LIBPRMTR_DBG_HIT();
+#if 0
+		throw new std::exception("" __FUNCTION__ " dummy DLL boundary crossing import constructor should never execute...");
+#endif
+	}
+
 	Param::~Param() {
 		clear_history();
 	}

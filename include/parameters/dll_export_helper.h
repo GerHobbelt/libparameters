@@ -22,5 +22,12 @@
 #define PARAMLIB_DLL_API 
 #endif
 
+namespace parameters {
+	namespace internal {
+		enum class DummyForDllCrossBoundaryImport {
+			PARAMLIB_DLL_IMPORTED
+		};
+	}
+}
 
 #endif

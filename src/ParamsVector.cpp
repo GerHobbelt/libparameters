@@ -83,6 +83,15 @@ namespace parameters {
 		}
 	}
 
+	ParamsVector::ParamsVector(internal::DummyForDllCrossBoundaryImport dummy):
+		title_("import_dummy")
+	{
+		LIBPRMTR_DBG_HIT();
+#if 0
+		throw new std::exception("" __FUNCTION__ " dummy DLL boundary crossing import constructor should never execute...");
+#endif
+	}
+
 	void ParamsVector::add(ParamPtr param_ref) {
 		check_and_report_name_collisions(param_ref->name_str(), params_);
 		params_.insert({param_ref->name_str(), param_ref});

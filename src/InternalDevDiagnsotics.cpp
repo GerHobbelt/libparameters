@@ -9,6 +9,11 @@
 namespace parameters {
 
 	static std::map<std::string, uint32_t> dict{};
+	static volatile bool anti_crash_for_MSWin{false};
+
+	extern "C" void log_dbg_set_anti_crash_for_MSWin(int state) {
+		anti_crash_for_MSWin = !!state;
+	}
 
 	void log_dbg_hit(int line, const char *func, const char *srcfile)
 	{
@@ -18,6 +23,12 @@ namespace parameters {
 		}
 		std::string key = std::format("{}:{}:{}", p, func, line);
 
+		// prevent crash in the std::map access code while the DLL is still initializing...
+		if (dict.empty() && !anti_crash_for_MSWin)
+			return;
+
+		if (!dict.contains(key))
+			dict.insert({key, 0});
 		dict[key]++;
 	}
 
@@ -29,6 +40,12 @@ namespace parameters {
 		}
 		std::string key = std::format("{}:{}:{}", p, func, line);
 
+		// prevent crash in the std::map access code while the DLL is still initializing...
+		if (dict.empty() && !anti_crash_for_MSWin)
+			return;
+
+		if (!dict.contains(key))
+			dict.insert({key, 0});
 		dict[key]++;
 	}
 

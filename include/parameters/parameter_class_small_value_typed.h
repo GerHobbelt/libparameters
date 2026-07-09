@@ -79,6 +79,13 @@ namespace parameters {
 		}
 
 	public:
+		SmallValueTypedParam(internal::DummyForDllCrossBoundaryImport dummy)
+			: Param(dummy)
+		{
+			LIBPRMTR_DBG_HIT();
+		}
+
+	public:
 		virtual ~SmallValueTypedParam()
 		{
 			LIBPRMTR_DBG_HIT();

@@ -78,6 +78,7 @@ namespace parameters {
 		ParamsVector() = delete;
 		ParamsVector(const char* title);
 		ParamsVector(const char *title, std::initializer_list<ParamPtr> vecs);
+		ParamsVector(internal::DummyForDllCrossBoundaryImport dummy);
 
 		~ParamsVector();
 

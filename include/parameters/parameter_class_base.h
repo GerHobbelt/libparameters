@@ -53,6 +53,7 @@ namespace parameters {
 	class Param {
 	protected:
 		Param(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state = {}, ParamType type = UNKNOWN_PARAM);
+		Param(internal::DummyForDllCrossBoundaryImport dummy);
 
 		using cstring = internal::cstring;
 

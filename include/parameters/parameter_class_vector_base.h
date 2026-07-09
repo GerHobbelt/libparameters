@@ -65,6 +65,13 @@ namespace parameters {
 		}
 
 	public:
+		VectorTypedParam(internal::DummyForDllCrossBoundaryImport dummy)
+			: Param(dummy)
+		{
+			LIBPRMTR_DBG_HIT();
+		}
+
+	public:
 		virtual ~VectorTypedParam()
 		{
 			LIBPRMTR_DBG_HIT();
