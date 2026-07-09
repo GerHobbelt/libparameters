@@ -56,6 +56,10 @@ namespace {
 extern "C"
 PARAMLIB_DLL_API int function_exported_from_dll(void);
 
+#if !defined(PARAMETERS_DYNAMICLIB)
+#error "Make sure "PARAMETERS_DYNAMICLIB" define is set for both libparameters sources (DLL) and ditto for EXE build."
+#endif
+
 extern "C" void log_dbg_set_anti_crash_for_MSWin(int state);
 
 
