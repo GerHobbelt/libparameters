@@ -153,7 +153,7 @@ namespace parameters {
 #endif
 		std::string section_title = config.section_title.value_or({});
 		if (section_title.empty())
-			section_title = Utilities::GetApplicationName().c_str();
+			section_title = AppUtilities::GetApplicationName().c_str();
 
 		dst.WriteHeaderLine(fmt::format("{} parameters overview", section_title), 1);
 
@@ -176,7 +176,7 @@ namespace parameters {
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
-							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
+							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", AppUtilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
 					//}
@@ -212,7 +212,7 @@ namespace parameters {
 	void ParamUtils::ReportParamsUsageStatistics(ReportWriter &dst, const ParamsVectorSet &set, const ReportConfigSettings &config) {
 		std::string section_title = config.section_title.value_or({});
 		if (section_title.empty())
-			section_title = Utilities::GetApplicationName().c_str();
+			section_title = AppUtilities::GetApplicationName().c_str();
 
 		// TODO
 		bool is_section_subreport = (config.section_level > 1);
@@ -251,7 +251,7 @@ namespace parameters {
 #if !defined(NDEBUG)
 						if (rv == 0)
 						{
-							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", Utilities::GetApplicationName(), a->name_str()).c_str());
+							LIBASSERT_PANIC(fmt::format("Apparently you have double-defined a {} Variable: '{}'! Fix that in the source code!\n", AppUtilities::GetApplicationName(), a->name_str()).c_str());
 						}
 #endif
 					//}

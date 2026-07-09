@@ -21,14 +21,17 @@ namespace parameters {
 	// --------------------------------------------------------------------------------------------------
 
 	// Utility functions for working with Tesseract parameters.
-	class PARAMLIB_DLL_API Utilities {
+	class PARAMLIB_DLL_API AppUtilities {
 	public:
 		// Set the application name to be mentioned in libparameters' error messages.
 		static void SetApplicationName(const char *appname = nullptr);
 		static const std::string &GetApplicationName();
+	};
 
-		// --------------------------------------------------------------------------------------------------
+	// --------------------------------------------------------------------------------------------------
 
+	class PARAMLIB_DLL_API Utilities {
+	public:
 		// Resets all parameters back to default values;
 		static void ResetToDefaults(const ParamsVectorSet &set);
 	};
