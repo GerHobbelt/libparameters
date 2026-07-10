@@ -6,44 +6,6 @@
 
 namespace parameters {
 
-#ifndef NDEBUG
-	static inline void check_and_report_name_collisions(const char *name, const ParamsHashTableType &table) {
-		if (table.contains(name)) {
-			std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
-			throw std::logic_error(s);
-		}
-	}
-	static inline void check_and_report_name_collisions(const char *name, std::vector<ParamPtr> &table) {
-		for (Param *p : table) {
-			if (ParamHash()(p->name_str(), name)) {
-				std::string s = fmt::format("{} param name '{}' collision: double definition of param '{}'", Utilities::GetApplicationName(), name, name);
-				throw std::logic_error(s);
-			}
-		}
-	}
-#else
-#define check_and_report_name_collisions(name, table)     ((void)0)
-#endif
-
-	static inline ParamPtr mark_as_not_owned(ParamPtr param) {
-		intptr_t v = (intptr_t)(param);   // must use C-style type cast
-		v |= 0x0001;
-		param = (ParamPtr)(v);
-		return param;
-	}
-
-	static inline bool param_is_marked_as_owned(ParamPtr param) {
-		intptr_t v = (intptr_t)(param);   // must use C-style type cast
-		return (v & 0x0001) == 0;
-	}
-
-	static inline ParamPtr strip_off_owner_mark(ParamPtr param) {
-		intptr_t v = (intptr_t)(param);   // must use C-style type cast
-		v &= ~0x0001;
-		param = (ParamPtr)(v);
-		return param;
-	}
-
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
 	//

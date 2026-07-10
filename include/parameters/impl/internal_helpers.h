@@ -149,6 +149,7 @@ namespace parameters {
 		};
 	}
 
+
 	void diagnostics_trace(const std::string &msg);
 	void diagnostics_trace(const char *msg);
 
