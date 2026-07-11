@@ -15,6 +15,7 @@
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/fmt-support.h>
+#include <parameters/parameter_sets.h>
 #include <cstdint>
 #include <string>
 #include <vector>

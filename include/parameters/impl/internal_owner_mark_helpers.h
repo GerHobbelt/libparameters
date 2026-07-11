@@ -3,6 +3,7 @@
 #define _LIB_PARAMS_IMPL_OWNER_MARK_HELPERS_H_
 
 #include <parameters/dll_export_helper.h>
+#include <parameters/parameter_class_fundamentals.h>
 
 #include <cassert>
 #include <cstdint>

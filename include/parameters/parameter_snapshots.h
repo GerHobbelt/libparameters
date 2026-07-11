@@ -4,6 +4,7 @@
 
 #include <parameters/dll_export_helper.h>
 #include <parameters/parameter_class_fundamentals.h>
+#include <parameters/parameter_access_metrics.h>
 
 #include <stdint.h>
 #include <string>

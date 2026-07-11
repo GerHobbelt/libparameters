@@ -30,6 +30,8 @@ namespace parameters {
 
 	// --------------------------------------------------------------------------------------------------
 
+	class ParamsVectorSet;
+
 	class PARAMLIB_DLL_API Utilities {
 	public:
 		// Resets all parameters back to default values;
