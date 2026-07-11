@@ -61,6 +61,9 @@ namespace parameters {
 
 	// ==================================================================================================
 
+	//DECL_FMT_FORMAT_PARAMOBJTYPE(Param);
+	DECL_FMT_FORMAT_PARAMOBJTYPE(Param);
+
 	DECL_FMT_FORMAT_PARAMOBJTYPE(IntParam);
 
 	DECL_FMT_FORMAT_PARAMOBJTYPE(Int8Param);
