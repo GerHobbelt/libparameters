@@ -16,6 +16,7 @@
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
 #include <parameters/fmt-support.h>
+#include <parameters/parameter_sets.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -61,7 +62,7 @@ namespace parameters {
 	protected:
 		ObjectVectorTypedParam(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, THE_4_HANDLERS_PROTO(RTP), ParamType type = ClassTypeId)
 			: Param(name, comment, owner, state, type)
-			, event_(remixTheEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
+			, event_(remixTheVectorEventHandlers(userdef_handlers, getTheDefaultEventHandlers()))
 		{
 			LIBPRMTR_DBG_HIT();
 		}

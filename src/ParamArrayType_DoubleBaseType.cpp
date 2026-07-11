@@ -185,6 +185,12 @@ namespace parameters {
 		pos = slen;
 	}
 
+	void DoubleSetParam_ParamOnVectorParseFunction(DoubleSetParam &target, std::vector<double> &new_value, const std::vector<std::string_view> &source_value_str, unsigned int &pos, unsigned int &idx) {
+		auto v = source_value_str[idx];
+		std::string v_str{v.data(), v.size()};
+		DoubleSetParam_ParamOnParseFunction(target, new_value, v_str, pos);
+	}
+
 	static inline std::string fmt_stringset_vector(const std::vector<double> &value, const char *prefix, const char *suffix, const char *separator) {
 		std::string rv;
 		rv = prefix;
@@ -244,7 +250,7 @@ namespace parameters {
 		return {
 				.on_modify_f = DoubleSetParam_ParamOnModifyFunction,
 				.on_parse_f = DoubleSetParam_ParamOnParseFunction,
-				// TODO: .on_vec_parse_f
+				.on_vec_parse_f = DoubleSetParam_ParamOnVectorParseFunction,
 				.on_format_f = DoubleSetParam_ParamOnFormatFunction
 		};
 	}

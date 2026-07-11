@@ -239,6 +239,12 @@ namespace parameters {
 		pos = slen;
 	}
 
+	void BoolSetParam_ParamOnVectorParseFunction(BoolSetParam &target, std::vector<bool> &new_value, const std::vector<std::string_view> &source_value_str, unsigned int &pos, unsigned int &idx) {
+		auto v = source_value_str[idx];
+		std::string v_str{v.data(), v.size()};
+		BoolSetParam_ParamOnParseFunction(target, new_value, v_str, pos);
+	}
+
 	static inline std::string fmt_stringset_vector(const std::vector<bool> &value, const char *prefix, const char *suffix, const char *separator) {
 		std::string rv;
 		rv = prefix;
@@ -298,7 +304,7 @@ namespace parameters {
 		return {
 				.on_modify_f = BoolSetParam_ParamOnModifyFunction,
 				.on_parse_f = BoolSetParam_ParamOnParseFunction,
-				// TODO: .on_vec_parse_f
+				.on_vec_parse_f = BoolSetParam_ParamOnVectorParseFunction,
 				.on_format_f = BoolSetParam_ParamOnFormatFunction
 		};
 	}

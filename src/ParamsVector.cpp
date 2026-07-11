@@ -18,7 +18,7 @@ namespace parameters {
 		for (auto i : params_) {
 			ParamPtr p = i.second;
 			if (param_is_marked_as_owned(p)) {
-				delete p;
+				delete strip_off_owner_mark(p);
 			}
 		}
 		params_.clear();
@@ -117,7 +117,7 @@ namespace parameters {
 		if (!pm.empty()) {
 			ParamPtr p = pm.mapped();
 			if (param_is_marked_as_owned(p)) {
-				delete p;
+				delete strip_off_owner_mark(p);
 			}
 		}
 #endif
