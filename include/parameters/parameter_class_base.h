@@ -15,6 +15,7 @@
 #include <parameters/parameter_access_metrics.h>
 #include <parameters/helpers.h>
 #include <parameters/impl/internal_helpers.h>
+#include <parameters/impl/internal_string_fmt_helpers.h>
 #include <parameters/impl/internal_cstring.h>
 #include <parameters/fmt-support.h>
 #include <cstdint>
@@ -355,7 +356,7 @@ namespace parameters {
 		// the other functions: set_value() and assignment operators.
 		virtual std::string value_type_str() const {
 			// TODO
-			return {};
+			return value_str(VALSTR_PURPOSE_TYPE_INFO_4_DISPLAY);
 		}
 
 		// Return string representing the type of the parameter value, e.g. "integer"
@@ -366,6 +367,12 @@ namespace parameters {
 		virtual std::string raw_value_type_str() const {
 			return value_str(VALSTR_PURPOSE_TYPE_INFO_4_INSPECT);
 		}
+
+		enum FormatAsMode {
+			FMT_AS_REGULAR = 0,
+			FMT_AS_QUOTED,
+			FMT_AS_JSON
+		};
 
 		// Fetches the (formatted for print/display) value+type+metadata representation of the param
 		// as a string and does not add this access to the read counter tally.
@@ -378,8 +385,18 @@ namespace parameters {
 #if defined(FMT_VERSION)
 		template <typename FormatterT>
 		auto format_param_as(FormatterT &fmter, fmt::format_context &ctx) const -> decltype(ctx.out()) {
-			// TODO
-			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+			auto fmtstr = fmter.format_spec_str;
+			auto quote = fmter.quote_mode;
+			if (fmtstr.empty()) {
+				if (fmter.json_mode) {
+					fmtstr = "{name: %F, type: %T, value: %V, comment: %C}";
+					quote = '"';
+				}
+				else {
+					fmtstr = "%F (%T) = %V";
+				}
+			}
+			std::string c_as_str = format_param_as(fmtstr, quote);
 			
 			auto out = fmter.format(c_as_str, ctx);
 			return out;
@@ -387,23 +404,97 @@ namespace parameters {
 #endif
 		template <typename FormatterT>
 		auto format_param_as(FormatterT &fmter, std::format_context &ctx) const -> decltype(ctx.out()) {
-			// TODO
-			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+			auto fmtstr = fmter.format_spec_str;
+			auto quote = fmter.quote_mode;
+			if (fmtstr.empty()) {
+				if (fmter.json_mode) {
+					fmtstr = "{name: %F, type: %T, value: %V, comment: %C}";
+					quote = '"';
+				} else {
+					fmtstr = "%F (%T) = %V";
+				}
+			}
+			std::string c_as_str = format_param_as(fmtstr, quote);
 
 			auto out = fmter.format(c_as_str, ctx);
 			return out;
 		}
-		std::string format_param_as(std::string_view format) const {
-			// TODO
-			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
+		std::string format_param_as(std::string_view format, char quote = 0 /* '"' */) const {
+			auto pct = format.find_first_of('%');
+			if (pct == std::string_view::npos) {
+				// no % found in format spec, hence *nothing* to format from the parameter value/name/... fields, i.e. copy verbatim:
+				return std::string{format};
+			}
+			std::string dst;
+			dst.reserve(format.length() + 100);
+			if (pct > 0) {
+				dst.append(format, 0, pct);
+			}
+			auto offset = pct;
+			for (;;) {
+				// handle %-field:
+				/* %F = field name          */													 \
+				/* %V = field value         */													 \
+				/* %R = raw field value     */													 \
+				/* %C = field comment       */													 \
+				assert(format[offset] == '%');
+				offset++;
+				switch (format[offset]) {
+				case '%':
+					// one literal '%':
+					dst += '%';
+					offset++;
+					break;
 
-			return c_as_str;
+				case 'F':
+					dst += mk_quoted_string(name_str(), quote);
+					offset++;
+					break;
+
+				case 'V':
+					dst += mk_quoted_string(formatted_value_str(), quote);
+					offset++;
+					break;
+
+				case 'R':
+					dst += mk_quoted_string(raw_value_str(), quote);
+					offset++;
+					break;
+
+				case 'T':
+					dst += mk_quoted_string(value_type_str(), quote);
+					offset++;
+					break;
+
+				case 'I':
+				case 'C':
+					dst += mk_quoted_string(info_str(), quote);
+					offset++;
+					break;
+
+				default:
+					// mistake -- copy as-is:
+					break;
+				}
+
+				pct = format.find_first_of('%', offset);
+				if (pct == std::string_view::npos) {
+					// no further % fields found in format spec, hence copy remainder verbatim:
+					pct = format.length();
+					if (pct > offset) {
+						dst.append(format, offset, pct - offset);
+					}
+					return dst;
+				}
+				if (pct > offset) {
+					dst.append(format, offset, pct - offset);
+				}
+				offset = pct;
+			}
 		}
-		std::string format_param_as(const std::string &format) const {
-			// TODO
-			auto c_as_str = value_str(VALSTR_PURPOSE_DATA_FORMATTED_4_DISPLAY);
-
-			return c_as_str;
+		std::string format_param_as(const std::string &format, char quote = 0 /* '"' */) const {
+			std::string_view fmt_view(format);
+			return format_param_as(fmt_view, quote);
 		}
 
 		// generic:
@@ -523,28 +614,28 @@ namespace parameters {
 
 	protected:
 		internal::cstring name_{}; // name of this parameter
-#if 0
-		// TODO: store this one in the owning ParamsVector: it's used rarely and should be kept out of the way, Param-storage-cost wise.
-		const char *info_{}; // for menus
+#if 01
+		// TODO(?): store this one in the owning ParamsVector: it's used rarely and should be kept out of the way, Param-storage-cost wise.
+		internal::cstring info_{}; // for menus
 #endif
 
 		ParamsVector &owner_;
 
-		std::vector<HistoryRecord> *history_;			// DESIGN: NOT to be a std::unique_ptr: see clear_history()
+		std::vector<HistoryRecord> *history_{nullptr};			// DESIGN: NOT to be a std::unique_ptr: see clear_history()
 
 #if 0
 		ConcreteParamType::ParamValueContainer value_;
 		ConcreteParamType::ParamValueContainer default_;
 #endif
 
-		mutable access_counts_t access_counts_;
+		mutable access_counts_t access_counts_{};
 
 		// Note: after inspecting the Param class layout using MSVC struct layout view, it turns out there's no benefit at all
 		// to using bitfields for most of these, so we do without...
 
-		ParamType type_;
+		ParamType type_{};
 
-		ParamState state_;
+		ParamState state_{};
 
 		uint8_t b_surplus_{0};
 
