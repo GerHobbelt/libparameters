@@ -96,6 +96,14 @@ static ParamsVector &ParamsManager(void) {
 	return global_params;
 }
 
+#define MK_NUM2STR(n)				#n
+#define MK_CATSTR(a, b)				a /* ## */ b
+#define MK_CATSTR_L0(a, b)			MK_CATSTR(a, b)
+#define MK_CATSTR_EX(a, b)			MK_CATSTR_L0(a, MK_NUM2STR(b))
+
+#define MK_VAR_NAME()				MK_CATSTR_EX("daf_", __LINE__)
+#define MK_SURPLUS_VAR_NAME()		MK_CATSTR_EX("surplus_", __LINE__)
+
 
 #if defined(BUILD_MONOLITHIC)
 #define main param_null_and_zero_disambiguation_example_main
@@ -107,94 +115,94 @@ int main(void) {
 	// the value 0 -- which in C++ also is *automatically* interpreted as nullptr,
 	// making for some serious fun when you have type-overloaded constructors like we do.
 
-	BoolParam flag1(0, "f1", "bla");
-	BoolParam flag1a(bool(0), "f1", "bla");
-	IntParam flag2(0, "f2", "bla");
-	StringParam flag3a(0, "f3", "bla");
-	StringParam flag3b({}, "f3", "bla");
-	StringParam flag3(std::string{}, "f3", "bla");
-	DoubleParam flag4(0.0, "f4", "bla");
+	BoolParam flag1(0, MK_VAR_NAME(), "bla");
+	BoolParam flag1a(bool(0), MK_VAR_NAME(), "bla");
+	IntParam flag2(0, MK_VAR_NAME(), "bla");
+	StringParam flag3a(0, MK_VAR_NAME(), "bla");
+	StringParam flag3b({}, MK_VAR_NAME(), "bla");
+	StringParam flag3(std::string{}, MK_VAR_NAME(), "bla");
+	DoubleParam flag4(0.0, MK_VAR_NAME(), "bla");
 
-	Int32Param flag5(0, "bla", "bla");
-	UInt32Param flag6(0, "bla", "bla");
-	Int64Param flag7(0, "bla", "bla");
-	UInt64Param flag8(0, "bla", "bla");
-	Int8Param flag9(0, "bla", "bla");
-	UInt8Param flag10(0, "bla", "bla");
-	Int16Param flag11(0, "bla", "bla");
-	UInt16Param flag12(0, "bla", "bla");
+	Int32Param flag5(0, MK_VAR_NAME(), "bla");
+	UInt32Param flag6(0, MK_VAR_NAME(), "bla");
+	Int64Param flag7(0, MK_VAR_NAME(), "bla");
+	UInt64Param flag8(0, MK_VAR_NAME(), "bla");
+	Int8Param flag9(0, MK_VAR_NAME(), "bla");
+	UInt8Param flag10(0, MK_VAR_NAME(), "bla");
+	Int16Param flag11(0, MK_VAR_NAME(), "bla");
+	UInt16Param flag12(0, MK_VAR_NAME(), "bla");
 
-	FloatParam flag13(0, "bla", "bla");
+	FloatParam flag13(0, MK_VAR_NAME(), "bla");
 
-	StringSetParam flag14(0, "bla", "bla");
-	IntSetParam flag15(0, "bla", "bla");
-	BoolSetParam flag16(0, "bla", "bla");
-	DoubleSetParam flag17(0, "bla", "bla");
-	FloatSetParam flag18(0, "bla", "bla");
+	StringSetParam flag14(0, MK_VAR_NAME(), "bla");
+	IntSetParam flag15(0, MK_VAR_NAME(), "bla");
+	BoolSetParam flag16(0, MK_VAR_NAME(), "bla");
+	DoubleSetParam flag17(0, MK_VAR_NAME(), "bla");
+	FloatSetParam flag18(0, MK_VAR_NAME(), "bla");
 
 	// > ASIDE:
 	// > and a bit of initializer list just to make set of declared variables complete right now:
 	// > this is the first bunch of template instantiations being tested by the compiler so I want to
 	// > see one of each PASS, at least!
-	StringSetParam flag14a({""}, "bla", "bla");
-	IntSetParam flag15a({0}, "bla", "bla");
-	BoolSetParam flag16a({0}, "bla", "bla");
-	DoubleSetParam flag17a({0}, "bla", "bla");
-	FloatSetParam flag18a({0}, "bla", "bla");
+	StringSetParam flag14a({""}, MK_VAR_NAME(), "bla");
+	IntSetParam flag15a({0}, MK_VAR_NAME(), "bla");
+	BoolSetParam flag16a({0}, MK_VAR_NAME(), "bla");
+	DoubleSetParam flag17a({0}, MK_VAR_NAME(), "bla");
+	FloatSetParam flag18a({0}, MK_VAR_NAME(), "bla");
 
 	// The 'modern' variant of zero/empty: `{}`, which works for
 	// regular basic types, e.g. `int var{}` === `int var = 0`
 
-	BoolParam cflag1({}, "f1", "bla");
-	BoolParam cflag1a(bool{}, "f1", "bla");
-	IntParam cflag2({}, "f2", "bla");
-	StringParam cflag3a({}, "f3", "bla");
-	StringParam cflag3(std::string{}, "f3", "bla");
-	DoubleParam cflag4({}, "f4", "bla");
+	BoolParam cflag1({}, MK_VAR_NAME(), "bla");
+	BoolParam cflag1a(bool{}, MK_VAR_NAME(), "bla");
+	IntParam cflag2({}, MK_VAR_NAME(), "bla");
+	StringParam cflag3a({}, MK_VAR_NAME(), "bla");
+	StringParam cflag3(std::string{}, MK_VAR_NAME(), "bla");
+	DoubleParam cflag4({}, MK_VAR_NAME(), "bla");
 
-	Int32Param cflag5({}, "bla", "bla");
-	UInt32Param cflag6({}, "bla", "bla");
-	Int64Param cflag7({}, "bla", "bla");
-	UInt64Param cflag8({}, "bla", "bla");
-	Int8Param cflag9({}, "bla", "bla");
-	UInt8Param cflag10({}, "bla", "bla");
-	Int16Param cflag11({}, "bla", "bla");
-	UInt16Param cflag12({}, "bla", "bla");
+	Int32Param cflag5({}, MK_VAR_NAME(), "bla");
+	UInt32Param cflag6({}, MK_VAR_NAME(), "bla");
+	Int64Param cflag7({}, MK_VAR_NAME(), "bla");
+	UInt64Param cflag8({}, MK_VAR_NAME(), "bla");
+	Int8Param cflag9({}, MK_VAR_NAME(), "bla");
+	UInt8Param cflag10({}, MK_VAR_NAME(), "bla");
+	Int16Param cflag11({}, MK_VAR_NAME(), "bla");
+	UInt16Param cflag12({}, MK_VAR_NAME(), "bla");
 
-	FloatParam cflag13({}, "bla", "bla");
+	FloatParam cflag13({}, MK_VAR_NAME(), "bla");
 
-	StringSetParam cflag14({}, "bla", "bla");
-	IntSetParam cflag15({}, "bla", "bla");
-	BoolSetParam cflag16({}, "bla", "bla");
-	DoubleSetParam cflag17({}, "bla", "bla");
-	FloatSetParam cflag18({}, "bla", "bla");
+	StringSetParam cflag14({}, MK_VAR_NAME(), "bla");
+	IntSetParam cflag15({}, MK_VAR_NAME(), "bla");
+	BoolSetParam cflag16({}, MK_VAR_NAME(), "bla");
+	DoubleSetParam cflag17({}, MK_VAR_NAME(), "bla");
+	FloatSetParam cflag18({}, MK_VAR_NAME(), "bla");
 
 	// As we're also accepting a 'value string' instead of the (typed) value
 	// itself, in which case we'll be parsing this bugger into the typed value,
 	// we need to test this and make sure it travels through the `const char *`
 	// constructor flavour...
 
-	BoolParam sflag1("0", "f1", "bla");
-	IntParam sflag2("0", "f2", "bla");
-	StringParam sflag3("0", "f3", "bla");
-	DoubleParam sflag4("0", "f4", "bla");
+	BoolParam sflag1("0", MK_VAR_NAME(), "bla");
+	IntParam sflag2("0", MK_VAR_NAME(), "bla");
+	StringParam sflag3("0", MK_VAR_NAME(), "bla");
+	DoubleParam sflag4("0", MK_VAR_NAME(), "bla");
 
-	Int32Param sflag5("0", "bla", "bla");
-	UInt32Param sflag6("0", "bla", "bla");
-	Int64Param sflag7("0", "bla", "bla");
-	UInt64Param sflag8("0", "bla", "bla");
-	Int8Param sflag9("0", "bla", "bla");
-	UInt8Param sflag10("0", "bla", "bla");
-	Int16Param sflag11("0", "bla", "bla");
-	UInt16Param sflag12("0", "bla", "bla");
+	Int32Param sflag5("0", MK_VAR_NAME(), "bla");
+	UInt32Param sflag6("0", MK_VAR_NAME(), "bla");
+	Int64Param sflag7("0", MK_VAR_NAME(), "bla");
+	UInt64Param sflag8("0", MK_VAR_NAME(), "bla");
+	Int8Param sflag9("0", MK_VAR_NAME(), "bla");
+	UInt8Param sflag10("0", MK_VAR_NAME(), "bla");
+	Int16Param sflag11("0", MK_VAR_NAME(), "bla");
+	UInt16Param sflag12("0", MK_VAR_NAME(), "bla");
 
-	FloatParam sflag13("0", "bla", "bla");
+	FloatParam sflag13("0", MK_VAR_NAME(), "bla");
 
-	StringSetParam sflag14("0", "bla", "bla");
-	IntSetParam sflag15("0", "bla", "bla");
-	BoolSetParam sflag16("0", "bla", "bla");
-	DoubleSetParam sflag17("0", "bla", "bla");
-	FloatSetParam sflag18("0", "bla", "bla");
+	StringSetParam sflag14("0", MK_VAR_NAME(), "bla");
+	IntSetParam sflag15("0", MK_VAR_NAME(), "bla");
+	BoolSetParam sflag16("0", MK_VAR_NAME(), "bla");
+	DoubleSetParam sflag17("0", MK_VAR_NAME(), "bla");
+	FloatSetParam sflag18("0", MK_VAR_NAME(), "bla");
 
 	// Not what this library was designed for (the parameter
 	// class instance SHOULD be the owner and the only one who
@@ -208,117 +216,117 @@ int main(void) {
 	// a bare and blunt 0(zero).
 
 	bool v1 = false;
-	BoolParam vflag1(&v1, "f1", "bla");
+	BoolParam vflag1(&v1, MK_VAR_NAME(), "bla");
 	int v2 = 0;
-	IntParam vflag2(&v2, "f2", "bla");
+	IntParam vflag2(&v2, MK_VAR_NAME(), "bla");
 	std::string v3{};
-	StringParam vflag3(&v3, "f3", "bla");
+	StringParam vflag3(&v3, MK_VAR_NAME(), "bla");
 	double v4 = 0.0;
-	DoubleParam vflag4(&v4, "f4", "bla");
+	DoubleParam vflag4(&v4, MK_VAR_NAME(), "bla");
 
 	int32_t v5 = 0;
-	Int32Param vflag5(&v5, "bla", "bla");
+	Int32Param vflag5(&v5, MK_VAR_NAME(), "bla");
 	uint32_t v6 = 0;
-	UInt32Param vflag6(&v6, "bla", "bla");
+	UInt32Param vflag6(&v6, MK_VAR_NAME(), "bla");
 	int64_t v7 = 0;
-	Int64Param vflag7(&v7, "bla", "bla");
+	Int64Param vflag7(&v7, MK_VAR_NAME(), "bla");
 	uint64_t v8 = 0;
-	UInt64Param vflag8(&v8, "bla", "bla");
+	UInt64Param vflag8(&v8, MK_VAR_NAME(), "bla");
 	int8_t v9 = 0;
-	Int8Param vflag9(&v9, "bla", "bla");
+	Int8Param vflag9(&v9, MK_VAR_NAME(), "bla");
 	uint8_t v10 = 0;
-	UInt8Param vflag10(&v10, "bla", "bla");
+	UInt8Param vflag10(&v10, MK_VAR_NAME(), "bla");
 	int16_t v11 = 0;
-	Int16Param vflag11(&v11, "bla", "bla");
+	Int16Param vflag11(&v11, MK_VAR_NAME(), "bla");
 	uint16_t v12 = 0;
-	UInt16Param vflag12(&v12, "bla", "bla");
+	UInt16Param vflag12(&v12, MK_VAR_NAME(), "bla");
 
 	float v13 = 0.0;
-	FloatParam vflag13(&v13, "bla", "bla");
+	FloatParam vflag13(&v13, MK_VAR_NAME(), "bla");
 
 	std::vector<std::string> v14;
-	StringSetParam vflag14(&v14, "bla", "bla");
+	StringSetParam vflag14(&v14, MK_VAR_NAME(), "bla");
 	std::vector<int> v15;
-	IntSetParam vflag15(&v15, "bla", "bla");
+	IntSetParam vflag15(&v15, MK_VAR_NAME(), "bla");
 	std::vector<bool> v16;
-	BoolSetParam vflag16(&v16, "bla", "bla");
+	BoolSetParam vflag16(&v16, MK_VAR_NAME(), "bla");
 	std::vector<double> v17;
-	DoubleSetParam vflag17(&v17, "bla", "bla");
+	DoubleSetParam vflag17(&v17, MK_VAR_NAME(), "bla");
 	std::vector<float> v18;
-	FloatSetParam vflag18(&v18, "bla", "bla");
+	FloatSetParam vflag18(&v18, MK_VAR_NAME(), "bla");
 
 	// now init them using nullptr: this should be accepted
 
-	BoolParam xflag1(nullptr, "f1", "bla");
-	IntParam xflag2(nullptr, "f2", "bla");
-	StringParam xflag3(nullptr, "f3", "bla");
-	DoubleParam xflag4(nullptr, "f4", "bla");
+	BoolParam xflag1(nullptr, MK_VAR_NAME(), "bla");
+	IntParam xflag2(nullptr, MK_VAR_NAME(), "bla");
+	StringParam xflag3(nullptr, MK_VAR_NAME(), "bla");
+	DoubleParam xflag4(nullptr, MK_VAR_NAME(), "bla");
 
-	Int32Param xflag5(nullptr, "bla", "bla");
-	UInt32Param xflag6(nullptr, "bla", "bla");
-	Int64Param xflag7(nullptr, "bla", "bla");
-	UInt64Param xflag8(nullptr, "bla", "bla");
-	Int8Param xflag9(nullptr, "bla", "bla");
-	UInt8Param xflag10(nullptr, "bla", "bla");
-	Int16Param xflag11(nullptr, "bla", "bla");
-	UInt16Param xflag12(nullptr, "bla", "bla");
+	Int32Param xflag5(nullptr, MK_VAR_NAME(), "bla");
+	UInt32Param xflag6(nullptr, MK_VAR_NAME(), "bla");
+	Int64Param xflag7(nullptr, MK_VAR_NAME(), "bla");
+	UInt64Param xflag8(nullptr, MK_VAR_NAME(), "bla");
+	Int8Param xflag9(nullptr, MK_VAR_NAME(), "bla");
+	UInt8Param xflag10(nullptr, MK_VAR_NAME(), "bla");
+	Int16Param xflag11(nullptr, MK_VAR_NAME(), "bla");
+	UInt16Param xflag12(nullptr, MK_VAR_NAME(), "bla");
 
-	FloatParam xflag13(nullptr, "bla", "bla");
+	FloatParam xflag13(nullptr, MK_VAR_NAME(), "bla");
 
-	StringSetParam xflag14(nullptr, "bla", "bla");
-	IntSetParam xflag15(nullptr, "bla", "bla");
-	BoolSetParam xflag16(nullptr, "bla", "bla");
-	DoubleSetParam xflag17(nullptr, "bla", "bla");
-	FloatSetParam xflag18(nullptr, "bla", "bla");
+	StringSetParam xflag14(nullptr, MK_VAR_NAME(), "bla");
+	IntSetParam xflag15(nullptr, MK_VAR_NAME(), "bla");
+	BoolSetParam xflag16(nullptr, MK_VAR_NAME(), "bla");
+	DoubleSetParam xflag17(nullptr, MK_VAR_NAME(), "bla");
+	FloatSetParam xflag18(nullptr, MK_VAR_NAME(), "bla");
 
 	// ... time to test our vector-based parameters for real, then, eh?
 	// starting with their initializerlist way of getting initialized.
 
-	StringSetParam qflag14({"a", "b", "c"}, "bla", "bla");
-	IntSetParam qflag15({0, 1, 2, 3, 4, 5}, "bla", "bla");
-	BoolSetParam qflag16({false, false, false, true, true, true, false}, "bla", "bla");
-	DoubleSetParam qflag17({1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, "bla", "bla");
-	FloatSetParam qflag18({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, "bla", "bla");
+	StringSetParam qflag14({"a", "b", "c"}, MK_VAR_NAME(), "bla");
+	IntSetParam qflag15({0, 1, 2, 3, 4, 5}, MK_VAR_NAME(), "bla");
+	BoolSetParam qflag16({false, false, false, true, true, true, false}, MK_VAR_NAME(), "bla");
+	DoubleSetParam qflag17({1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, MK_VAR_NAME(), "bla");
+	FloatSetParam qflag18({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, MK_VAR_NAME(), "bla");
 
 	// and now with a bit of minimal variation in the type...
-	TEST_COMPILE_FAIL(StringSetParam qflag14a({u8"a", u8"b", u8"c"}, "bla", "bla"));
-	TEST_COMPILE_FAIL(StringSetParam qflag14b(std::vector<std::string>{u8"a", u8"b", u8"c"}, "bla", "bla"));
+	TEST_COMPILE_FAIL(StringSetParam qflag14a({u8"a", u8"b", u8"c"}, MK_VAR_NAME(), "bla"));
+	TEST_COMPILE_FAIL(StringSetParam qflag14b(std::vector<std::string>{u8"a", u8"b", u8"c"}, MK_VAR_NAME(), "bla"));
 
-	IntSetParam qflag15a({0u, 1u, 2u, 3u, 4u, 5u}, "bla", "bla");
-	BoolSetParam qflag16a({0, 0, 0, 1, 1, 1, 0}, "bla", "bla");
-	DoubleSetParam qflag17a({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, "bla", "bla");
-	FloatSetParam qflag18a({1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, "bla", "bla");
-	DoubleSetParam qflag17b({1, -2, 3, -4, 5, -6}, "bla", "bla");
-	FloatSetParam qflag18b({1, -2, 3, -4, 5, -6}, "bla", "bla");
+	IntSetParam qflag15a({0u, 1u, 2u, 3u, 4u, 5u}, MK_VAR_NAME(), "bla");
+	BoolSetParam qflag16a({0, 0, 0, 1, 1, 1, 0}, MK_VAR_NAME(), "bla");
+	DoubleSetParam qflag17a({1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, MK_VAR_NAME(), "bla");
+	FloatSetParam qflag18a({1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, MK_VAR_NAME(), "bla");
+	DoubleSetParam qflag17b({1, -2, 3, -4, 5, -6}, MK_VAR_NAME(), "bla");
+	FloatSetParam qflag18b({1, -2, 3, -4, 5, -6}, MK_VAR_NAME(), "bla");
 
 	// subjecting our vector params to further type grief: `const VecT &`
 
-	StringSetParam tqflag14(std::vector<std::string>{"a", "b", "c"}, "bla", "bla");
-	IntSetParam tqflag15(std::vector<int>{0, 1, 2, 3, 4, 5}, "bla", "bla");
-	BoolSetParam tqflag16(std::vector<bool>{false, false, false, true, true, true, false}, "bla", "bla");
-	DoubleSetParam tqflag17(std::vector<double>{1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, "bla", "bla");
-	FloatSetParam tqflag18(std::vector<float>{1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, "bla", "bla");
+	StringSetParam tqflag14(std::vector<std::string>{"a", "b", "c"}, MK_VAR_NAME(), "bla");
+	IntSetParam tqflag15(std::vector<int>{0, 1, 2, 3, 4, 5}, MK_VAR_NAME(), "bla");
+	BoolSetParam tqflag16(std::vector<bool>{false, false, false, true, true, true, false}, MK_VAR_NAME(), "bla");
+	DoubleSetParam tqflag17(std::vector<double>{1.0, -2.0, 3.0, -4.0, 5.0, -6.0}, MK_VAR_NAME(), "bla");
+	FloatSetParam tqflag18(std::vector<float>{1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f}, MK_VAR_NAME(), "bla");
 
 	// and once more, through the parser behind `const char *`, but now 'for real'...
 
-	StringSetParam lqflag14("a\nb\nc", "bla", "bla");
-	IntSetParam lqflag15("0, 1, 2, 3, 4, 5", "bla", "bla");
-	BoolSetParam lqflag16("false, No, 0, true, Yes, 1, F", "bla", "bla");
-	DoubleSetParam lqflag17("1.0, -2.0, 3.0, -4.0, 5.0, -6.0", "bla", "bla");
-	FloatSetParam lqflag18("1.0; -2.0; 3.0; -4.0; 5.0; -6.0f", "bla", "bla");
+	StringSetParam lqflag14("a\nb\nc", MK_VAR_NAME(), "bla");
+	IntSetParam lqflag15("0, 1, 2, 3, 4, 5", MK_VAR_NAME(), "bla");
+	BoolSetParam lqflag16("false, No, 0, true, Yes, 1, F", MK_VAR_NAME(), "bla");
+	DoubleSetParam lqflag17("1.0, -2.0, 3.0, -4.0, 5.0, -6.0", MK_VAR_NAME(), "bla");
+	FloatSetParam lqflag18("1.0; -2.0; 3.0; -4.0; 5.0; -6.0f", MK_VAR_NAME(), "bla");
 
 	// ... and more: `VecT *`
 
 	std::vector<std::string> set14{"a", "b", "c"};
-	StringSetParam rqflag14(&set14, "bla", "bla");
+	StringSetParam rqflag14(&set14, MK_VAR_NAME(), "bla");
 	std::vector<int> set15{0, 1, 2, 3, 4, 5};
-	IntSetParam rqflag15(&set15, "bla", "bla");
+	IntSetParam rqflag15(&set15, MK_VAR_NAME(), "bla");
 	std::vector<bool> set16{false, false, false, true, true, true, false};
-	BoolSetParam rqflag16(&set16, "bla", "bla");
+	BoolSetParam rqflag16(&set16, MK_VAR_NAME(), "bla");
 	std::vector<double> set17{1.0, -2.0, 3.0, -4.0, 5.0, -6.0};
-	DoubleSetParam rqflag17(&set17, "bla", "bla");
+	DoubleSetParam rqflag17(&set17, MK_VAR_NAME(), "bla");
 	std::vector<float> set18{1.0f, -2.0f, 3.0f, -4.0f, 5.0f, -6.0f};
-	FloatSetParam rqflag18(&set18, "bla", "bla");
+	FloatSetParam rqflag18(&set18, MK_VAR_NAME(), "bla");
 
 
 	// Testing another API which allows us to SET the parameter
@@ -683,46 +691,46 @@ int main(void) {
 
 	SurplusParamsVector surplus{"properly buggered"};
 
-	BoolParam *srplflag1 = surplus.add(false, "surpplus1", "bla").get();
-	IntParam *srplflag2 = surplus.add(1, "surpplus1", "bla").get();
-	StringParam *srplflag3 = surplus.add("ugh", "surpplus1", "bla").get();
-	DoubleParam *srplflag4 = surplus.add(0.0, "surpplus1", "bla").get();
+	BoolParam *srplflag1 = surplus.add(false, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag2 = surplus.add(1, MK_SURPLUS_VAR_NAME(), "bla").get();
+	StringParam *srplflag3 = surplus.add("ugh", MK_SURPLUS_VAR_NAME(), "bla").get();
+	DoubleParam *srplflag4 = surplus.add(0.0, MK_SURPLUS_VAR_NAME(), "bla").get();
 
 	// we don't offer these: all are IntParam type when created dynamically.
 
 #if 01
-	Int32Param *srplflag5 = surplus.add_i(int32_t{1}, "surpplus1", "bla").get();
-	UInt32Param *srplflag6 = surplus.add_ui(uint32_t{1}, "surpplus1", "bla").get();
-	Int64Param *srplflag7 = surplus.add_i(int64_t{1}, "surpplus1", "bla").get();
-	UInt64Param *srplflag8 = surplus.add_ui(uint64_t{1}, "surpplus1", "bla").get();
-	Int8Param *srplflag9 = surplus.add_i(int8_t{1}, "surpplus1", "bla").get();
-	UInt8Param *srplflag10 = surplus.add_ui(uint8_t{1}, "surpplus1", "bla").get();
-	Int16Param *srplflag11 = surplus.add_i(int16_t{1}, "surpplus1", "bla").get();
-	UInt16Param *srplflag12 = surplus.add_ui(uint16_t{1}, "surpplus1", "bla").get();
+	Int32Param *srplflag5 = surplus.add_i(int32_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	UInt32Param *srplflag6 = surplus.add_ui(uint32_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	Int64Param *srplflag7 = surplus.add_i(int64_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	UInt64Param *srplflag8 = surplus.add_ui(uint64_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	Int8Param *srplflag9 = surplus.add_i(int8_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	UInt8Param *srplflag10 = surplus.add_ui(uint8_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	Int16Param *srplflag11 = surplus.add_i(int16_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	UInt16Param *srplflag12 = surplus.add_ui(uint16_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
 #else
-	IntParam *srplflag5a = surplus.add(int32_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag6a = surplus.add(uint32_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag7a = surplus.add(int64_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag8a = surplus.add(uint64_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag9a = surplus.add(int8_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag10a = surplus.add(uint8_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag11a = surplus.add(int16_t{1}, "surpplus1", "bla").get();
-	IntParam *srplflag12a = surplus.add(uint16_t{1}, "surpplus1", "bla").get();
+	IntParam *srplflag5a = surplus.add(int32_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag6a = surplus.add(uint32_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag7a = surplus.add(int64_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag8a = surplus.add(uint64_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag9a = surplus.add(int8_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag10a = surplus.add(uint8_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag11a = surplus.add(int16_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntParam *srplflag12a = surplus.add(uint16_t{1}, MK_SURPLUS_VAR_NAME(), "bla").get();
 #endif
 
-	FloatParam *srplflag13 = surplus.add(1.0f, "surpplus1", "bla").get();
+	FloatParam *srplflag13 = surplus.add(1.0f, MK_SURPLUS_VAR_NAME(), "bla").get();
 
-	StringSetParam *srplflag14 = surplus.add_ss({"a", "b", "?"}, "surpplus1", "bla").get();
-	IntSetParam *srplflag15 = surplus.add_vs({1, 2, 7, 8, 9}, "surpplus1", "bla").get();
-	BoolSetParam *srplflag16 = surplus.add_vs({false, false, true, true, true}, "surpplus1", "bla").get();
-	DoubleSetParam *srplflag17 = surplus.add_vs({1.0, -2.0, 3.0}, "surpplus1", "bla").get();
-	FloatSetParam *srplflag18 = surplus.add_vs({-1.0f, -10.0f, -100.0f}, "surpplus1", "bla").get();
+	StringSetParam *srplflag14 = surplus.add_ss({"a", "b", "?"}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntSetParam *srplflag15 = surplus.add_vs({1, 2, 7, 8, 9}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	BoolSetParam *srplflag16 = surplus.add_vs({false, false, true, true, true}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	DoubleSetParam *srplflag17 = surplus.add_vs({1.0, -2.0, 3.0}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	FloatSetParam *srplflag18 = surplus.add_vs({-1.0f, -10.0f, -100.0f}, MK_SURPLUS_VAR_NAME(), "bla").get();
 
-	StringSetParam *srplflag14a = surplus.add(std::vector<std::string>{"a", "b", "?"}, "surpplus1", "bla").get();
-	IntSetParam *srplflag15a = surplus.add(std::vector<int>{1, 2, 7, 8, 9}, "surpplus1", "bla").get();
-	BoolSetParam *srplflag16a = surplus.add(std::vector<bool>{false, false, true, true, true}, "surpplus1", "bla").get();
-	DoubleSetParam *srplflag17a = surplus.add(std::vector<double>{1.0, -2.0, 3.0}, "surpplus1", "bla").get();
-	FloatSetParam *srplflag18a = surplus.add(std::vector<float>{-1.0f, -10.0f, -100.0f}, "surpplus1", "bla").get();
+	StringSetParam *srplflag14a = surplus.add(std::vector<std::string>{"a", "b", "?"}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	IntSetParam *srplflag15a = surplus.add(std::vector<int>{1, 2, 7, 8, 9}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	BoolSetParam *srplflag16a = surplus.add(std::vector<bool>{false, false, true, true, true}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	DoubleSetParam *srplflag17a = surplus.add(std::vector<double>{1.0, -2.0, 3.0}, MK_SURPLUS_VAR_NAME(), "bla").get();
+	FloatSetParam *srplflag18a = surplus.add(std::vector<float>{-1.0f, -10.0f, -100.0f}, MK_SURPLUS_VAR_NAME(), "bla").get();
 
 	// -------------------------------------------------------------------------------------
 
@@ -881,6 +889,7 @@ int main(void) {
 	ParamUtils::ReportParamsUsageStatistics(writer, all_variables_of_interest);
 
 	std::cout << std::format("\n\nParameter values:\n\n  flag1 = {}\n  flag2 = {}\n  flag3 = \"{}\"\n  flag4 = {}\n\n", flag1.value(), flag2.value(), flag3.value(), flag4.value());
+
 	return 0;
 }
 
