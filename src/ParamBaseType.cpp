@@ -17,9 +17,9 @@ namespace parameters {
 	Param::Param(std::string_view name, std::string_view comment, ParamsVector &owner, ParamState state, ParamType type)
 		: owner_(owner),
 		name_(name),
+		info_(comment),
 		state_(state),
-		type_(type),
-		access_counts_({0, 0, 0, 0})
+		type_(type)
 	{
 		if (!state_.debug) {
 			state_.debug = (strstr(name_.get(), "debug") != nullptr) || (strstr(name_.get(), "display") != nullptr);
@@ -34,8 +34,7 @@ namespace parameters {
 		: owner_(dummy_imported_owner),
 		name_({}),
 		state_({}),
-		type_(UNKNOWN_PARAM),
-		access_counts_({0, 0, 0, 0})
+		type_(UNKNOWN_PARAM)
 	{
 		LIBPRMTR_DBG_HIT();
 #if 0
@@ -51,7 +50,7 @@ namespace parameters {
 		return name_.get();
 	}
 	const char *Param::info_str() const noexcept {
-		return ""; // TODO
+		return info_.get();
 	}
 
 	bool Param::is_set() const noexcept {

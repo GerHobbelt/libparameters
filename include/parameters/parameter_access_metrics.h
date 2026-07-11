@@ -19,10 +19,10 @@ namespace parameters {
 	// some Params will have been modified due to others having been set, e.g. `debug_all`.
 	typedef struct access_counts {
 		// the current section's counts
-		statistics_uint_t reading{};
-		statistics_uint_t writing{};   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
-		statistics_uint_t changing{};  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
-		statistics_uint_t faulting{};  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
+		statistics_uint_t reading{0};
+		statistics_uint_t writing{0};   // counting the number of *write* actions, answering the question "did we assign a value to this one during this run?"
+		statistics_uint_t changing{0};  // counting the number of times a *write* action resulted in an actual *value change*, answering the question "did we use a non-default value for this one during this run?"
+		statistics_uint_t faulting{0};  // counting the number of times a *parse* action produced a *fault* instead of a legal value to be written into the parameter.
 	} access_counts_t;
 
 } // namespace 
