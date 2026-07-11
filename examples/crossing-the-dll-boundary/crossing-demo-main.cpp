@@ -60,7 +60,6 @@ PARAMLIB_DLL_API int function_exported_from_dll(void);
 #error "Make sure "PARAMETERS_DYNAMICLIB" define is set for both libparameters sources (DLL) and ditto for EXE build."
 #endif
 
-extern "C" void log_dbg_set_anti_crash_for_MSWin(int state);
 
 
 #if defined(BUILD_MONOLITHIC)
@@ -69,11 +68,6 @@ extern "C" void log_dbg_set_anti_crash_for_MSWin(int state);
 
 extern "C"
 int main(int argc, const char **argv) {
-	log_dbg_set_anti_crash_for_MSWin(1);
-	atexit([]() {
-		log_dbg_set_anti_crash_for_MSWin(0);
-	});
-
 	for (int i = 1; i < argc; i++) {
 		const char *arg = argv[i];
 		//var101.append_raw_value(arg);

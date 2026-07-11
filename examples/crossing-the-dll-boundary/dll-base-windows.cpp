@@ -8,8 +8,6 @@
 
 #if 01
 
-extern "C" void log_dbg_set_anti_crash_for_MSWin(int state);
-
 extern "C"
 BOOL WINAPI DllMain (
 	HINSTANCE const instance,  // handle to DLL module
@@ -22,26 +20,18 @@ BOOL WINAPI DllMain (
 	case DLL_PROCESS_ATTACH:
 		// Initialize once for each new process.
 		// Return FALSE to fail DLL load.
-		log_dbg_set_anti_crash_for_MSWin(TRUE);
 		break;
 
 	case DLL_THREAD_ATTACH:
 		// Do thread-specific initialization.
-		log_dbg_set_anti_crash_for_MSWin(TRUE);
 		break;
 
 	case DLL_THREAD_DETACH:
 		// Do thread-specific cleanup.
-#if 01
-		log_dbg_set_anti_crash_for_MSWin(FALSE);
-#endif
 		break;
 
 	case DLL_PROCESS_DETACH:
 		// Perform any necessary cleanup.
-#if 01
-		log_dbg_set_anti_crash_for_MSWin(FALSE);
-#endif
 		break;
 	}
 	return TRUE;  // Successful DLL_PROCESS_ATTACH.
