@@ -132,10 +132,12 @@ namespace parameters {
 #if 0
 			return std::to_string(value);   // always outputs %.6f format style values
 #else
-			char sbuf[40];
-			snprintf(sbuf, sizeof(sbuf), "%1.f", value);
-			sbuf[39] = 0;
-			return sbuf;
+			{
+				char sbuf[40];
+				snprintf(sbuf, sizeof(sbuf), "%1G", value);
+				sbuf[39] = 0;
+				return sbuf;
+			}
 #endif
 
 			// Fetches the (raw, parseble for re-use via set_value()) default value of the param as a string.
@@ -145,10 +147,12 @@ namespace parameters {
 #if 0
 			return std::to_string(default_value);   // always outputs %.6f format style values
 #else
-			char sdbuf[40];
-			snprintf(sdbuf, sizeof(sdbuf), "%1.f", default_value);
-			sdbuf[39] = 0;
-			return sdbuf;
+			{
+				char sdbuf[40];
+				snprintf(sdbuf, sizeof(sdbuf), "%G", default_value);
+				sdbuf[39] = 0;
+				return sdbuf;
+			}
 #endif
 
 			// Return string representing the type of the parameter value, e.g. "integer".
