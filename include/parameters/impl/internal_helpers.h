@@ -149,12 +149,15 @@ namespace parameters {
 		};
 	}
 
-
-	void diagnostics_trace(const std::string &msg);
-	void diagnostics_trace(const char *msg);
-
-	void diagnostics_error(const std::string &msg);
-	void diagnostics_error(const char *msg);
+	template<class TheEventHandlers>
+	static inline TheEventHandlers remixTheVectorEventHandlers(const TheEventHandlers &src, const TheEventHandlers &dflt) {
+		return {
+				.on_modify_f = (src.on_modify_f ? src.on_modify_f : dflt.on_modify_f),
+				.on_parse_f = (src.on_parse_f ? src.on_parse_f : dflt.on_parse_f),
+				.on_vec_parse_f = (src.on_vec_parse_f ? src.on_vec_parse_f : dflt.on_vec_parse_f),
+				.on_format_f = (src.on_format_f ? src.on_format_f : dflt.on_format_f)
+		};
+	}
 
 	// --- end of helper functions set ---
 
