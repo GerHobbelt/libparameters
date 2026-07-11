@@ -103,7 +103,7 @@ namespace fmt {                                                                 
                                                                                              \
 	using formatter<std::string_view>::format;												 \
 																							 \
-	bool quoted_mode{false};																 \
+	char quote_mode{0};																		 \
 	bool json_mode{false};																	 \
 																							 \
   protected:																				 \
@@ -117,7 +117,7 @@ namespace fmt {                                                                 
 	constexpr ParseContext::iterator parse(ParseContext& ctx) {								 \
 		auto it = ctx.begin();																 \
 		if (*it == 'q') {																	 \
-			quoted_mode = true;																 \
+			quote_mode = '"';																 \
 			it++;																			 \
 		} else if (*it == 'j') {															 \
 			json_mode = true;																 \
@@ -182,7 +182,7 @@ namespace std {                                                                 
                                                                                              \
 	using formatter<std::string_view>::format;												 \
 																							 \
-	bool quoted_mode{false};																 \
+	char quote_mode{0};							         									 \
 	bool json_mode{false};																	 \
 																							 \
   protected:																				 \
@@ -196,7 +196,7 @@ namespace std {                                                                 
 	constexpr ParseContext::iterator parse(ParseContext& ctx) {								 \
 		auto it = ctx.begin();																 \
 		if (*it == 'q') {																	 \
-			quoted_mode = true;																 \
+			quote_mode = '"';																 \
 			it++;																			 \
 		} else if (*it == 'j') {															 \
 			json_mode = true;																 \
