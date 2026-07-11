@@ -12,7 +12,10 @@ MONOLITHIC_CMD_TABLE_START()
 
 { "activity_callback", { .fa = param_activity_callback_example_main } },
 { "casting_dispatching", { .fa = param_casting_dispatching_example_main } },
+#if 0
 { "crossing_dll_boundary", { .fa = param_crossing_dll_boundary_example_main } },
+{ "colliding_names", { .fa = param_colliding_names_example_main } },
+#endif
 { "display_fmt", { .fa = param_display_fmt_example_main } },
 { "display_std_format", { .fa = param_display_std_format_example_main } },
 { "dynamic_runtime_generated", { .fa = param_dynamic_runtime_generated_example_main } },

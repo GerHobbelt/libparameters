@@ -9,7 +9,10 @@ extern "C" {
 
 int param_activity_callback_example_main(int argc, const char **argv);
 int param_casting_dispatching_example_main(int argc, const char **argv);
+#if 0
 int param_crossing_dll_boundary_example_main(int argc, const char **argv);
+int param_colliding_names_example_main(int argc, const char **argv);
+#endif
 int param_display_fmt_example_main(int argc, const char **argv);
 int param_display_std_format_example_main(int argc, const char **argv);
 int param_dynamic_runtime_generated_example_main(int argc, const char **argv);
