@@ -3,11 +3,15 @@
 
 #include <parameters/parameters.h>
 
+#ifndef SINGLE_SOURCE_DEMO 
+
 extern ::parameters::BoolParam a;
 extern ::parameters::Int16Param b;
 extern ::parameters::IntParam c;
 extern ::parameters::DoubleParam d;
 extern ::parameters::StringParam e;
+
+#endif
 
 struct UserDefArg {
 	short int x;
@@ -34,9 +38,13 @@ using UserDefValueParam = ::parameters::ValueTypedParam<UserDefArg, ::parameters
 using UserDefValueParam = ::parameters::RefTypedParam<UserDefArg, ::parameters::BasicVectorParamParseAssistant, ::parameters::CustomParamTypeId(+1)>;
 #endif
 
-extern UserDefValueParam f;
-
 using UserDefRefParam = ::parameters::RefTypedParam<UserDefArg, ::parameters::BasicVectorParamParseAssistant, ::parameters::CustomParamTypeId(+2)>;
 
+#ifndef SINGLE_SOURCE_DEMO 
+
+extern UserDefValueParam f;
+
 extern UserDefRefParam g;
+
+#endif
 

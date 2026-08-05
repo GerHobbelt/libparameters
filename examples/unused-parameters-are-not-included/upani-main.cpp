@@ -38,12 +38,13 @@ int main(void) {
 	static_assert(std::is_arithmetic<decltype(rv)>::value);
 	static_assert(std::is_floating_point<decltype(rv)>::value);
 	rv += f().x;
+	const auto EXPECTED_VAR_COUNT = 2;
 
 	auto& list = GlobalParams();
 	auto lst = list.as_list();
 
 	std::cout << std::format("Demo:\n\nWe expect to have calculated a value that's very close to 31418: {}\n\n", rv);
-	std::cout << "\nWe also expect to see only 2 variables listed:\n";
+	std::cout << std::format("\nWe also expect to see only {} variables listed:\n", EXPECTED_VAR_COUNT);
 	for (auto el : lst) {
 		std::cout << std::format("var name: {}\n", el->name_str());
 	}
