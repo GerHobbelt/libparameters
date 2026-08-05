@@ -281,9 +281,7 @@ namespace parameters {
 			if (_str_start_offset == 0)
 				return;
 			if (empty()) {
-				_str_start_offset = 0;
-				_contentsize = 0;
-				*_buffer = 0;
+				clear();
 				return;
 			}
 			ZeroTrimRight();
@@ -363,6 +361,20 @@ namespace parameters {
 			}
 		}
 
+		// + https://stackoverflow.com/questions/175689/can-you-use-keyword-explicit-to-prevent-automatic-conversion-of-method-parameter#answer-176181
+		// + https://stackoverflow.com/questions/175689/can-you-use-keyword-explicit-to-prevent-automatic-conversion-of-method-parameter#answer-175926
+		//
+		// If we don't use this restricted-automatic-type-conversion set of tricks, `append('X')`, i.e. append a single character/code
+		// will invoke the wrong method by way of auto-conversion to a pre-dimensioned `CString(size)` class instance, thus loosing
+		// loosing the character in the actual append action.
+		//
+		// ^^^^^^ Note that the issue initially occurred due to us NOT OFFERING a `append(char ch)` method yet, so the compiler had
+		// a lot more leeway to fit that `append('X')` call onto the methods present!
+		//
+
+		template <typename T>
+		void append(T str) = delete;
+
 		void append(const char *str) {
 			if (!str || !*str)
 				return;
@@ -374,11 +386,36 @@ namespace parameters {
 			strcpy(data() + dlen, str);
 			_contentsize += slen - 1;
 		}
-		void append(const CString &str) {
+		template <>
+		/* explicit  */
+		inline void append<char *>(char *str) {
+			append(static_cast<const char *>(str));
+		}
+		template <>
+		/* explicit  */
+		inline void append<const CString &>(const CString &str) {
 			append(str.c_str());
 		}
-		void append(const std::string &str) {
+		template <>
+		/* explicit  */
+		inline void append<CString>(CString str) {
 			append(str.c_str());
+		}
+		template <>
+		/* explicit  */
+		inline void append<const std::string &>(const std::string &str) {
+			append(str.c_str());
+		}
+		template <>
+		/* explicit  */
+		inline void append<std::string>(std::string str) {
+			append(str.c_str());
+		}
+		template <>
+		/* explicit  */
+		inline void append<char>(char ch) {
+			char buf[2] = {ch, 0};
+			append(buf);
 		}
 
 		void append(const char *data_ptr, size_t size) {
