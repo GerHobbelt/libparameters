@@ -291,7 +291,7 @@ namespace parameters {
 						std::string read_msg = fmt::format("{}{:4}", read_access[acc(stats.reading)], clip(stats.reading));
 						if (acc(stats.reading) == 0)
 							read_msg = ".    ";
-						std::string msg = fmt::format("* {:.<60} {:10} {}{} {:10} = {}\n", p->name_str(), sections[section], write_msg, read_msg, type_as_str(p->type()), p->formatted_value_str());
+						std::string msg = fmt::format("* {:.<60} {:10} {}{} {:13} = {}\n", p->name_str(), sections[section], write_msg, read_msg, type_as_str(p->type()), p->formatted_value_str());
 						listmsg += msg;
 					}
 				}
