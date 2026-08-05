@@ -56,7 +56,7 @@ namespace parameters {
 
 	void ParamsVector::add(ParamPtr param_ref) {
 		check_and_report_name_collisions(param_ref->name_str(), params_);
-		params_.insert({param_ref->name_str(), param_ref});
+		params_.insert({param_ref->name_str(), mark_as_owned(param_ref)});
 	}
 
 	void ParamsVector::add(Param &param_ref) {
@@ -73,7 +73,7 @@ namespace parameters {
 		check_and_report_name_collisions(param_ref->name_str(), params_);
 
 		//
-		// HACK: we mark a Param as NOT-OWNED by flipping it LSBit.
+		// HACK: we mark a Param as NOT-OWNED by flipping its LSBit.
 		// This saves us storing an extra `bool` in each hashtable slot
 		// and 'thanks' to alignment, that would otherwise have meant
 		// TWICE the storage cost, as that `bool` would have been padded
@@ -94,16 +94,16 @@ namespace parameters {
 		// of simple bit-ops on an address/index register (depending on your
 		// CPU hardware).
 		//
-		params_.insert({param_ref->name_str(), mark_as_not_owned(param_ref)});
+		params_.insert({param_ref->name_str(), mark_as_NOT_owned(param_ref)});
 	}
 
 	void ParamsVector::add_but_do_not_own(Param &param_ref) {
-		add(&param_ref);
+		add_but_do_not_own(&param_ref);
 	}
 
 	void ParamsVector::add_but_do_not_own(std::initializer_list<ParamPtr> vecs) {
 		for (ParamPtr i : vecs) {
-			add(i);
+			add_but_do_not_own(i);
 		}
 	}
 

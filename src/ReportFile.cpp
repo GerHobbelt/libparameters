@@ -68,7 +68,6 @@ namespace parameters {
 	}
 
 
-
 	void ReportWriter::WriteParamInfoLine(const Param &param, ParamInfoElement show_elements) {
 		size_t start_pos = _buffer.get_current_shift();
 		switch (int(show_elements)) {

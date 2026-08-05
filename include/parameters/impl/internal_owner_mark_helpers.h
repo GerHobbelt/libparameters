@@ -11,10 +11,14 @@
 
 namespace parameters {
 
-	static inline ParamPtr mark_as_not_owned(ParamPtr param) {
+	static inline ParamPtr mark_as_NOT_owned(ParamPtr param) {
 		intptr_t v = (intptr_t)(param);   // must use C-style type cast
 		v |= 0x0001;
 		param = (ParamPtr)(v);
+		return param;
+	}
+
+	static inline ParamPtr mark_as_owned(ParamPtr param) {
 		return param;
 	}
 
