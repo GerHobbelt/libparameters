@@ -368,8 +368,8 @@ namespace parameters {
 			}
 			if (ferror(_f)) {
 				PARAM_ERROR("Failed to complete writing to file '{}': {}\n", _canonical_filepath, strerror(errno));
-			} else {
-				PARAM_ERROR("Failed to complate writing to file '{}': unidentified error (disk full?)\n", _canonical_filepath);
+			} else if (_errored) {
+				PARAM_ERROR("Failed to complete writing to file '{}': we don't have any further information at this point but a more detailed error should have been reported earlier.\n", _canonical_filepath);
 			}
 		}
 		_f = nullptr;
