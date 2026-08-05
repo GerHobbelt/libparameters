@@ -22,6 +22,7 @@ namespace parameters {
 	// override default implementation from library:
 	/* [[noreturn]] */ void throw_logic_error(const std::string &message) {
 		throw std::logic_error(message);
+
 		// MSVC apparently has the unsavory habit of resolving any unhandled exception (like the one above)
 		// during application code startup/init phase (i.e. *way* before `main()` is invoked, e.g. while
 		// you're busy initializing global variable instances) as a simple unresolved->continue-where-we-left-off
