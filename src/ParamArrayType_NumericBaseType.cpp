@@ -195,7 +195,11 @@ namespace parameters {
 		std::string rv;
 		rv = prefix;
 		for (int32_t elem : value) {
-			rv += elem;
+#if 0
+			rv += std::to_string(elem);
+#else
+			rv += fmt::format("{}", elem);
+#endif
 			rv += separator;
 		}
 		if (value.size()) {
