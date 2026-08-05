@@ -182,18 +182,22 @@ namespace parameters {
 		_active_level = level;
 		size_t start_pos = _buffer.get_current_shift();
 
+		_buffer.append_newlines_if_needed(2);
 		for (;level > 0; level--) {
 			_buffer.append('#');
 		}
 		_buffer.append(' ');
 		_buffer.append(message);
+		_buffer.append_newlines_if_needed(2);
 
 		_postprocessor(_buffer, start_pos, _type, PARAMREPORT_HEADING, _active_level, nullptr);
 	}
 
 	void ReportWriter::WriteInfoParagraph(const std::string &message) {
 		size_t start_pos = _buffer.get_current_shift();
+		_buffer.append_newlines_if_needed(2);
 		_buffer.append(message);
+		_buffer.append_newlines_if_needed(1);
 
 		_postprocessor(_buffer, start_pos, _type, PARAMREPORT_INFO_PARAGRAPH, _active_level, nullptr);
 	}
@@ -338,6 +342,7 @@ namespace parameters {
 
 
 	void StdioReportWriter::WriteLineBuffer() {
+		_buffer.writePendingNewlines();
 		size_t sl = _buffer.length();
 		size_t w = fwrite(_buffer.c_str(), 1, sl, _f);
 		if (w != sl) {

@@ -274,6 +274,7 @@ namespace parameters {
 			*_buffer = 0;
 			_str_start_offset = 0;
 			_contentsize = 0;
+			_newline_count_pending = 0;
 		}
 
 		// move the active content to the start of the buffer, i.e. remove the current shift.
@@ -380,8 +381,35 @@ namespace parameters {
 				return;
 			size_t dlen = length();
 			size_t slen = strlen(str) + 1;
-			if (datasize() - dlen < slen) {
-				resize(_allocsize + slen);
+			if (datasize() - dlen < slen + _newline_count_pending) {
+				resize(_allocsize + slen + _newline_count_pending);
+			}
+			if (_newline_count_pending > 0) {
+				// check if the newlines are already of the next bit of string content to be written.
+				// And when the next bit of string content happens to 'terminate' the newline streak
+				// by going to write anything else, we're required to plug in those pending newlines
+				// BEFORE we do that!
+				for (unsigned int i = 0, l = slen - 1; i < l; i++) {
+					if (str[i] == '\r')
+						continue;
+					if (str[i] == '\n') {
+						_newline_count_pending--;
+						if (_newline_count_pending == 0) {
+							break;
+						}
+					} else {
+						// we're looking at the next string data 'terminating' the newline streak:
+						// push our pending newlines before we write the userland-passed string content.
+						char *dst = data() + dlen - 1;   // -1 to adjust for the `dst[j]` off-by-1 line inside the next loop!
+						for (size_t j = _newline_count_pending; j > 0; j--) {
+							dst[j] = '\n';
+						}
+						dlen += _newline_count_pending;
+						_contentsize += _newline_count_pending;
+						_newline_count_pending = 0;
+						break;
+					}
+				}
 			}
 			strcpy(data() + dlen, str);
 			_contentsize += slen - 1;
@@ -423,12 +451,41 @@ namespace parameters {
 				return;
 			size_t dlen = length();
 			size_t slen = size + 1;
-			if (datasize() - dlen < slen) {
-				resize(_allocsize + slen);
+			if (datasize() - dlen < slen + _newline_count_pending) {
+				resize(_allocsize + slen + _newline_count_pending);
 			}
-			char *d = data() + dlen;
-			memcpy(d, data_ptr, size);
-			d[size] = 0;
+			if (_newline_count_pending > 0) {
+				// check if the newlines are already of the next bit of string content to be written.
+				// And when the next bit of string content happens to 'terminate' the newline streak
+				// by going to write anything else, we're required to plug in those pending newlines
+				// BEFORE we do that!
+				for (unsigned int i = 0; i < size; i++) {
+					if (data_ptr[i] == '\r')
+						continue;
+					if (data_ptr[i] == '\n') {
+						_newline_count_pending--;
+						if (_newline_count_pending == 0) {
+							break;
+						}
+					} else {
+						// we're looking at the next string data 'terminating' the newline streak:
+						// push our pending newlines before we write the userland-passed string content.
+						char *dst = data() + dlen - 1;   // -1 to adjust for the `dst[j]` off-by-1 line inside the next loop!
+						for (size_t j = _newline_count_pending; j > 0; j--) {
+							dst[j] = '\n';
+						}
+						dlen += _newline_count_pending;
+						_contentsize += _newline_count_pending;
+						_newline_count_pending = 0;
+						break;
+					}
+				}
+			}
+			{
+				char *d = data() + dlen;
+				memcpy(d, data_ptr, size);
+				d[size] = 0;
+			}
 			_contentsize += size;
 		}
 
@@ -457,11 +514,54 @@ namespace parameters {
 			append(data.c_str());
 		}
 
+		void append_newlines_if_needed(unsigned int count) {
+			// if we request N extra newlines (pending), but already content which ends with one or more newlines,
+			// account for those:
+			size_t dlen = length();
+			if (dlen > 0) {
+				char *base = data();
+				for (char *dst = data() + dlen - 1;   // points at the last character already written into the buffer.
+					 dst >= base && count > 0;
+					 dst--
+				) {
+					if (*dst == '\r')
+						continue;
+					if (*dst == '\n') {
+						count--;
+						continue;
+					}
+					break;
+				}
+			}
+
+			if (_newline_count_pending < count) {
+				_newline_count_pending = count;
+			}
+		}
+
+		void writePendingNewlines(bool only_do_so_if_there_is_actual_content_already = true) {
+			if (_newline_count_pending > 0) {
+				size_t dlen = length();
+				if (datasize() - dlen < _newline_count_pending + 1) {
+					resize(_allocsize + _newline_count_pending + 1);
+				}
+				char *dst = data() + dlen - 1;   // -1 to adjust for the `dst[j]` off-by-1 line inside the next loop!
+				for (size_t j = _newline_count_pending; j > 0; j--) {
+					dst[j] = '\n';
+				}
+				dst[_newline_count_pending + 1] = 0;
+				dlen += _newline_count_pending;
+				_contentsize += _newline_count_pending;
+				_newline_count_pending = 0;
+			}
+		}
+
 	protected:
 		char _small_buffer[SMALL_STRING_ALLOCSIZE];
 		size_t _allocsize;
 		size_t _str_start_offset;
 		size_t _contentsize;
+		size_t _newline_count_pending{0};
 		char *_buffer;
 	};
 
