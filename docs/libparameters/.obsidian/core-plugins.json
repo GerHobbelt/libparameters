@@ -7,7 +7,8 @@
   "canvas": true,
   "outgoing-link": true,
   "tag-pane": true,
-  "properties": false,
+  "footnotes": true,
+  "properties": true,
   "page-preview": true,
   "daily-notes": true,
   "templates": true,
@@ -23,11 +24,10 @@
   "word-count": true,
   "slides": false,
   "audio-recorder": false,
-  "workspaces": false,
+  "workspaces": true,
   "file-recovery": true,
   "publish": true,
   "sync": false,
-  "webviewer": false,
-  "footnotes": false,
-  "bases": true
+  "bases": true,
+  "webviewer": true
 }

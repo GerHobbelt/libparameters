@@ -1,4 +1,7 @@
 {
+  "baseFontSize": 16,
   "accentColor": "",
-  "theme": "obsidian"
+  "theme": "obsidian",
+  "enabledCssSnippets": [],
+  "showRibbon": true
 }
